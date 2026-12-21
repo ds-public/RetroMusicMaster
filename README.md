@@ -4,7 +4,7 @@ PSG、SSG、FM、PCM 風の音で、8～16 ビット風のゲーム音楽を作�
 
 音色は [RetroSoundMaster](#音色を用意する) で作ったものを使います。すぐに試せるよう、例の曲を `Samples` に、音色を `preset_tones` に入れてあります。例の曲は、`field`（草原の道）、`field2`（風わたる丘）、`battle`（剣戟）、`jingle`（宝箱）、`requiem`（レクイエム）、`ruins`（水底の遺跡）、`tavern`（冒険者の酒場）、`timegate`（時の扉）の 8 曲で、すべて AI が作りました。`ruins` は、[演奏の表現](#演奏の表現を付ける) をすべて使っています。`timegate` は、PCM の音色だけで鳴らします。
 
-図と試聴のあるマニュアルは [Manual/index.html](Manual/index.html) にあります。画面の「ヘルプ」からも開けます。更新履歴は [ReleaseNote/index.html](ReleaseNote/index.html) です。
+図と試聴のある[マニュアル](https://ds-public.github.io/RetroMusicMaster/Manual/)と[更新履歴](https://ds-public.github.io/RetroMusicMaster/ReleaseNote/)は、ブラウザで読めます。導入した後は、画面の「ヘルプ」からも開けます。手元のファイルは `Manual/index.html` と `ReleaseNote/index.html` です。
 
 ## 導入
 
