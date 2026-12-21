@@ -7,7 +7,7 @@ Qt 標準のツールチップは表示が遅れ、消えるまで下の部品�
 from collections.abc import Iterable, Mapping
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTimer
-from PySide6.QtGui import QAction, QHelpEvent
+from PySide6.QtGui import QAction, QGuiApplication, QHelpEvent
 from PySide6.QtWidgets import (
     QAbstractButton,
     QAbstractSpinBox,
@@ -207,6 +207,9 @@ class Tips(QObject):
         self._label: QLabel | None = None
         self._timer = QTimer(self, singleShot=True, interval=_SHOW_TIME)
         self._timer.timeout.connect(self.hide)
+        application = QApplication.instance()
+        assert isinstance(application, QGuiApplication)
+        application.applicationStateChanged.connect(self._follow_application)
 
     @classmethod
     def shared(cls) -> "Tips":
@@ -221,6 +224,10 @@ class Tips(QObject):
         cls.enabled = enabled
         if not enabled:
             cls.shared().hide()
+
+    def _follow_application(self, state: Qt.ApplicationState) -> None:
+        if state != Qt.ApplicationState.ApplicationActive:
+            self.hide()
 
     def eventFilter(self, target: QObject, event: QEvent) -> bool:
         kind = event.type()
@@ -247,7 +254,9 @@ class Tips(QObject):
     def show(self, target: QWidget) -> None:
         self.hide()
         text = message(target)
-        if not Tips.enabled or not text:
+        # 他のアプリの使用中にダイアログの説明を出すと、Windows が主画面をダイアログの手前へ
+        # 移してしまう。ダイアログが隠れたり点滅したりするため、出さない
+        if not Tips.enabled or not text or not _active():
             return
         label = _label_of(target.window())
         label.setText(text)
@@ -270,6 +279,10 @@ class Tips(QObject):
             self._label.hide()
         self._target = self._label = None
         self._timer.stop()
+
+
+def _active() -> bool:
+    return QGuiApplication.applicationState() == Qt.ApplicationState.ApplicationActive
 
 
 def _label_of(window: QWidget) -> QLabel:
