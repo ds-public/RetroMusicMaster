@@ -1,0 +1,219 @@
+:root {
+	color-scheme: light dark;
+	--text: #1f2733;
+	--weak: #5c6675;
+	--back: #ffffff;
+	--panel: #f3f6fa;
+	--line: #d8dfe8;
+	--accent: #0b6fb8;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--text: #e6eaf0;
+		--weak: #a2acba;
+		--back: #171b21;
+		--panel: #20262e;
+		--line: #38414d;
+		--accent: #6cbcf5;
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--back);
+	color: var(--text);
+	font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+	line-height: 1.8;
+}
+
+a {
+	color: var(--accent);
+}
+
+header {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+	padding: 0.9rem 1.5rem;
+	border-bottom: 1px solid var(--line);
+}
+
+header img {
+	width: 32px;
+	height: 32px;
+	image-rendering: pixelated;
+}
+
+header strong {
+	font-size: 1.15rem;
+}
+
+.page {
+	display: grid;
+	grid-template-columns: 14rem minmax(0, 1fr);
+	max-width: 72rem;
+	margin: 0 auto;
+}
+
+nav {
+	padding: 1.5rem 1rem;
+}
+
+nav ul {
+	position: sticky;
+	top: 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+nav a {
+	display: block;
+	padding: 0.35rem 0.8rem;
+	border-radius: 0.4rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+nav a:hover {
+	background: var(--panel);
+}
+
+nav a[aria-current] {
+	background: var(--panel);
+	color: var(--accent);
+	font-weight: bold;
+}
+
+main {
+	min-width: 0;
+	padding: 1.5rem 1.5rem 4rem;
+}
+
+h1 {
+	margin: 0 0 1rem;
+	font-size: 1.8rem;
+}
+
+h2 {
+	margin: 2.6rem 0 0.8rem;
+	padding-bottom: 0.3rem;
+	border-bottom: 1px solid var(--line);
+	font-size: 1.35rem;
+}
+
+h3 {
+	margin: 1.8rem 0 0.5rem;
+	font-size: 1.1rem;
+}
+
+code, kbd {
+	padding: 0.1rem 0.35rem;
+	border-radius: 0.25rem;
+	background: var(--panel);
+	font-family: Consolas, "BIZ UDGothic", monospace;
+	font-size: 0.92em;
+	overflow-wrap: anywhere;
+}
+
+kbd {
+	border: 1px solid var(--line);
+	white-space: nowrap;
+}
+
+pre {
+	padding: 0.9rem 1.1rem;
+	border-radius: 0.5rem;
+	background: var(--panel);
+	overflow-x: auto;
+}
+
+pre code {
+	padding: 0;
+	overflow-wrap: normal;
+}
+
+.table {
+	overflow-x: auto;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+th, td {
+	padding: 0.5rem 0.7rem;
+	border-bottom: 1px solid var(--line);
+	text-align: left;
+	vertical-align: top;
+}
+
+th {
+	background: var(--panel);
+}
+
+blockquote, .note {
+	margin: 1rem 0;
+	padding: 0.7rem 1.1rem;
+	border-left: 4px solid var(--accent);
+	background: var(--panel);
+}
+
+figure {
+	margin: 1.2rem 0;
+}
+
+figure img {
+	max-width: 100%;
+	border: 1px solid var(--line);
+	border-radius: 0.4rem;
+}
+
+figcaption {
+	color: var(--weak);
+	font-size: 0.9rem;
+}
+
+.sample {
+	margin: 1rem 0;
+	padding: 0.9rem 1.1rem;
+	border: 1px solid var(--line);
+	border-radius: 0.6rem;
+}
+
+.sample h3 {
+	margin: 0;
+}
+
+.sample p {
+	margin: 0.3rem 0 0.6rem;
+}
+
+.sample audio {
+	display: block;
+	width: 100%;
+	max-width: 32rem;
+	margin-bottom: 0.4rem;
+}
+
+@media (max-width: 48rem) {
+	.page {
+		display: block;
+	}
+
+	nav {
+		padding: 0.8rem 1rem 0;
+	}
+
+	nav ul {
+		display: flex;
+		flex-wrap: wrap;
+		position: static;
+	}
+}

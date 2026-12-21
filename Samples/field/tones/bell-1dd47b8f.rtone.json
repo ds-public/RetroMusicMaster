@@ -1,0 +1,85 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "bell",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "dx7",
+		"volume": 1,
+		"vibrato": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"algorithm": 5,
+		"feedback": 0.2,
+		"modulation": 1,
+		"operators": [
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.95,
+				"envelope": {
+					"times": [ 0, 0.8, 1.6, 0.8 ],
+					"levels": [ 1, 0.75, 0, 0 ]
+				}
+			},
+			{
+				"ratio": 4,
+				"detune": 0,
+				"level": 0.35,
+				"envelope": {
+					"times": [ 0, 0.8, 1.5, 0.8 ],
+					"levels": [ 1, 0.6, 0, 0 ]
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 4,
+				"level": 0.9,
+				"envelope": {
+					"times": [ 0, 0.8, 1.6, 0.8 ],
+					"levels": [ 1, 0.75, 0, 0 ]
+				}
+			},
+			{
+				"ratio": 7,
+				"detune": 0,
+				"level": 0.25,
+				"envelope": {
+					"times": [ 0, 0.4, 0.8, 0.5 ],
+					"levels": [ 1, 0.4, 0, 0 ]
+				}
+			},
+			{
+				"ratio": 2,
+				"detune": 0,
+				"level": 0.5,
+				"envelope": {
+					"times": [ 0, 0.3, 0.6, 0.3 ],
+					"levels": [ 1, 0.5, 0, 0 ]
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.2,
+				"envelope": {
+					"times": [ 0, 0.3, 0.6, 0.3 ],
+					"levels": [ 1, 0.5, 0, 0 ]
+				}
+			}
+		]
+	}
+}

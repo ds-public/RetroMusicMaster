@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+# 画面に示す AI の作業状態
+.rmm/
+# 保存先の指定がないときに、AI が作った曲と音声を置く
+/Output/
+# AI が検証作業のために作るファイル。繰り返し使う開発用のものだけを管理する
+/ai_temporary/*
+!/ai_temporary/tests/
+!/ai_temporary/tools/
+!/ai_temporary/requirements-dev.txt

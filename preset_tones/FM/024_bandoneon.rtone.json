@@ -1,0 +1,79 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "024_bandoneon",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "opn",
+		"volume": 0.912,
+		"vibrato": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"algorithm": 4,
+		"feedback": 0.632,
+		"modulation": 1,
+		"operators": [
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.345,
+				"envelope": {
+					"attack": 0.04,
+					"decay": 0.15,
+					"sustain": 0.894,
+					"release": 0.07,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.8,
+				"envelope": {
+					"attack": 0.03,
+					"decay": 0.1,
+					"sustain": 0.9,
+					"release": 0.07,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 3,
+				"detune": 5,
+				"level": 0.309,
+				"envelope": {
+					"attack": 0.04,
+					"decay": 0.1,
+					"sustain": 0.949,
+					"release": 0.07,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 0.5,
+				"detune": 5,
+				"level": 0.4,
+				"envelope": {
+					"attack": 0.03,
+					"decay": 0.1,
+					"sustain": 0.9,
+					"release": 0.07,
+					"sustain_decay": null
+				}
+			}
+		]
+	}
+}

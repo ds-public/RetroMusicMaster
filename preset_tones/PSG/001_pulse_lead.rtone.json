@@ -1,0 +1,38 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "001_pulse_lead",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "psg",
+		"volume": 0.592,
+		"vibrato": {
+			"rate": 5.5,
+			"depth": 0.12,
+			"delay": 0.25,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"envelope": {
+			"attack": 0,
+			"decay": 0.2,
+			"sustain": 0.8,
+			"release": 0.07
+		},
+		"duty": 50,
+		"square_volume": 1,
+		"noise_type": "normal",
+		"noise_rate": 8000,
+		"noise_volume": 0,
+		"noise_seed": 1
+	}
+}

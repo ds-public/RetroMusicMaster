@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>AI に作曲を頼む - Retro Music Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_music_master/gui/icon.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_music_master/gui/icon.png" alt="">
+		<strong>Retro Music Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で曲を直す</a></li>
+				<li><a href="ai.html" aria-current="page">AI に作曲を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>AI に作曲を頼む</h1>
+			<p>Claude Code など、コマンドを実行できる AI に作曲を頼めます。ツール自体に AI は入っていません。</p>
+			<h2 id="first">最初の頼み方</h2>
+			<p>ツールの場所、最初に <code>info</code> を見ること、保存する場所を伝えます。</p>
+			<blockquote>「（このフォルダの場所）\rmm.bat」を使って、RPG の町の曲を作ってください。最初に rmm.bat info を実行して、使い方を調べてください。曲は「（保存したい場所）\town\town.rmm.json」に作り、終わったら rmm.bat gui で画面を開いてください。</blockquote>
+			<p>次のことを伝えると、意図に近い曲になります。</p>
+			<ul>
+				<li>曲の雰囲気と使う場面（明るい町、緊迫した戦闘など）</li>
+				<li>速さ、長さ、ループするかどうか</li>
+				<li>使いたい音（PSG だけ、PSG と FM など）</li>
+				<li>演奏の表現（「主旋律を滑らかにつないで」「広い洞窟のように響かせて」など）</li>
+			</ul>
+			<p class="note">AI は音を聴けません。和音や音量は数値で確かめていますが、最後は必ず人間が聴いて判断してください。</p>
+			<h2 id="revise">直してもらう</h2>
+			<p>聴いて気になったところを、言葉で伝えます。</p>
+			<blockquote>9 小節目からの主旋律が高すぎるので、1 オクターブ下げてください。ほかは変えないでください。</blockquote>
+			<ul>
+				<li>画面で直した後は、<strong>保存してから</strong>頼みます。保存していない変更は、AI からは見えません。</li>
+				<li>画面は開いたままで構いません。AI の変更は自動で反映され、変わった音符が枠で示されます。</li>
+				<li>人間と AI が同時に変えてしまった場合は、どちらを残すかを画面で選べます。</li>
+				<li><kbd>C</kbd> で、AI が直す前の曲と聞き比べられます。</li>
+			</ul>
+			<h2 id="lock">「AI が作業中です」と表示されたら</h2>
+			<p>AI の作業中は、画面が暗くなり、人間は操作できません。作業が終わると元に戻ります。</p>
+			<ul>
+				<li>AI が途中で止まった場合も、最後の操作から 5 分で自動的に戻ります。</li>
+				<li>すぐに操作したいときは「強制解除」を押します。その後、AI は作業を始め直すまで曲を変更できません。</li>
+			</ul>
+		</main>
+	</div>
+</body>
+</html>

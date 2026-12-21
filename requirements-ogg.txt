@@ -1,0 +1,4 @@
+# -*- coding: utf-8 -*-
+# 任意ライブラリ。Ogg Vorbis の書き出しと照合に使う
+soundfile==0.14.0
+typing-extensions==4.16.0

@@ -1,0 +1,38 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "028_noise_open_hat",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "unpitched",
+	"tone": {
+		"source": "psg",
+		"volume": 0.871,
+		"vibrato": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"envelope": {
+			"attack": 0,
+			"decay": 0.3,
+			"sustain": 0,
+			"release": 0.1
+		},
+		"duty": 50,
+		"square_volume": 0,
+		"noise_type": "normal",
+		"noise_rate": 20000,
+		"noise_volume": 1,
+		"noise_seed": 1
+	}
+}

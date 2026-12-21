@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>困ったとき - Retro Music Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_music_master/gui/icon.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_music_master/gui/icon.png" alt="">
+		<strong>Retro Music Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で曲を直す</a></li>
+				<li><a href="ai.html">AI に作曲を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html" aria-current="page">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>困ったとき</h1>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>状況</th><th>対処</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>Run setup.bat first.</code> と表示される</td><td><code>setup.bat</code> を実行する</td></tr>
+						<tr><td><code>Python was not found on PATH</code> や <code>Python 3.12 or later is required</code> と表示される</td><td>Python 3.12 以上を導入して PATH に登録し、<code>setup.bat</code> をもう一度実行する</td></tr>
+						<tr><td><code>The Python used to create .venv was not found</code> と表示される</td><td>Python を更新、削除した後に起きる。<code>setup.bat</code> をもう一度実行する</td></tr>
+						<tr><td>Ogg を選べない</td><td>画面に示されたコマンドを PowerShell に貼り付けて実行する。WAV と MIDI はそのまま使える</td></tr>
+						<tr><td>音が出ない</td><td>Windows の再生機器と音量を確かめる。画面の上に理由が出ることがある</td></tr>
+						<tr><td>音色に「⚠」が付く</td><td>音色のファイルが欠けているか壊れている。その音色を選び、「差し替え」で同じ音色を選び直す</td></tr>
+						<tr><td>「AI が作業中です」のまま戻らない</td><td>最後の操作から 5 分で自動的に戻る。待たずに戻すには「強制解除」を押す</td></tr>
+						<tr><td>保存せずに終了してしまった</td><td>強制終了などで保存できなかった変更は、次に開いたときに復旧できる</td></tr>
+						<tr><td>設定を初期値に戻したい</td><td>画面を閉じ、<code>%LOCALAPPDATA%\RetroMusicMaster\settings.json</code> を削除する</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="license">ライセンス</h2>
+			<p>このソフトウェアは MIT ライセンスで公開しています。全文は、「ヘルプ」の「このソフトウェアについて」か、ツールのフォルダにある <code>LICENSE.ja.txt</code>（日本語の参考訳）と <code>LICENSE.txt</code>（英語の原文）で読めます。</p>
+			<p>Copyright (c) 2026 DS-Works</p>
+		</main>
+	</div>
+</body>
+</html>

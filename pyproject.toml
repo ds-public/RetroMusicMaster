@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=84"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retro-music-master"
+version = "1.0.0"
+description = "AI と人間が共同でレトロ風ゲームの曲を作るツール"
+requires-python = ">=3.12"
+authors = [{ name = "DS-Works" }]
+license = "MIT"
+license-files = ["LICENSE.txt", "LICENSE.ja.txt"]
+# 導入する版は requirements.txt と vendor/ で固定する
+dependencies = ["retro-synth"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"retro_music_master.gui" = ["icon.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["ai_temporary/tests"]
+# 試験の作業ファイルを直下に作らない
+cache_dir = "ai_temporary/.pytest_cache"

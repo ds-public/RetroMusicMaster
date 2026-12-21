@@ -1,0 +1,19 @@
+{
+	"name": "Retro Music Master",
+	"author": "DS-Works",
+	"version": "1.0.0",
+	"copyright": "Copyright (c) 2026 DS-Works",
+	"license": "MIT",
+	"license_files": [
+		{
+			"label": "日本語",
+			"file": "LICENSE.ja.txt"
+		},
+		{
+			"label": "English",
+			"file": "LICENSE.txt"
+		}
+	],
+	"manual": "Manual/index.html",
+	"release_note": "ReleaseNote/index.html"
+}

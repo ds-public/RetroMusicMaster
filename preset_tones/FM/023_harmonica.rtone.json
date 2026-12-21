@@ -1,0 +1,79 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "023_harmonica",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "opn",
+		"volume": 0.746,
+		"vibrato": {
+			"rate": 5.5,
+			"depth": 0.12,
+			"delay": 0.2,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 5.5,
+			"depth": 0.15,
+			"delay": 0.2,
+			"shape": "sine"
+		},
+		"algorithm": 4,
+		"feedback": 0.527,
+		"modulation": 1,
+		"operators": [
+			{
+				"ratio": 2,
+				"detune": 0,
+				"level": 0.378,
+				"envelope": {
+					"attack": 0.06,
+					"decay": 0.1,
+					"sustain": 0.922,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.85,
+				"envelope": {
+					"attack": 0.04,
+					"decay": 0.1,
+					"sustain": 0.9,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 3,
+				"level": 0.252,
+				"envelope": {
+					"attack": 0.05,
+					"decay": 0.1,
+					"sustain": 0.894,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 2,
+				"detune": 3,
+				"level": 0.35,
+				"envelope": {
+					"attack": 0.05,
+					"decay": 0.1,
+					"sustain": 0.8,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			}
+		]
+	}
+}

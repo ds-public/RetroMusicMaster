@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ループの確認 - {{name}}</title>
+<style>
+	body { font-family: "Yu Gothic UI", sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.7; color: #222; background: #fff; }
+	table { border-collapse: collapse; width: 100%; }
+	th, td { border: 1px solid #bbb; padding: .4rem .6rem; text-align: left; }
+	button { font: inherit; padding: .4rem .9rem; margin: .2rem .3rem .2rem 0; }
+	.ok { color: #056b2c; }
+	.ng { color: #b00020; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>ループの確認: {{name}}</h1>
+<p>ファイルに記録されたループ情報を読み、その位置で繰り返します。継ぎ目で、途切れ、雑音、テンポの乱れがないかを聴いてください。</p>
+<p id="buttons"></p>
+<p id="status" aria-live="polite">停止中</p>
+<h2>自動の確認</h2>
+<table>
+	<thead><tr><th>形式</th><th>項目</th><th>結果</th></tr></thead>
+	<tbody id="results"></tbody>
+</table>
+<p id="summary" aria-live="polite">確認しています。</p>
+<script id="data" type="application/json">{{data}}</script>
+<script>
+"use strict" ;
+
+const { expected, files } = JSON.parse( document.getElementById( "data" ).textContent ) ;
+const statusText = document.getElementById( "status" ) ;
+const results = document.getElementById( "results" ) ;
+// 継ぎ目の前から聴く長さ（秒）
+const leadSeconds = 4 ;
+let context = null ;
+let source = null ;
+let startedAt = 0 ;
+let firstOffset = 0 ;
+let allPassed = true ;
+
+function toBytes( text )
+{
+	return Uint8Array.from( atob( text ), character => character.charCodeAt( 0 ) ) ;
+}
+
+// ツールとは別の方法で、ファイルからループ情報を読む
+function readLoop( name, bytes )
+{
+	if( name === "ogg" )
+	{
+		const text = new TextDecoder( "latin1" ).decode( bytes.subarray( 0, 8192 ) ) ;
+		const start = /LOOPSTART=(\d+)/.exec( text ) ;
+		const length = /LOOPLENGTH=(\d+)/.exec( text ) ;
+		return start && length ? { start: Number( start[ 1 ] ), length: Number( length[ 1 ] ) } : null ;
+	}
+	const view = new DataView( bytes.buffer ) ;
+	for( let position = 12 ; position + 8 <= bytes.length ; )
+	{
+		const size = view.getUint32( position + 4, true ) ;
+		if( view.getUint32( position, false ) === 0x736d706c )
+		{
+			const start = view.getUint32( position + 8 + 44, true ) ;
+			return { start: start, length: view.getUint32( position + 8 + 48, true ) - start + 1 } ;
+		}
+		position += 8 + size + size % 2 ;
+	}
+	return null ;
+}
+
+function report( name, label, passed, detail )
+{
+	const row = results.insertRow() ;
+	row.insertCell().textContent = name.toUpperCase() ;
+	row.insertCell().textContent = label ;
+	const cell = row.insertCell() ;
+	cell.textContent = ( passed ? "合格: " : "不合格: " ) + detail ;
+	cell.className = passed ? "ok" : "ng" ;
+	allPassed = allPassed && passed ;
+}
+
+// ループの終わりと始まりの後の音を比べ、差を音の大きさに対する比で返す
+function seamError( buffer, loop )
+{
+	const count = Math.min( Math.round( buffer.sampleRate * 0.05 ), buffer.length - loop.start - loop.length ) ;
+	let difference = 0 ;
+	let energy = 0 ;
+	for( let channel = 0 ; channel < buffer.numberOfChannels ; channel ++ )
+	{
+		const samples = buffer.getChannelData( channel ) ;
+		for( let index = 0 ; index < count ; index ++ )
+		{
+			const before = samples[ loop.start + loop.length + index ] ;
+			difference += ( before - samples[ loop.start + index ] ) ** 2 ;
+			energy += before ** 2 ;
+		}
+	}
+	return energy > 0 ? Math.sqrt( difference / energy ) : 0 ;
+}
+
+function stop( message = "停止中" )
+{
+	if( source )
+	{
+		source.onended = null ;
+		source.stop() ;
+		source = null ;
+	}
+	statusText.textContent = message ;
+}
+
+async function play( name, buffer, loop, fromSeam )
+{
+	stop() ;
+	context ??= new AudioContext() ;
+	await context.resume() ;
+	source = context.createBufferSource() ;
+	source.buffer = buffer ;
+	source.loop = true ;
+	source.loopStart = loop.start / buffer.sampleRate ;
+	source.loopEnd = ( loop.start + loop.length ) / buffer.sampleRate ;
+	source.connect( context.destination ) ;
+	firstOffset = fromSeam ? Math.max( 0, source.loopEnd - leadSeconds ) : 0 ;
+	startedAt = context.currentTime ;
+	source.start( 0, firstOffset ) ;
+	source.label = name.toUpperCase() ;
+}
+
+setInterval( () =>
+{
+	if( source )
+	{
+		const position = firstOffset + context.currentTime - startedAt ;
+		const passes = Math.max( 0, Math.floor( ( position - source.loopStart ) / ( source.loopEnd - source.loopStart ) ) ) ;
+		statusText.textContent = `${ source.label } を再生中。継ぎ目を通った回数: ${ passes }` ;
+	}
+}, 100 ) ;
+
+function addButton( label, action )
+{
+	const button = document.createElement( "button" ) ;
+	button.textContent = label ;
+	button.addEventListener( "click", action ) ;
+	document.getElementById( "buttons" ).append( button ) ;
+}
+
+async function checkAll()
+{
+	for( const [ name, text ] of Object.entries( files ) )
+	{
+		const bytes = toBytes( text ) ;
+		const loop = readLoop( name, bytes ) ;
+		const found = loop && loop.start === expected.start && loop.length === expected.loopLength ;
+		report( name, "ループ情報", found, loop ? `開始 ${ loop.start }、長さ ${ loop.length }` : "見つかりません" ) ;
+		// 再生機器のサンプルレートに変換されないよう、ファイルと同じ値で復号する
+		const decoder = new OfflineAudioContext( 2, 1, expected.rate ) ;
+		const buffer = await decoder.decodeAudioData( bytes.buffer ) ;
+		// ブラウザによって末尾がわずかに欠けるため、ループの終わりより長ければよい
+		const enough = loop && buffer.length >= loop.start + loop.length && buffer.length <= expected.length ;
+		report( name, "読み込んだ長さ", enough, `${ buffer.length } 標本（ファイルは ${ expected.length }）` ) ;
+		if( !loop )
+		{
+			continue ;
+		}
+		const error = seamError( buffer, loop ) ;
+		const limit = name === "wav" ? 0.001 : 0.2 ;
+		report( name, "継ぎ目の音の差", error <= limit, `${ ( error * 100 ).toFixed( 2 ) } %（基準 ${ limit * 100 } % 以下）` ) ;
+		addButton( `${ name.toUpperCase() }: 継ぎ目の ${ leadSeconds } 秒前から`, () => play( name, buffer, loop, true ) ) ;
+		addButton( `${ name.toUpperCase() }: 最初から`, () => play( name, buffer, loop, false ) ) ;
+	}
+	addButton( "停止", () => stop() ) ;
+}
+
+checkAll().catch( error =>
+{
+	allPassed = false ;
+	document.getElementById( "results" ).insertRow().insertCell().textContent = String( error ) ;
+} ).finally( () =>
+{
+	const summary = document.getElementById( "summary" ) ;
+	summary.textContent = allPassed ? "すべて合格しました。" : "不合格の項目があります。" ;
+	summary.className = allPassed ? "ok" : "ng" ;
+} ) ;
+</script>
+</body>
+</html>

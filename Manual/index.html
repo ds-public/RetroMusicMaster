@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>はじめに - Retro Music Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_music_master/gui/icon.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_music_master/gui/icon.png" alt="">
+		<strong>Retro Music Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html" aria-current="page">はじめに</a></li>
+				<li><a href="gui.html">画面で曲を直す</a></li>
+				<li><a href="ai.html">AI に作曲を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>はじめに</h1>
+			<p>Retro Music Master は、PSG、SSG、FM、PCM 風の音で、8～16 ビット風のゲーム音楽を作るツールです。</p>
+			<p>基本の使い方は、<strong>AI が曲を作り、人間が手直しする</strong>ことです。AI は専用のコマンドで作曲し、人間は画面で聴きながら、気になるところを直します。もちろん、最初から人間が画面だけで作ることもできます。</p>
+			<figure>
+			<a href="images/window.png"><img src="images/window.png" alt="曲を開いた主画面。左にトラックと音色の一覧、右にピアノロールが並ぶ"></a>
+			<figcaption>主画面。サンプルの曲「冒険者の酒場」を開いたところ</figcaption>
+			</figure>
+			<h2 id="flow">作業の流れ</h2>
+			<ol>
+				<li><strong>AI に頼む。</strong> 曲の雰囲気や長さを伝えると、AI がコマンドで曲を作ります。<a href="ai.html">AI に作曲を頼む</a></li>
+				<li><strong>人間が聴いて直す。</strong> 画面で再生し、音符や音色、音量を直します。<a href="gui.html">画面で曲を直す</a></li>
+				<li><strong>必要なら、もう一度 AI に頼む。</strong> 保存してから続きを頼みます。AI の変更は、開いている画面に自動で反映されます。</li>
+				<li><strong>書き出す。</strong> ゲームや動画で使う WAV、Ogg、MIDI にします。<a href="export.html">書き出す</a></li>
+			</ol>
+			<p>まずは <a href="samples.html">サンプル</a> を聴いてみてください。どの曲も AI が作ったものです。</p>
+			<h2 id="setup">導入</h2>
+			<p>必要なものは、Windows 11、Python 3.12 以上、インターネット接続です。</p>
+			<ol>
+				<li><a href="https://www.python.org/">Python</a> を導入し、PATH に登録します。</li>
+				<li>このツールのフォルダにある <code>setup.bat</code> をダブルクリックします。このフォルダの中だけに、必要なライブラリを導入します。</li>
+				<li>PowerShell でこのフォルダを開き、次のコマンドで版が表示されることを確かめます。</li>
+			</ol>
+			<pre><code>.\rmm.bat --version</code></pre>
+			<p>Python を更新した場合は、<code>setup.bat</code> をもう一度実行してください。フォルダを別の場所へ移した場合は、<code>.venv</code> フォルダを削除してから <code>setup.bat</code> を実行します。曲のフォルダは、そのまま移せます。</p>
+			<h2 id="start">起動</h2>
+			<p><code>rmm-gui.bat</code> をダブルクリックすると、画面が開きます。曲のファイル（<code>.rmm.json</code>）を <code>rmm-gui.bat</code> へドラッグすると、その曲を開きます。</p>
+			<h2 id="folder">曲の保存場所</h2>
+			<p>1 曲につき 1 つのフォルダを使います。渡すときや控えを取るときは、フォルダごとコピーしてください。</p>
+			<pre><code>town/
+	town.rmm.json	曲
+	tones/		使っている音色</code></pre>
+		</main>
+	</div>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>画面で曲を直す - Retro Music Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_music_master/gui/icon.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_music_master/gui/icon.png" alt="">
+		<strong>Retro Music Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html" aria-current="page">画面で曲を直す</a></li>
+				<li><a href="ai.html">AI に作曲を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>画面で曲を直す</h1>
+			<h2 id="screen">画面の構成</h2>
+			<figure>
+			<a href="images/window.png"><img src="images/window.png" alt="主画面の全体"></a>
+			<figcaption>画像を選ぶと、大きく表示します</figcaption>
+			</figure>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>位置</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>上</td><td>メニューと操作バー。新規、開く、保存、元に戻す、やり直し、再生、ループ、書き出し、吸着の単位、全体音量。右端は、編集中の曲名と未保存の印</td></tr>
+						<tr><td>左上</td><td>トラックの一覧。消音、単独再生、音色、発音、音量、定位、MIDI の音色番号</td></tr>
+						<tr><td>左下</td><td>音色の一覧。登録、差し替え、削除、試聴</td></tr>
+						<tr><td>右上</td><td>曲全体の図。クリックした場所へ移動する</td></tr>
+						<tr><td>右中央</td><td>ピアノロール。左が 96 鍵の鍵盤で、右へ進むほど後の時間になる</td></tr>
+						<tr><td>右下</td><td>音符の強さや、音程、音量などの変化を直す欄</td></tr>
+						<tr><td>下</td><td>選んだ音符の数値、最大振幅、曲の長さ、通知</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="play">聴く</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>したいこと</th><th>操作</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>再生する、止める</td><td><kbd>Space</kbd></td></tr>
+						<tr><td>先頭へ戻る</td><td><kbd>Home</kbd></td></tr>
+						<tr><td>一部だけを繰り返し聴く</td><td>小節番号の目盛りをドラッグ</td></tr>
+						<tr><td>特定のトラックだけを聴く</td><td>トラックの一覧の「単独」。鳴らしたくないものは「消音」</td></tr>
+						<tr><td>直す前の曲と聞き比べる</td><td><kbd>C</kbd> で「編集前の曲」と切り替え。曲を開いたとき（AI が更新した場合は、その更新を読み込んだとき）の曲が鳴る</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="view">見やすくする</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>したいこと</th><th>操作</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>暗い配色、明るい配色にする</td><td>メニューの「表示」で「ダークモード」「ライトモード」を選ぶ。次に開いたときも同じ配色になる</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="notes">音符を直す</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>したいこと</th><th>操作</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>加える</td><td>空いた場所をダブルクリック</td></tr>
+						<tr><td>動かす</td><td>ドラッグ。<kbd>Alt</kbd> を押している間は、細かい位置に置ける</td></tr>
+						<tr><td>長さを変える</td><td>右端をドラッグ</td></tr>
+						<tr><td>まとめて選ぶ</td><td>空いた場所からドラッグ。<kbd>Shift</kbd>＋クリックで 1 つずつ加える</td></tr>
+						<tr><td>複製する</td><td><kbd>Ctrl</kbd>＋ドラッグ、または <kbd>Ctrl</kbd>＋<kbd>C</kbd> と <kbd>Ctrl</kbd>＋<kbd>V</kbd></td></tr>
+						<tr><td>削除する</td><td>選んで <kbd>Delete</kbd></td></tr>
+						<tr><td>強さを変える</td><td>右下の欄で「強さ」を選び、棒を上下にドラッグ</td></tr>
+						<tr><td>音程、音量などを途中で変える</td><td>右下の欄で種類を選び、曲線を描く。点はダブルクリックで加える</td></tr>
+						<tr><td>拡大、縮小する</td><td><kbd>Ctrl</kbd>＋ホイール（横）、<kbd>Ctrl</kbd>＋<kbd>Shift</kbd>＋ホイール（縦）</td></tr>
+						<tr><td>元に戻す、やり直す</td><td>操作バーの「元に戻す」「やり直し」、または <kbd>Ctrl</kbd>＋<kbd>Z</kbd>、<kbd>Ctrl</kbd>＋<kbd>Y</kbd></td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="tracks">曲とトラックを直す</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>したいこと</th><th>操作</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>テンポ、拍子、ループ、曲末を変える</td><td>小節番号の下の目盛りを右クリック</td></tr>
+						<tr><td>トラックを増やす</td><td>「＋ 追加」</td></tr>
+						<tr><td>定番のリズムを加える</td><td>「＋ 追加」の「<a href="#patterns">定番パターン</a>」</td></tr>
+						<tr><td>トラックの音色、音量、定位を変える</td><td>一覧の値をダブルクリック</td></tr>
+						<tr><td>ドラムの鍵の割り当て、メモを変える</td><td>トラックを右クリック</td></tr>
+						<tr><td>曲名、効果の長さなどを変える</td><td>「ファイル」の「曲の設定」</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="patterns">定番のリズムを加える</h2>
+			<p>ポップ、ロック、ジャズ、ラテン、クラシック、ゲームのジャンルから、よく使われるリズムを選んで加えられます。</p>
+			<ol>
+				<li>「＋ 追加」の「定番パターン」か、「編集」の「定番パターンを追加」を選びます。</li>
+				<li>「音源」を選びます。「PSG・SSG」はファミコン風、「OPN・OPM 風 FM」はレトロ PC 風、「PCM」はスーパーファミコン風の音です。</li>
+				<li>「ジャンル」と「型」、「開始の小節」と「小節数」を決めます。</li>
+				<li>「試聴」で確かめ、「追加」を押します。再生しながら型を替えて、聴き比べられます。止めた後は「再開」で続きから聴けます。</li>
+			</ol>
+			<ul>
+				<li>打楽器の音色は自動で登録されます。加えた後は、ほかの音符と同じように直せます。</li>
+				<li>ワルツなど 3 拍子の型を加えるには、先に曲の拍子を 3/4 にします。</li>
+				<li>「追加先」で、今あるドラムのトラックも選べます。別々のドラムのトラックで同じ打楽器が重なると、MIDI には書き出せません。</li>
+				<li>型は <code>preset_patterns</code> フォルダのファイルで増やせます。書き方は、仕様書の「定番パターン」（<code>documents/13-Patterns.md</code>）にあります。</li>
+			</ul>
+			<h2 id="tones">音色を選ぶ</h2>
+			<p>音色は「＋ 登録」のメニューから選びます。</p>
+			<ul>
+				<li><strong>PSG・SSG:</strong> 昔の家庭用ゲーム機風の 30 種</li>
+				<li><strong>OPN・OPM 風 FM:</strong> 楽器に見立てた 106 種</li>
+				<li><strong>PCM:</strong> 16 ビット機風の、少しチープな生楽器の音。楽器と効果音が 128 種、ドラムが 16 種</li>
+				<li><strong>ファイルから選ぶ:</strong> Retro Sound Master で書き出した <code>.rtone.json</code></li>
+			</ul>
+			<p>♪ を押すと、登録する前に試聴できます。登録した音色は曲のフォルダへコピーされます。Retro Sound Master で音色を直した場合は、書き出し直してから「差し替え」を選んでください。</p>
+			<h2 id="expression">演奏の表現を付ける</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>表現</th><th>付け方</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>前の音の高さから滑らせる</td><td>音符を選び、画面下の「滑り」に時間を入れる。四分音符は 480</td></tr>
+						<tr><td>音を切らずにつなぐ（レガート）</td><td>隣り合う音符を選び、画面下の「レガート」を付ける。「発音」が単音のトラックで使える</td></tr>
+						<tr><td>揺らす（ビブラート）</td><td>右下の欄で深さの曲線を描く。速さと揺れ始めるまでの時間は、トラックの右クリックの「表現の設定」</td></tr>
+						<tr><td>音色、左右の位置を途中で変える</td><td>右下の欄で種類を選び、曲線を描く。音色の曲線は、使っている音色に合うものだけが出る</td></tr>
+						<tr><td>エコー、リバーブ、コーラスを掛ける</td><td>トラックの右クリックの「表現の設定」で、トラックごとの量を決める</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>「表現の設定」と「曲の設定」では、「試聴」を押すと、再生しながら値を変えられます。止めた後は「再開」で続きから聴けます。</p>
+			<h2 id="new">新しい曲を画面だけで作る</h2>
+			<ol>
+				<li><code>rmm-gui.bat</code> で画面を開きます。新しい曲が用意されています。</li>
+				<li>右の画面の空いた場所をダブルクリックして、音符を置きます。</li>
+				<li>「＋ 追加」でトラックを増やします。ドラムには、標準の打楽器の音色が割り当てられます。</li>
+				<li><kbd>Ctrl</kbd>＋<kbd>S</kbd> で保存します。最初の保存で、曲名と保存先を決めます。</li>
+			</ol>
+			<h2 id="keys">キーの一覧</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>キー</th><th>操作</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Space</kbd></td><td>再生、停止</td></tr>
+						<tr><td><kbd>Home</kbd></td><td>再生位置を曲頭へ戻す</td></tr>
+						<tr><td><kbd>C</kbd></td><td>「現在の曲」と「編集前の曲」の切り替え</td></tr>
+						<tr><td><kbd>L</kbd></td><td>ループ試聴の切り替え</td></tr>
+						<tr><td><kbd>Esc</kbd></td><td>停止、ドラッグや入力の取りやめ</td></tr>
+						<tr><td><kbd>←</kbd>、<kbd>→</kbd></td><td>選んだ音符を吸着の単位だけ移動</td></tr>
+						<tr><td><kbd>↑</kbd>、<kbd>↓</kbd></td><td>選んだ音符を半音移動。<kbd>Shift</kbd> を加えると 1 オクターブ</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>C</kbd>、<kbd>X</kbd>、<kbd>V</kbd>、<kbd>D</kbd></td><td>コピー、切り取り、貼り付け、直後へ複製</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>A</kbd>、<kbd>Delete</kbd></td><td>すべての音符を選択、選んだものを削除</td></tr>
+						<tr><td><kbd>Q</kbd></td><td>選んだ音符の開始位置を、吸着の単位に揃える</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>Z</kbd>、<kbd>Y</kbd></td><td>元に戻す、やり直し</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>N</kbd>、<kbd>O</kbd>、<kbd>S</kbd></td><td>新規、開く、保存</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>Shift</kbd>＋<kbd>S</kbd></td><td>別の曲フォルダに保存</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>E</kbd></td><td>書き出し</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>0</kbd></td><td>曲全体の幅を表示</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</main>
+	</div>
+</body>
+</html>

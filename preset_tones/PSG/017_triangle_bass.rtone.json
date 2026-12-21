@@ -1,0 +1,33 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "017_triangle_bass",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "wavetable",
+		"volume": 0.642,
+		"vibrato": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"envelope": {
+			"attack": 0,
+			"decay": 0,
+			"sustain": 1,
+			"release": 0.02
+		},
+		"wave": [ 0, -17, -34, -51, -68, -85, -102, -119, -127, -119, -102, -85, -68, -51, -34, -17, 0, 17, 34, 51, 68, 85, 102, 119, 127, 119, 102, 85, 68, 51, 34, 17 ]
+	}
+}

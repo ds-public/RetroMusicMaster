@@ -1,0 +1,79 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "034_finger_bass",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "opn",
+		"volume": 0.841,
+		"vibrato": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"algorithm": 4,
+		"feedback": 0.471,
+		"modulation": 1,
+		"operators": [
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.378,
+				"envelope": {
+					"attack": 0,
+					"decay": 0.2,
+					"sustain": 0.707,
+					"release": 0.06,
+					"sustain_decay": 2
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.9,
+				"envelope": {
+					"attack": 0,
+					"decay": 0.3,
+					"sustain": 0.7,
+					"release": 0.06,
+					"sustain_decay": 2.5
+				}
+			},
+			{
+				"ratio": 2,
+				"detune": 0,
+				"level": 0.282,
+				"envelope": {
+					"attack": 0,
+					"decay": 0.1,
+					"sustain": 0.548,
+					"release": 0.05,
+					"sustain_decay": 1.5
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.4,
+				"envelope": {
+					"attack": 0,
+					"decay": 0.3,
+					"sustain": 0.7,
+					"release": 0.06,
+					"sustain_decay": 2.5
+				}
+			}
+		]
+	}
+}

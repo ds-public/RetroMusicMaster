@@ -1,0 +1,33 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "019_triangle_flute",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "wavetable",
+		"volume": 0.712,
+		"vibrato": {
+			"rate": 5.2,
+			"depth": 0.14,
+			"delay": 0.25,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"envelope": {
+			"attack": 0.03,
+			"decay": 0.1,
+			"sustain": 0.9,
+			"release": 0.08
+		},
+		"wave": [ 0, -17, -34, -51, -68, -85, -102, -119, -127, -119, -102, -85, -68, -51, -34, -17, 0, 17, 34, 51, 68, 85, 102, 119, 127, 119, 102, 85, 68, 51, 34, 17 ]
+	}
+}

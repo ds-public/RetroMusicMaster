@@ -1,0 +1,79 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "114_agogo",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "opn",
+		"volume": 1,
+		"vibrato": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"algorithm": 4,
+		"feedback": 0,
+		"modulation": 1,
+		"operators": [
+			{
+				"ratio": 1.48,
+				"detune": 0,
+				"level": 0.357,
+				"envelope": {
+					"attack": 0,
+					"decay": 0.14,
+					"sustain": 0,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.8,
+				"envelope": {
+					"attack": 0,
+					"decay": 0.28,
+					"sustain": 0,
+					"release": 0.12,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 1.3,
+				"detune": 0,
+				"level": 0.282,
+				"envelope": {
+					"attack": 0,
+					"decay": 0.08,
+					"sustain": 0,
+					"release": 0.05,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 2.7,
+				"detune": 0,
+				"level": 0.5,
+				"envelope": {
+					"attack": 0,
+					"decay": 0.14,
+					"sustain": 0,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			}
+		]
+	}
+}

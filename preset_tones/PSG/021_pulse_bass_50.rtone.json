@@ -1,0 +1,38 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "021_pulse_bass_50",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "psg",
+		"volume": 0.642,
+		"vibrato": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"envelope": {
+			"attack": 0,
+			"decay": 0.3,
+			"sustain": 0.65,
+			"release": 0.04
+		},
+		"duty": 50,
+		"square_volume": 1,
+		"noise_type": "normal",
+		"noise_rate": 8000,
+		"noise_volume": 0,
+		"noise_seed": 1
+	}
+}

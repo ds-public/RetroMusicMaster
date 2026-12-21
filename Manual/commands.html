@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>AI 向けのコマンド - Retro Music Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_music_master/gui/icon.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_music_master/gui/icon.png" alt="">
+		<strong>Retro Music Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で曲を直す</a></li>
+				<li><a href="ai.html">AI に作曲を頼む</a></li>
+				<li><a href="commands.html" aria-current="page">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>AI 向けのコマンド</h1>
+			<p>AI が使うコマンドです。人間が PowerShell から実行することもできます。このページの <code>rmm</code> は、ツールのフォルダにある <code>rmm.bat</code> を指します。</p>
+			<p class="note">AI は、最初に <code>rmm info</code> を実行してください。曲の書き方、操作、値の範囲など、作業に必要な説明がすべて返ります。</p>
+			<h2 id="steps">作業の手順</h2>
+			<pre><code>rmm info
+rmm info song
+rmm info operations
+rmm work begin "町の曲を作成中"
+rmm create town\town.rmm.json --name 町
+rmm import-tone town\town.rmm.json --revision 1 --input lead.rtone.json --input bass.rtone.json
+rmm edit town\town.rmm.json --revision 2 --operations 操作.json
+rmm analyze town\town.rmm.json
+rmm render town\town.rmm.json --output town.ogg
+rmm work end
+rmm gui town\town.rmm.json</code></pre>
+			<ul>
+				<li>変更するコマンドには、直前の結果にある <code>revision</code> を <code>--revision</code> で渡します。番号が違う場合は、人間などが曲を変えているので、<code>rmm show</code> で読み直します。</li>
+				<li>結果は、必ず 1 つの JSON で返ります。失敗した場合は何も保存せず、<code>errors</code> に場所と理由を示します。</li>
+			</ul>
+			<h2 id="list">コマンドの一覧</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>コマンド</th><th>役割</th><th>主な指定</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>rmm info [&lt;対象&gt;]</code></td><td>使い方を返す</td><td><code>song</code>、<code>operations</code>、<code>analysis</code>、<code>example</code></td></tr>
+						<tr><td><code>rmm create &lt;曲&gt;</code></td><td>空の曲を作る</td><td><code>--name &lt;曲名&gt;</code></td></tr>
+						<tr><td><code>rmm show &lt;曲&gt;</code></td><td>曲の内容を返す</td><td><code>--track &lt;ID&gt;</code>、<code>--from &lt;位置&gt;</code>、<code>--to &lt;位置&gt;</code>、<code>--target &lt;場所&gt;</code></td></tr>
+						<tr><td><code>rmm import-tone &lt;曲&gt;</code></td><td>音色を登録、差し替える</td><td><code>--revision &lt;番号&gt;</code>、<code>--input &lt;JSON&gt;</code>、<code>--id &lt;音色 ID&gt;</code>、<code>--replace</code></td></tr>
+						<tr><td><code>rmm edit &lt;曲&gt;</code></td><td>指定した箇所を変更する</td><td><code>--revision &lt;番号&gt;</code>、<code>--operations &lt;JSON&gt;</code> または <code>--set &lt;場所&gt;=&lt;値&gt;</code></td></tr>
+						<tr><td><code>rmm check &lt;曲&gt;</code></td><td>誤りがないかを調べる</td><td></td></tr>
+						<tr><td><code>rmm add-pattern &lt;曲&gt;</code></td><td>定番のリズムを加える。一覧は <code>rmm info patterns</code></td><td><code>--revision &lt;番号&gt;</code>、<code>--source &lt;PSG か FM&gt;</code>、<code>--pattern &lt;ID&gt;</code>、<code>--bar &lt;小節&gt;</code>、<code>--bars &lt;小節数&gt;</code>、<code>--track &lt;ID&gt;</code>、<code>--replace</code></td></tr>
+						<tr><td><code>rmm analyze &lt;曲&gt;</code></td><td>和音、音域、音量を小節ごとに返す</td><td><code>--track &lt;ID&gt;</code>、<code>--from &lt;位置&gt;</code>、<code>--to &lt;位置&gt;</code>、<code>--score-only</code></td></tr>
+						<tr><td><code>rmm render &lt;曲&gt;</code></td><td>WAV か Ogg を書き出す</td><td><code>--output &lt;音声&gt;</code>、<code>--rate</code>、<code>--quality</code>、<code>--loops</code>、<code>--fade</code>、<code>--track</code>、<code>--force</code></td></tr>
+						<tr><td><code>rmm export-midi &lt;曲&gt;</code></td><td>MIDI を書き出す</td><td><code>--output &lt;MIDI&gt;</code>、<code>--track &lt;ID&gt;</code>、<code>--force</code></td></tr>
+						<tr><td><code>rmm copy &lt;曲&gt;</code></td><td>音色ごと、別の曲フォルダへ複製する</td><td><code>--output &lt;曲&gt;</code></td></tr>
+						<tr><td><code>rmm clean &lt;曲&gt;</code></td><td>使っていない音色ファイルを削除する</td><td><code>--revision &lt;番号&gt;</code></td></tr>
+						<tr><td><code>rmm gui [&lt;曲&gt;]</code></td><td>画面を開く</td><td></td></tr>
+						<tr><td><code>rmm work begin &lt;内容&gt;</code></td><td>画面の操作を止め、作業の内容を表示する</td><td></td></tr>
+						<tr><td><code>rmm work note &lt;内容&gt;</code></td><td>表示している内容を変える</td><td></td></tr>
+						<tr><td><code>rmm work end</code></td><td>画面の操作を戻す</td><td></td></tr>
+					</tbody>
+				</table>
+			</div>
+			<ul>
+				<li><code>&lt;曲&gt;</code> には <code>.rmm.json</code> のパスを指定します。</li>
+				<li>各コマンドの指定は <code>rmm &lt;コマンド&gt; --help</code> で確かめられます。</li>
+				<li>ファイルを書き込むコマンドに <code>--dry-run</code> を付けると、何も変えずに結果だけを返します。</li>
+				<li><code>render</code> と <code>export-midi</code> は、同じ名前のファイルがあると失敗します。上書きするときだけ <code>--force</code> を付けます。</li>
+				<li>作業を終えたときだけでなく、失敗したときや人間に質問するときも、<code>rmm work end</code> で画面を戻します。</li>
+			</ul>
+			<h2 id="codes">終了コード</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>値</th><th>意味</th><th>対処</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>0</td><td>成功</td><td></td></tr>
+						<tr><td>1、2</td><td>曲の内容か、引数の誤り</td><td><code>errors</code> に従って直す</td></tr>
+						<tr><td>3</td><td>ファイルの読み書きの失敗</td><td>場所、同じ名前のファイルの有無を確かめる</td></tr>
+						<tr><td>4</td><td>必要なライブラリがない</td><td><code>setup.bat</code> などの導入の手順を、利用者に伝える</td></tr>
+						<tr><td>5</td><td>内部エラー</td><td>利用者に報告する</td></tr>
+						<tr><td>6</td><td>更新番号の不一致</td><td><code>rmm show</code> で読み直し、編集し直す</td></tr>
+						<tr><td>7</td><td>作業状態の不一致</td><td>強制解除された場合は、利用者に確かめてから <code>rmm work begin</code> でやり直す</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</main>
+	</div>
+</body>
+</html>

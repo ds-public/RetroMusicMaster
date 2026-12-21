@@ -1,0 +1,5616 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"duration": 2,
+	"memo": "FM のプリセット音色の編集元。s1 の音色を選び替えて試聴する。音色は preset_tones/FM/ へ書き出して使う",
+	"tones": {
+		"001_piano": {
+			"source": "opn",
+			"volume": 0.822,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.345,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0.632,
+						"release": 0.1,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.12,
+						"sustain_decay": 3
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.236,
+					"detune": 3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.447,
+						"release": 0.1,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.12,
+						"sustain_decay": 3
+					}
+				}
+			],
+			"feedback": 0.447,
+			"memo": "001 ピアノ。丸みのある標準のピアノ"
+		},
+		"002_bright_piano": {
+			"source": "opn",
+			"volume": 0.955,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.455,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0.632,
+						"release": 0.1,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.12,
+						"sustain_decay": 3
+					}
+				},
+				{
+					"ratio": 5,
+					"level": 0.252,
+					"detune": 3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.15,
+						"sustain": 0.387,
+						"release": 0.1,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.12,
+						"sustain_decay": 3
+					}
+				}
+			],
+			"feedback": 0.48,
+			"memo": "002 明るいピアノ。倍音が多く、混ざっても埋もれない"
+		},
+		"003_electric_grand": {
+			"source": "opn",
+			"volume": 0.907,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.378,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0.632,
+						"release": 0.1,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.12,
+						"sustain_decay": 3
+					}
+				},
+				{
+					"ratio": 7,
+					"level": 0.268,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0.387,
+						"release": 0.1,
+						"sustain_decay": 0.8
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.12,
+						"sustain_decay": 3
+					}
+				}
+			],
+			"feedback": 0.527,
+			"memo": "003 エレクトリックグランド。硬い打鍵の電気ピアノ"
+		},
+		"004_honky_tonk": {
+			"source": "opn",
+			"volume": 0.944,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"detune": -7,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0.632,
+						"release": 0.1,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"detune": -7,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.12,
+						"sustain_decay": 3
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.282,
+					"detune": 10,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0.632,
+						"release": 0.1,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.6,
+					"detune": 10,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.12,
+						"sustain_decay": 3
+					}
+				}
+			],
+			"feedback": 0.447,
+			"memo": "004 ホンキートンク。調律のずれた酒場のピアノ"
+		},
+		"005_epiano_1": {
+			"source": "opn",
+			"volume": 0.776,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.296,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.6,
+						"sustain": 0.632,
+						"release": 0.15,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.7,
+						"sustain": 0.65,
+						"release": 0.18,
+						"sustain_decay": 3
+					}
+				},
+				{
+					"ratio": 14,
+					"level": 0.167,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0.3,
+						"release": 0.15,
+						"sustain_decay": 1.5
+					}
+				}
+			],
+			"memo": "005 エレクトリックピアノ 1。柔らかい電気ピアノ。和音向き"
+		},
+		"006_epiano_2": {
+			"source": "opn",
+			"volume": 0.794,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.252,
+					"detune": -3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.8,
+						"sustain": 0.707,
+						"release": 0.15,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"detune": -3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.7,
+						"sustain": 0.65,
+						"release": 0.18,
+						"sustain_decay": 3
+					}
+				},
+				{
+					"ratio": 14,
+					"level": 0.268,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.25,
+						"sustain": 0.316,
+						"release": 0.12,
+						"sustain_decay": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.55,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.7,
+						"sustain": 0.65,
+						"release": 0.18,
+						"sustain_decay": 3
+					}
+				}
+			],
+			"memo": "006 エレクトリックピアノ 2。きらびやかな FM 音源の電子ピアノ"
+		},
+		"007_harpsichord": {
+			"source": "opn",
+			"volume": 0.851,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 3,
+					"level": 0.437,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.6,
+						"sustain": 0.775,
+						"release": 0.08,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.75,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.5,
+						"release": 0.08,
+						"sustain_decay": 1.6
+					}
+				},
+				{
+					"ratio": 5,
+					"level": 0.357,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0.707,
+						"release": 0.08,
+						"sustain_decay": 1.5
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.6,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0.45,
+						"release": 0.08,
+						"sustain_decay": 1.4
+					}
+				}
+			],
+			"feedback": 0.612,
+			"memo": "007 ハープシコード。鋭く細い、弦をはじく鍵盤"
+		},
+		"008_clavinet": {
+			"source": "opn",
+			"volume": 0.95,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 3,
+					"level": 0.472,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.25,
+						"sustain": 0.632,
+						"release": 0.04,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.55,
+						"release": 0.04,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 4,
+					"level": 0.378,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0.548,
+						"release": 0.04,
+						"sustain_decay": 0.7
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.4,
+						"release": 0.04,
+						"sustain_decay": 0.8
+					}
+				}
+			],
+			"feedback": 0.598,
+			"memo": "008 クラビネット。歯切れのよい、うなる鍵盤"
+		},
+		"009_celesta": {
+			"source": "opn",
+			"volume": 0.866,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 4,
+					"level": 0.199,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 1.1,
+						"sustain": 0,
+						"release": 0.5
+					}
+				},
+				{
+					"ratio": 5,
+					"level": 0.155,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 4,
+					"level": 0.35,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0,
+						"release": 0.3
+					}
+				}
+			],
+			"memo": "009 チェレスタ。小さく澄んだ鍵盤の鐘"
+		},
+		"010_glockenspiel": {
+			"source": "opn",
+			"volume": 0.841,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 3.5,
+					"level": 0.268,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.25,
+						"sustain": 0,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 1.3,
+						"sustain": 0,
+						"release": 0.7
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.089,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 5.4,
+					"level": 0.4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0,
+						"release": 0.3
+					}
+				}
+			],
+			"memo": "010 グロッケン。硬く輝く鉄琴"
+		},
+		"011_music_box": {
+			"source": "opn",
+			"volume": 0.851,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 5,
+					"level": 0.209,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 1.2,
+						"sustain": 0,
+						"release": 0.8
+					}
+				},
+				{
+					"ratio": 7,
+					"level": 0.178,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.15,
+						"sustain": 0,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.4,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0,
+						"release": 0.4
+					}
+				}
+			],
+			"memo": "011 オルゴール。金属の歯をはじく、余韻のある音"
+		},
+		"012_vibraphone": {
+			"source": "opn",
+			"volume": 0.808,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 4,
+					"level": 0.189,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0,
+						"release": 0.3
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0,
+						"decay": 2.5,
+						"sustain": 0,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.089,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 4,
+					"level": 0.35,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.8,
+						"sustain": 0,
+						"release": 0.4
+					}
+				}
+			],
+			"tremolo": {
+				"rate": 5,
+				"depth": 0.35,
+				"delay": 0.1
+			},
+			"memo": "012 ビブラフォン。音量が揺れる柔らかい鉄琴"
+		},
+		"013_marimba": {
+			"source": "opn",
+			"volume": 0.989,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 4,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.07,
+						"sustain": 0,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 10,
+					"level": 0.219,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.03,
+						"sustain": 0,
+						"release": 0.03
+					}
+				},
+				{
+					"ratio": 4,
+					"level": 0.4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0,
+						"release": 0.08
+					}
+				}
+			],
+			"memo": "013 マリンバ。丸く短い木琴"
+		},
+		"014_xylophone": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 3,
+					"level": 0.334,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.08,
+						"sustain": 0,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0,
+						"release": 0.12
+					}
+				},
+				{
+					"ratio": 7,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.04,
+						"sustain": 0,
+						"release": 0.03
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.15,
+						"sustain": 0,
+						"release": 0.08
+					}
+				}
+			],
+			"memo": "014 シロフォン。硬く乾いた木琴"
+		},
+		"015_tubular_bells": {
+			"source": "opn",
+			"volume": 0.696,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 3.5,
+					"level": 0.357,
+					"envelope": {
+						"attack": 0,
+						"decay": 2,
+						"sustain": 0,
+						"release": 1.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 3,
+						"sustain": 0,
+						"release": 1.5
+					}
+				},
+				{
+					"ratio": 1.41,
+					"level": 0.199,
+					"detune": 2,
+					"envelope": {
+						"attack": 0,
+						"decay": 1.2,
+						"sustain": 0,
+						"release": 0.8
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 2,
+					"envelope": {
+						"attack": 0,
+						"decay": 2.2,
+						"sustain": 0,
+						"release": 1.2
+					}
+				}
+			],
+			"memo": "015 チューブラーベル。教会の鐘のような、長い余韻"
+		},
+		"016_dulcimer": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"detune": -4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.447,
+						"release": 0.3,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -4,
+					"envelope": {
+						"attack": 0,
+						"decay": 1.2,
+						"sustain": 0,
+						"release": 0.4
+					}
+				},
+				{
+					"ratio": 6,
+					"level": 0.282,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.55,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 1,
+						"sustain": 0,
+						"release": 0.4
+					}
+				}
+			],
+			"feedback": 0.5,
+			"memo": "016 ダルシマー。弦を打つ、響きの多い音"
+		},
+		"017_drawbar_organ": {
+			"source": "opn",
+			"volume": 0.856,
+			"algorithm": 7,
+			"operators": [
+				{
+					"ratio": 0.5,
+					"level": 0.55,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.6,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				}
+			],
+			"tremolo": {
+				"rate": 6.2,
+				"depth": 0.12,
+				"delay": 0
+			},
+			"memo": "017 ドローバーオルガン。倍音を重ねた丸いオルガン"
+		},
+		"018_percussive_organ": {
+			"source": "opn",
+			"volume": 0.891,
+			"algorithm": 7,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.7,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.18,
+						"sustain": 0,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 4,
+					"level": 0.35,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				}
+			],
+			"tremolo": {
+				"rate": 6.2,
+				"depth": 0.1,
+				"delay": 0
+			},
+			"memo": "018 パーカッシブオルガン。出だしに打つ音が付くオルガン"
+		},
+		"019_rock_organ": {
+			"source": "opn",
+			"volume": 0.818,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.334,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.334,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0.004,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				}
+			],
+			"feedback": 0.707,
+			"vibrato": {
+				"rate": 6.5,
+				"depth": 0.12,
+				"delay": 0
+			},
+			"tremolo": {
+				"rate": 6.5,
+				"depth": 0.18,
+				"delay": 0
+			},
+			"memo": "019 ロックオルガン。歪みのある力強いオルガン"
+		},
+		"020_church_organ": {
+			"source": "opn",
+			"volume": 0.794,
+			"algorithm": 7,
+			"operators": [
+				{
+					"ratio": 0.5,
+					"level": 0.6,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.3
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.3
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.65,
+					"detune": 2,
+					"envelope": {
+						"attack": 0.025,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.3
+					}
+				},
+				{
+					"ratio": 4,
+					"level": 0.45,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.25
+					}
+				}
+			],
+			"feedback": 0.5,
+			"memo": "020 パイプオルガン。重ねた管の荘厳な響き"
+		},
+		"021_reed_organ": {
+			"source": "opn",
+			"volume": 0.635,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.296,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.282,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.522,
+			"memo": "021 リードオルガン。素朴な足踏みオルガン"
+		},
+		"022_accordion": {
+			"source": "opn",
+			"volume": 0.912,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.334,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.1,
+						"sustain": 0.949,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.1,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.357,
+					"detune": 9,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.1,
+						"sustain": 0.949,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 9,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.1,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.707,
+			"memo": "022 アコーディオン。2 枚のリードがうねる音"
+		},
+		"023_harmonica": {
+			"source": "opn",
+			"volume": 0.746,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.378,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.1,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.1,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.252,
+					"detune": 3,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.1,
+						"sustain": 0.894,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.35,
+					"detune": 3,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.1,
+						"sustain": 0.8,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.527,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.12,
+				"delay": 0.2
+			},
+			"tremolo": {
+				"rate": 5.5,
+				"depth": 0.15,
+				"delay": 0.2
+			},
+			"memo": "023 ハーモニカ。息づかいで揺れる細いリード"
+		},
+		"024_bandoneon": {
+			"source": "opn",
+			"volume": 0.912,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.345,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.15,
+						"sustain": 0.894,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.1,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.309,
+					"detune": 5,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.1,
+						"sustain": 0.949,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 0.5,
+					"level": 0.4,
+					"detune": 5,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.1,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				}
+			],
+			"feedback": 0.632,
+			"memo": "024 バンドネオン。暗く厚みのあるリード"
+		},
+		"025_nylon_guitar": {
+			"source": "opn",
+			"volume": 0.907,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.368,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.548,
+						"release": 0.1,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0.5,
+						"release": 0.12,
+						"sustain_decay": 1.6
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.268,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.08,
+						"sustain": 0,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.4,
+						"release": 0.12,
+						"sustain_decay": 1.2
+					}
+				}
+			],
+			"feedback": 0.42,
+			"memo": "025 ナイロンギター。柔らかい指弾きのギター"
+		},
+		"026_steel_guitar": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.418,
+					"detune": -2,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.632,
+						"release": 0.1,
+						"sustain_decay": 1.5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -2,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0.55,
+						"release": 0.14,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 4,
+					"level": 0.322,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.15,
+						"sustain": 0.387,
+						"release": 0.08,
+						"sustain_decay": 0.8
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0.5,
+						"release": 0.14,
+						"sustain_decay": 1.6
+					}
+				}
+			],
+			"feedback": 0.564,
+			"memo": "026 スチールギター。明るく張りのある弦"
+		},
+		"027_jazz_guitar": {
+			"source": "opn",
+			"volume": 0.822,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.268,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.632,
+						"release": 0.1,
+						"sustain_decay": 1.5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.1,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.155,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0.447,
+						"release": 0.05,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.35,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.4,
+						"release": 0.1,
+						"sustain_decay": 1.2
+					}
+				}
+			],
+			"memo": "027 ジャズギター。丸くこもったギター"
+		},
+		"028_clean_guitar": {
+			"source": "opn",
+			"volume": 0.776,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.322,
+					"detune": -3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.25,
+						"sustain": 0.632,
+						"release": 0.1,
+						"sustain_decay": 1.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.12,
+						"sustain_decay": 2.4
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.322,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.632,
+						"release": 0.1,
+						"sustain_decay": 1.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.6,
+						"release": 0.12,
+						"sustain_decay": 2.4
+					}
+				}
+			],
+			"feedback": 0.392,
+			"memo": "028 クリーンギター。澄んだ電気ギター。分散和音向き"
+		},
+		"029_muted_guitar": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.418,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.07,
+						"sustain": 0,
+						"release": 0.03
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.13,
+						"sustain": 0,
+						"release": 0.04
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.309,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.04,
+						"sustain": 0,
+						"release": 0.03
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.09,
+						"sustain": 0,
+						"release": 0.04
+					}
+				}
+			],
+			"feedback": 0.522,
+			"memo": "029 ミュートギター。弦を押さえて刻む短い音"
+		},
+		"030_overdrive_guitar": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.472,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.922,
+						"release": 0.07,
+						"sustain_decay": 6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0.9,
+						"release": 0.07,
+						"sustain_decay": 6
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.399,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.922,
+						"release": 0.07,
+						"sustain_decay": 6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0.9,
+						"release": 0.07,
+						"sustain_decay": 6
+					}
+				}
+			],
+			"feedback": 0.627,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.1,
+				"delay": 0.35
+			},
+			"memo": "030 オーバードライブギター。軽く歪んだギター"
+		},
+		"031_distortion_guitar": {
+			"source": "opn",
+			"volume": 0.729,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.598,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.949,
+						"release": 0.08,
+						"sustain_decay": 9
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 1,
+						"sustain": 0.95,
+						"release": 0.08,
+						"sustain_decay": 9
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.455,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.949,
+						"release": 0.08,
+						"sustain_decay": 9
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 1,
+						"sustain": 0.95,
+						"release": 0.08,
+						"sustain_decay": 9
+					}
+				}
+			],
+			"feedback": 0.667,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.1,
+				"delay": 0.4
+			},
+			"memo": "031 ディストーションギター。激しく歪んだギター。単音か 5 度で使う"
+		},
+		"032_guitar_harmonics": {
+			"source": "opn",
+			"volume": 0.822,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.199,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.447,
+						"release": 0.2,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.7,
+					"envelope": {
+						"attack": 0,
+						"decay": 1.2,
+						"sustain": 0,
+						"release": 0.4
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.178,
+					"detune": 2,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.447,
+						"release": 0.2,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.7,
+					"detune": 2,
+					"envelope": {
+						"attack": 0,
+						"decay": 1.4,
+						"sustain": 0,
+						"release": 0.4
+					}
+				}
+			],
+			"memo": "032 ギターハーモニクス。倍音だけが鳴る澄んだ弦"
+		},
+		"033_acoustic_bass": {
+			"source": "opn",
+			"volume": 0.881,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.296,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.15,
+						"sustain": 0.548,
+						"release": 0.06,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0.55,
+						"release": 0.08,
+						"sustain_decay": 1.4
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.252,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.05,
+						"sustain": 0,
+						"release": 0.04
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.15,
+						"sustain": 0.3,
+						"release": 0.06,
+						"sustain_decay": 1
+					}
+				}
+			],
+			"feedback": 0.426,
+			"memo": "033 アコースティックベース。指ではじく丸い低音"
+		},
+		"034_finger_bass": {
+			"source": "opn",
+			"volume": 0.841,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.378,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.707,
+						"release": 0.06,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.7,
+						"release": 0.06,
+						"sustain_decay": 2.5
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0.548,
+						"release": 0.05,
+						"sustain_decay": 1.5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.7,
+						"release": 0.06,
+						"sustain_decay": 2.5
+					}
+				}
+			],
+			"feedback": 0.471,
+			"memo": "034 フィンガーベース。標準の電気ベース"
+		},
+		"035_pick_bass": {
+			"source": "opn",
+			"volume": 0.907,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.437,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.707,
+						"release": 0.05,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.7,
+						"release": 0.06,
+						"sustain_decay": 2.5
+					}
+				},
+				{
+					"ratio": 5,
+					"level": 0.345,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.06,
+						"sustain": 0.447,
+						"release": 0.04,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.7,
+						"release": 0.06,
+						"sustain_decay": 2.5
+					}
+				}
+			],
+			"feedback": 0.54,
+			"memo": "035 ピックベース。輪郭のはっきりした低音"
+		},
+		"036_fretless_bass": {
+			"source": "opn",
+			"volume": 0.841,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.345,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.4,
+						"sustain": 0.775,
+						"release": 0.1,
+						"sustain_decay": 5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0.015,
+						"decay": 0.3,
+						"sustain": 0.8,
+						"release": 0.1,
+						"sustain_decay": 5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.199,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.3,
+						"sustain": 0.775,
+						"release": 0.1,
+						"sustain_decay": 4
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.35,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.3,
+						"sustain": 0.6,
+						"release": 0.1,
+						"sustain_decay": 4
+					}
+				}
+			],
+			"feedback": 0.447,
+			"vibrato": {
+				"rate": 5,
+				"depth": 0.12,
+				"delay": 0.25
+			},
+			"memo": "036 フレットレスベース。滑らかに伸びる低音"
+		},
+		"037_slap_bass_1": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.489,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0.592,
+						"release": 0.05,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.25,
+						"sustain": 0.6,
+						"release": 0.05,
+						"sustain_decay": 1.5
+					}
+				},
+				{
+					"ratio": 5,
+					"level": 0.418,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.05,
+						"sustain": 0.316,
+						"release": 0.04,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.55,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.15,
+						"sustain": 0.4,
+						"release": 0.05,
+						"sustain_decay": 1
+					}
+				}
+			],
+			"feedback": 0.483,
+			"memo": "037 スラップベース 1。親指でたたく、弾む低音"
+		},
+		"038_slap_bass_2": {
+			"source": "opn",
+			"volume": 0.907,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.489,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.09,
+						"sustain": 0.548,
+						"release": 0.05,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.55,
+						"release": 0.05,
+						"sustain_decay": 1.2
+					}
+				},
+				{
+					"ratio": 7,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.05,
+						"sustain": 0.387,
+						"release": 0.04,
+						"sustain_decay": 0.8
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.55,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0.4,
+						"release": 0.05,
+						"sustain_decay": 1
+					}
+				}
+			],
+			"feedback": 0.548,
+			"memo": "038 スラップベース 2。弦を引っぱる、鋭い低音"
+		},
+		"039_synth_bass_1": {
+			"source": "opn",
+			"volume": 0.907,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.564,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.18,
+						"sustain": 0.632,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.8,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.345,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.707,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 0.5,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.7,
+						"release": 0.05
+					}
+				}
+			],
+			"feedback": 0.5,
+			"memo": "039 シンセベース 1。明るさが素早く閉じる低音"
+		},
+		"040_synth_bass_2": {
+			"source": "opn",
+			"volume": 0.724,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.418,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.806,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.85,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.252,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.775,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 0.5,
+					"level": 0.6,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.85,
+						"release": 0.06
+					}
+				}
+			],
+			"feedback": 0.426,
+			"memo": "040 シンセベース 2。太く持続する低音"
+		},
+		"041_violin": {
+			"source": "opn",
+			"volume": 0.977,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.418,
+					"envelope": {
+						"attack": 0.08,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.12
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.07,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.12
+					}
+				},
+				{
+					"ratio": 4,
+					"level": 0.252,
+					"detune": 3,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.2,
+						"sustain": 0.837,
+						"release": 0.12
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 3,
+					"envelope": {
+						"attack": 0.07,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.12
+					}
+				}
+			],
+			"feedback": 0.674,
+			"vibrato": {
+				"rate": 5.6,
+				"depth": 0.16,
+				"delay": 0.25
+			},
+			"memo": "041 バイオリン。歌う高い弦。主旋律向き"
+		},
+		"042_viola": {
+			"source": "opn",
+			"volume": 0.876,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.389,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.2,
+						"sustain": 0.894,
+						"release": 0.13
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.08,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.13
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.252,
+					"detune": 3,
+					"envelope": {
+						"attack": 0.08,
+						"decay": 0.2,
+						"sustain": 0.837,
+						"release": 0.13
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 3,
+					"envelope": {
+						"attack": 0.08,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.13
+					}
+				}
+			],
+			"feedback": 0.649,
+			"vibrato": {
+				"rate": 5.3,
+				"depth": 0.15,
+				"delay": 0.28
+			},
+			"memo": "042 ビオラ。落ち着いた中域の弦"
+		},
+		"043_cello": {
+			"source": "opn",
+			"volume": 0.876,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.25,
+						"sustain": 0.866,
+						"release": 0.15
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.09,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.15
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.282,
+					"detune": 3,
+					"envelope": {
+						"attack": 0.08,
+						"decay": 0.2,
+						"sustain": 0.837,
+						"release": 0.15
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 3,
+					"envelope": {
+						"attack": 0.09,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.15
+					}
+				}
+			],
+			"feedback": 0.632,
+			"vibrato": {
+				"rate": 5,
+				"depth": 0.14,
+				"delay": 0.3
+			},
+			"memo": "043 チェロ。深く豊かな低い弦"
+		},
+		"044_contrabass": {
+			"source": "opn",
+			"volume": 0.928,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.418,
+					"envelope": {
+						"attack": 0.12,
+						"decay": 0.3,
+						"sustain": 0.837,
+						"release": 0.15
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.88,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.15
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.268,
+					"detune": 3,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.2,
+						"sustain": 0.775,
+						"release": 0.15
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.4,
+					"detune": 3,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.15
+					}
+				}
+			],
+			"feedback": 0.564,
+			"vibrato": {
+				"rate": 4.6,
+				"depth": 0.1,
+				"delay": 0.35
+			},
+			"memo": "044 コントラバス。弓で弾く最も低い弦"
+		},
+		"045_tremolo_strings": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0.08,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.334,
+					"detune": 9,
+					"envelope": {
+						"attack": 0.08,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 9,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.2
+					}
+				}
+			],
+			"feedback": 0.671,
+			"tremolo": {
+				"rate": 11,
+				"depth": 0.45,
+				"delay": 0
+			},
+			"memo": "045 トレモロストリングス。弓を細かく往復させる弦"
+		},
+		"046_pizzicato": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.357,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.88,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.28,
+						"sustain": 0,
+						"release": 0.12
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.268,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.05,
+						"sustain": 0,
+						"release": 0.04
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.16,
+						"sustain": 0,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.433,
+			"memo": "046 ピチカート。弦を指ではじく短い音"
+		},
+		"047_harp": {
+			"source": "opn",
+			"volume": 0.804,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.357,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0.316,
+						"release": 0.3,
+						"sustain_decay": 0.8
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.88,
+					"envelope": {
+						"attack": 0,
+						"decay": 1.3,
+						"sustain": 0,
+						"release": 0.5
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.199,
+					"detune": 3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 3,
+					"envelope": {
+						"attack": 0,
+						"decay": 1,
+						"sustain": 0,
+						"release": 0.4
+					}
+				}
+			],
+			"memo": "047 ハープ。余韻の長い澄んだ撥弦"
+		},
+		"048_timpani": {
+			"source": "opn",
+			"volume": 0.861,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1.5,
+					"level": 0.309,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.9,
+						"sustain": 0,
+						"release": 0.4
+					}
+				},
+				{
+					"ratio": 2.7,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.06,
+						"sustain": 0,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1.5,
+					"level": 0.45,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0,
+						"release": 0.2
+					}
+				}
+			],
+			"memo": "048 ティンパニ。音階のある大太鼓。A2 前後で鳴らす"
+		},
+		"049_strings": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"detune": -4,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.3,
+						"sustain": 0.922,
+						"release": 0.25
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -4,
+					"envelope": {
+						"attack": 0.09,
+						"decay": 0.3,
+						"sustain": 0.9,
+						"release": 0.25
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.345,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.3,
+						"sustain": 0.922,
+						"release": 0.25
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.09,
+						"decay": 0.3,
+						"sustain": 0.9,
+						"release": 0.25
+					}
+				}
+			],
+			"feedback": 0.671,
+			"vibrato": {
+				"rate": 5.2,
+				"depth": 0.08,
+				"delay": 0.2
+			},
+			"memo": "049 ストリングス。厚みのある弦の合奏"
+		},
+		"050_slow_strings": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.345,
+					"detune": -4,
+					"envelope": {
+						"attack": 0.45,
+						"decay": 0.3,
+						"sustain": 0.949,
+						"release": 0.5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -4,
+					"envelope": {
+						"attack": 0.35,
+						"decay": 0.3,
+						"sustain": 0.95,
+						"release": 0.5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.296,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.5,
+						"decay": 0.3,
+						"sustain": 0.949,
+						"release": 0.5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.4,
+						"decay": 0.3,
+						"sustain": 0.95,
+						"release": 0.5
+					}
+				}
+			],
+			"feedback": 0.683,
+			"vibrato": {
+				"rate": 5,
+				"depth": 0.07,
+				"delay": 0.4
+			},
+			"memo": "050 ゆるやかなストリングス。ゆっくり立ち上がる弦の合奏"
+		},
+		"051_synth_strings_1": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.437,
+					"detune": -6,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.4,
+						"sustain": 0.894,
+						"release": 0.3
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -6,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.3,
+						"sustain": 0.9,
+						"release": 0.3
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.378,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.4,
+						"sustain": 0.894,
+						"release": 0.3
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.3,
+						"sustain": 0.9,
+						"release": 0.3
+					}
+				}
+			],
+			"feedback": 0.707,
+			"memo": "051 シンセストリングス 1。電子的で明るい弦"
+		},
+		"052_synth_strings_2": {
+			"source": "opn",
+			"volume": 0.881,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.322,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.2,
+						"decay": 0.4,
+						"sustain": 0.894,
+						"release": 0.4
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.15,
+						"decay": 0.3,
+						"sustain": 0.9,
+						"release": 0.4
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.252,
+					"detune": 6,
+					"envelope": {
+						"attack": 0.2,
+						"decay": 0.4,
+						"sustain": 0.894,
+						"release": 0.4
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.45,
+					"detune": 6,
+					"envelope": {
+						"attack": 0.18,
+						"decay": 0.3,
+						"sustain": 0.85,
+						"release": 0.4
+					}
+				}
+			],
+			"feedback": 0.679,
+			"memo": "052 シンセストリングス 2。電子的で柔らかい弦"
+		},
+		"055_synth_voice": {
+			"source": "opn",
+			"volume": 0.846,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.219,
+					"detune": -3,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.2,
+						"sustain": 0.894,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -3,
+					"envelope": {
+						"attack": 0.08,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.199,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.2,
+						"sustain": 0.837,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.42,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.2,
+						"sustain": 0.7,
+						"release": 0.2
+					}
+				}
+			],
+			"vibrato": {
+				"rate": 5,
+				"depth": 0.12,
+				"delay": 0.2
+			},
+			"memo": "055 シンセボイス。人の声を思わせる柔らかい電子音"
+		},
+		"057_trumpet": {
+			"source": "opn",
+			"volume": 0.886,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.472,
+					"envelope": {
+						"attack": 0.045,
+						"decay": 0.25,
+						"sustain": 0.894,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.025,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.378,
+					"detune": 5,
+					"envelope": {
+						"attack": 0.045,
+						"decay": 0.25,
+						"sustain": 0.894,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 5,
+					"envelope": {
+						"attack": 0.025,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.09
+					}
+				}
+			],
+			"feedback": 0.423,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.1,
+				"delay": 0.35
+			},
+			"memo": "057 トランペット。輝く金管。主旋律、ファンファーレ"
+		},
+		"058_trombone": {
+			"source": "opn",
+			"volume": 0.902,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.378,
+					"envelope": {
+						"attack": 0.081,
+						"decay": 0.25,
+						"sustain": 0.894,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.045,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.322,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.081,
+						"decay": 0.25,
+						"sustain": 0.894,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.045,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.09
+					}
+				}
+			],
+			"feedback": 0.471,
+			"vibrato": {
+				"rate": 5,
+				"depth": 0.08,
+				"delay": 0.4
+			},
+			"memo": "058 トロンボーン。太く力強い中低音の金管"
+		},
+		"059_tuba": {
+			"source": "opn",
+			"volume": 0.781,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.368,
+					"envelope": {
+						"attack": 0.09,
+						"decay": 0.25,
+						"sustain": 0.894,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.199,
+					"envelope": {
+						"attack": 0.09,
+						"decay": 0.25,
+						"sustain": 0.894,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.4,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.09
+					}
+				}
+			],
+			"feedback": 0.343,
+			"memo": "059 チューバ。丸く重い低音の金管"
+		},
+		"060_muted_trumpet": {
+			"source": "opn",
+			"volume": 0.785,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 3,
+					"level": 0.357,
+					"envelope": {
+						"attack": 0.045,
+						"decay": 0.25,
+						"sustain": 0.894,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.75,
+					"envelope": {
+						"attack": 0.025,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.268,
+					"envelope": {
+						"attack": 0.045,
+						"decay": 0.25,
+						"sustain": 0.894,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 4,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0.025,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.09
+					}
+				}
+			],
+			"feedback": 0.661,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.1,
+				"delay": 0.3
+			},
+			"memo": "060 ミュートトランペット。弱音器で細くなった金管"
+		},
+		"061_french_horn": {
+			"source": "opn",
+			"volume": 0.799,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.334,
+					"envelope": {
+						"attack": 0.108,
+						"decay": 0.25,
+						"sustain": 0.837,
+						"release": 0.14
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.88,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.14
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.268,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.108,
+						"decay": 0.25,
+						"sustain": 0.837,
+						"release": 0.14
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.42,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.14
+					}
+				}
+			],
+			"feedback": 0.378,
+			"memo": "061 ホルン。柔らかく遠くに響く金管"
+		},
+		"062_brass_section": {
+			"source": "opn",
+			"volume": 0.912,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.489,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.063,
+						"decay": 0.25,
+						"sustain": 0.894,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.035,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.418,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.063,
+						"decay": 0.25,
+						"sustain": 0.894,
+						"release": 0.09
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.035,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.09
+					}
+				}
+			],
+			"feedback": 0.483,
+			"memo": "062 ブラスセクション。厚い金管の合奏"
+		},
+		"063_synth_brass_1": {
+			"source": "opn",
+			"volume": 0.891,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.535,
+					"detune": -6,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.5,
+						"sustain": 0.775,
+						"release": 0.12
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -6,
+					"envelope": {
+						"attack": 0.01,
+						"decay": 0.3,
+						"sustain": 0.85,
+						"release": 0.12
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.455,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.5,
+						"sustain": 0.775,
+						"release": 0.12
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.01,
+						"decay": 0.3,
+						"sustain": 0.85,
+						"release": 0.12
+					}
+				}
+			],
+			"feedback": 0.553,
+			"memo": "063 シンセブラス 1。明るく開く電子的な金管"
+		},
+		"064_synth_brass_2": {
+			"source": "opn",
+			"volume": 0.861,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.16,
+						"decay": 0.6,
+						"sustain": 0.806,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.3,
+						"sustain": 0.9,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.309,
+					"detune": 7,
+					"envelope": {
+						"attack": 0.16,
+						"decay": 0.6,
+						"sustain": 0.775,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 7,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.3,
+						"sustain": 0.9,
+						"release": 0.2
+					}
+				}
+			],
+			"feedback": 0.548,
+			"memo": "064 シンセブラス 2。ゆっくり開く柔らかい電子の金管"
+		},
+		"065_soprano_sax": {
+			"source": "opn",
+			"volume": 0.781,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.357,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.252,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.612,
+			"vibrato": {
+				"rate": 5.3,
+				"depth": 0.14,
+				"delay": 0.25
+			},
+			"memo": "065 ソプラノサックス。細く伸びるサックス"
+		},
+		"066_alto_sax": {
+			"source": "opn",
+			"volume": 0.804,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.296,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.632,
+			"vibrato": {
+				"rate": 5.2,
+				"depth": 0.14,
+				"delay": 0.25
+			},
+			"memo": "066 アルトサックス。張りのあるサックス"
+		},
+		"067_tenor_sax": {
+			"source": "opn",
+			"volume": 0.989,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.437,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.334,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.645,
+			"vibrato": {
+				"rate": 5,
+				"depth": 0.13,
+				"delay": 0.28
+			},
+			"memo": "067 テナーサックス。太く息の混じるサックス"
+		},
+		"068_baritone_sax": {
+			"source": "opn",
+			"volume": 0.876,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.428,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.345,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.722,
+			"memo": "068 バリトンサックス。低くざらついたサックス"
+		},
+		"069_oboe": {
+			"source": "opn",
+			"volume": 0.881,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.322,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.65,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.268,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.65,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.48,
+			"vibrato": {
+				"rate": 5.2,
+				"depth": 0.1,
+				"delay": 0.3
+			},
+			"memo": "069 オーボエ。鼻にかかった哀愁のある木管"
+		},
+		"070_english_horn": {
+			"source": "opn",
+			"volume": 0.794,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.268,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.6,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.75,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.471,
+			"vibrato": {
+				"rate": 5,
+				"depth": 0.1,
+				"delay": 0.3
+			},
+			"memo": "070 イングリッシュホルン。オーボエより低く柔らかい木管"
+		},
+		"071_bassoon": {
+			"source": "opn",
+			"volume": 0.746,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.296,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.7,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.55,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				}
+			],
+			"feedback": 0.426,
+			"memo": "071 ファゴット。おどけた低音の木管"
+		},
+		"072_clarinet": {
+			"source": "opn",
+			"volume": 0.665,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.309,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.949,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.88,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.199,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.2,
+						"sustain": 0.922,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.35,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				}
+			],
+			"memo": "072 クラリネット。丸く空洞のある木管"
+		},
+		"073_piccolo": {
+			"source": "opn",
+			"volume": 0.75,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.167,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.12,
+						"sustain": 0.707,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.88,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.1,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.126,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.12,
+						"sustain": 0.707,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.35,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.1,
+						"sustain": 0.8,
+						"release": 0.08
+					}
+				}
+			],
+			"vibrato": {
+				"rate": 5.6,
+				"depth": 0.12,
+				"delay": 0.25
+			},
+			"memo": "073 ピッコロ。高く鋭い笛"
+		},
+		"074_flute": {
+			"source": "opn",
+			"volume": 0.763,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.199,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.12,
+						"sustain": 0.707,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.88,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.155,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.12,
+						"sustain": 0.707,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.42,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.15,
+						"sustain": 0.9,
+						"release": 0.1
+					}
+				}
+			],
+			"vibrato": {
+				"rate": 5.2,
+				"depth": 0.14,
+				"delay": 0.3
+			},
+			"tremolo": {
+				"rate": 5.2,
+				"depth": 0.12,
+				"delay": 0.3
+			},
+			"memo": "074 フルート。柔らかく澄んだ笛"
+		},
+		"075_recorder": {
+			"source": "opn",
+			"volume": 0.661,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.167,
+					"envelope": {
+						"attack": 0.01,
+						"decay": 0.08,
+						"sustain": 0.837,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0.025,
+						"decay": 0.1,
+						"sustain": 0.95,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.089,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.12,
+						"sustain": 0.707,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.25,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.1,
+						"sustain": 0.7,
+						"release": 0.06
+					}
+				}
+			],
+			"memo": "075 リコーダー。素朴でまっすぐな笛"
+		},
+		"076_pan_flute": {
+			"source": "opn",
+			"volume": 0.724,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.268,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.09,
+						"sustain": 0.548,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.25,
+						"sustain": 0.8,
+						"release": 0.12
+					}
+				},
+				{
+					"ratio": 5.3,
+					"level": 0.309,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.06,
+						"sustain": 0.447,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.08,
+						"sustain": 0.1,
+						"release": 0.06
+					}
+				}
+			],
+			"vibrato": {
+				"rate": 4.8,
+				"depth": 0.1,
+				"delay": 0.35
+			},
+			"memo": "076 パンフルート。息の出だしが目立つ民族の笛"
+		},
+		"079_whistle": {
+			"source": "opn",
+			"volume": 0.668,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.08,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.1,
+						"sustain": 0.975,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.95,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.1,
+						"sustain": 0.95,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.063,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.1,
+						"sustain": 0.949,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.16,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.1,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				}
+			],
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.2,
+				"delay": 0.2
+			},
+			"memo": "079 口笛。純粋な音が揺れる口笛"
+		},
+		"080_ocarina": {
+			"source": "opn",
+			"volume": 0.7,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.126,
+					"envelope": {
+						"attack": 0.01,
+						"decay": 0.1,
+						"sustain": 0.775,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.92,
+					"envelope": {
+						"attack": 0.035,
+						"decay": 0.12,
+						"sustain": 0.93,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.089,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.12,
+						"sustain": 0.707,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.2,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.1,
+						"sustain": 0.6,
+						"release": 0.08
+					}
+				}
+			],
+			"vibrato": {
+				"rate": 5,
+				"depth": 0.12,
+				"delay": 0.3
+			},
+			"memo": "080 オカリナ。丸く温かい土笛"
+		},
+		"081_square_lead": {
+			"source": "opn",
+			"volume": 0.665,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.378,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.949,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.334,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.949,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.42,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				}
+			],
+			"feedback": 0.527,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.12,
+				"delay": 0.25
+			},
+			"memo": "081 矩形波リード。空洞のある電子的な主旋律"
+		},
+		"082_saw_lead": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.418,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.949,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"detune": 7,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.949,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 7,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				}
+			],
+			"feedback": 0.674,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.12,
+				"delay": 0.25
+			},
+			"memo": "082 のこぎり波リード。鋭く抜ける電子的な主旋律"
+		},
+		"083_calliope_lead": {
+			"source": "opn",
+			"volume": 0.72,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.199,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0.775,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.1,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 5,
+					"level": 0.199,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.06,
+						"sustain": 0.447,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.42,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.1,
+						"sustain": 0.8,
+						"release": 0.07
+					}
+				}
+			],
+			"vibrato": {
+				"rate": 6,
+				"depth": 0.12,
+				"delay": 0.15
+			},
+			"memo": "083 カリオペリード。蒸気オルガン風の笛の主旋律"
+		},
+		"084_chiff_lead": {
+			"source": "opn",
+			"volume": 0.708,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0.775,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0.01,
+						"decay": 0.15,
+						"sustain": 0.85,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 7,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.07,
+						"sustain": 0.447,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.09,
+						"sustain": 0.25,
+						"release": 0.05
+					}
+				}
+			],
+			"feedback": 0.447,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.1,
+				"delay": 0.25
+			},
+			"memo": "084 チフリード。出だしに息の音が付く主旋律"
+		},
+		"085_charang_lead": {
+			"source": "opn",
+			"volume": 0.994,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.428,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.837,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.85,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.399,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.25,
+						"sustain": 0.775,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.45,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.8,
+						"release": 0.07
+					}
+				}
+			],
+			"feedback": 0.692,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.12,
+				"delay": 0.3
+			},
+			"memo": "085 チャランリード。歪んだ弦のような主旋律"
+		},
+		"087_fifth_lead": {
+			"source": "opn",
+			"volume": 0.886,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.949,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1.5,
+					"level": 0.378,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.949,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1.5,
+					"level": 0.6,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				}
+			],
+			"feedback": 0.632,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.08,
+				"delay": 0.3
+			},
+			"memo": "087 5 度リード。5 度上を重ねた主旋律"
+		},
+		"088_bass_lead": {
+			"source": "opn",
+			"volume": 0.846,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.837,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.378,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.837,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 0.5,
+					"level": 0.48,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				}
+			],
+			"feedback": 0.775,
+			"memo": "088 ベースリード。低音を重ねた太い主旋律"
+		},
+		"089_new_age_pad": {
+			"source": "opn",
+			"volume": 0.871,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.236,
+					"detune": -4,
+					"envelope": {
+						"attack": 0.2,
+						"decay": 0.4,
+						"sustain": 0.894,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -4,
+					"envelope": {
+						"attack": 0.15,
+						"decay": 0.4,
+						"sustain": 0.85,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 7,
+					"level": 0.252,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0.316,
+						"release": 0.4
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.45,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.8,
+						"sustain": 0.35,
+						"release": 0.6
+					}
+				}
+			],
+			"memo": "089 ニューエイジパッド。鐘の出だしと柔らかい持続音"
+		},
+		"090_warm_pad": {
+			"source": "opn",
+			"volume": 0.95,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.268,
+					"detune": -4,
+					"envelope": {
+						"attack": 0.3,
+						"decay": 0.5,
+						"sustain": 0.894,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -4,
+					"envelope": {
+						"attack": 0.2,
+						"decay": 0.4,
+						"sustain": 0.9,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.219,
+					"detune": 7,
+					"envelope": {
+						"attack": 0.3,
+						"decay": 0.5,
+						"sustain": 0.894,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 7,
+					"envelope": {
+						"attack": 0.22,
+						"decay": 0.4,
+						"sustain": 0.9,
+						"release": 0.6
+					}
+				}
+			],
+			"feedback": 0.471,
+			"memo": "090 ウォームパッド。丸く温かい持続音"
+		},
+		"091_polysynth_pad": {
+			"source": "opn",
+			"volume": 0.977,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.418,
+					"detune": -6,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.6,
+						"sustain": 0.775,
+						"release": 0.25
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -6,
+					"envelope": {
+						"attack": 0.01,
+						"decay": 0.4,
+						"sustain": 0.8,
+						"release": 0.25
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.357,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.6,
+						"sustain": 0.775,
+						"release": 0.25
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 8,
+					"envelope": {
+						"attack": 0.01,
+						"decay": 0.4,
+						"sustain": 0.8,
+						"release": 0.25
+					}
+				}
+			],
+			"feedback": 0.674,
+			"memo": "091 ポリシンセ。明るく厚い電子の和音"
+		},
+		"093_bowed_pad": {
+			"source": "opn",
+			"volume": 0.861,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 3,
+					"level": 0.268,
+					"detune": -2,
+					"envelope": {
+						"attack": 0.35,
+						"decay": 0.4,
+						"sustain": 0.894,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -2,
+					"envelope": {
+						"attack": 0.25,
+						"decay": 0.3,
+						"sustain": 0.9,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 5,
+					"level": 0.219,
+					"detune": 5,
+					"envelope": {
+						"attack": 0.4,
+						"decay": 0.4,
+						"sustain": 0.894,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.42,
+					"detune": 5,
+					"envelope": {
+						"attack": 0.3,
+						"decay": 0.3,
+						"sustain": 0.8,
+						"release": 0.6
+					}
+				}
+			],
+			"memo": "093 ボウパッド。ガラスをこするような持続音"
+		},
+		"094_metallic_pad": {
+			"source": "opn",
+			"volume": 0.827,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 3.5,
+					"level": 0.268,
+					"detune": -3,
+					"envelope": {
+						"attack": 0.05,
+						"decay": 0.8,
+						"sustain": 0.775,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -3,
+					"envelope": {
+						"attack": 0.08,
+						"decay": 0.5,
+						"sustain": 0.85,
+						"release": 0.7
+					}
+				},
+				{
+					"ratio": 1.41,
+					"level": 0.178,
+					"detune": 5,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.8,
+						"sustain": 0.775,
+						"release": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 5,
+					"envelope": {
+						"attack": 0.1,
+						"decay": 0.5,
+						"sustain": 0.8,
+						"release": 0.7
+					}
+				}
+			],
+			"memo": "094 メタリックパッド。金属的に響く持続音"
+		},
+		"095_halo_pad": {
+			"source": "opn",
+			"volume": 0.837,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.236,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.6,
+						"decay": 0.5,
+						"sustain": 0.922,
+						"release": 0.8
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.3,
+						"decay": 0.4,
+						"sustain": 0.9,
+						"release": 0.8
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.236,
+					"detune": 6,
+					"envelope": {
+						"attack": 0.6,
+						"decay": 0.5,
+						"sustain": 0.894,
+						"release": 0.8
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.42,
+					"detune": 6,
+					"envelope": {
+						"attack": 0.4,
+						"decay": 0.4,
+						"sustain": 0.75,
+						"release": 0.8
+					}
+				}
+			],
+			"vibrato": {
+				"rate": 4.5,
+				"depth": 0.06,
+				"delay": 0.4
+			},
+			"memo": "095 ハローパッド。ぼんやりと輝く持続音"
+		},
+		"096_sweep_pad": {
+			"source": "opn",
+			"volume": 0.851,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.489,
+					"detune": -5,
+					"envelope": {
+						"attack": 1.8,
+						"decay": 1.5,
+						"sustain": 0.632,
+						"release": 0.7
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -5,
+					"envelope": {
+						"attack": 0.15,
+						"decay": 0.3,
+						"sustain": 0.95,
+						"release": 0.7
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.399,
+					"detune": 7,
+					"envelope": {
+						"attack": 2.2,
+						"decay": 1.5,
+						"sustain": 0.632,
+						"release": 0.7
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 7,
+					"envelope": {
+						"attack": 0.15,
+						"decay": 0.3,
+						"sustain": 0.95,
+						"release": 0.7
+					}
+				}
+			],
+			"feedback": 0.483,
+			"memo": "096 スイープパッド。時間をかけて明るくなる持続音"
+		},
+		"099_crystal": {
+			"source": "opn",
+			"volume": 0.866,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 7,
+					"level": 0.252,
+					"detune": -2,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0,
+						"release": 0.4
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"detune": -2,
+					"envelope": {
+						"attack": 0,
+						"decay": 1.4,
+						"sustain": 0,
+						"release": 0.9
+					}
+				},
+				{
+					"ratio": 5.5,
+					"level": 0.236,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0,
+						"release": 0.3
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.5,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.8,
+						"sustain": 0,
+						"release": 0.7
+					}
+				}
+			],
+			"memo": "099 クリスタル。きらめく硬い鐘"
+		},
+		"100_atmosphere": {
+			"source": "opn",
+			"volume": 0.961,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.357,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.447,
+						"release": 0.4,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.75,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.7,
+						"sustain": 0.4,
+						"release": 0.6,
+						"sustain_decay": 4
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.199,
+					"detune": 6,
+					"envelope": {
+						"attack": 0.3,
+						"decay": 0.4,
+						"sustain": 0.894,
+						"release": 0.7
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.55,
+					"detune": 6,
+					"envelope": {
+						"attack": 0.25,
+						"decay": 0.4,
+						"sustain": 0.85,
+						"release": 0.7
+					}
+				}
+			],
+			"feedback": 0.433,
+			"memo": "100 アトモスフィア。弦をはじく音と、後に残る持続音"
+		},
+		"101_brightness": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.418,
+					"detune": -4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.8,
+						"sustain": 0.707,
+						"release": 0.5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.75,
+					"detune": -4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.6,
+						"sustain": 0.7,
+						"release": 0.5
+					}
+				},
+				{
+					"ratio": 7,
+					"level": 0.309,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.5,
+						"release": 0.4
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.5,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.8,
+						"sustain": 0.45,
+						"release": 0.5
+					}
+				}
+			],
+			"feedback": 0.603,
+			"memo": "101 ブライトネス。明るく輝く鐘と持続音"
+		},
+		"105_sitar": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.455,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.9,
+						"sustain": 0.775,
+						"release": 0.25,
+						"sustain_decay": 3
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.6,
+						"sustain": 0.55,
+						"release": 0.25,
+						"sustain_decay": 2.5
+					}
+				},
+				{
+					"ratio": 7,
+					"level": 0.357,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.7,
+						"sustain": 0.707,
+						"release": 0.2,
+						"sustain_decay": 2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"detune": 4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.5,
+						"release": 0.25,
+						"sustain_decay": 2
+					}
+				}
+			],
+			"feedback": 0.65,
+			"memo": "105 シタール。うなりながら響く弦"
+		},
+		"106_banjo": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 3,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.15,
+						"sustain": 0.5,
+						"release": 0.06,
+						"sustain_decay": 0.5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0.25,
+						"release": 0.08,
+						"sustain_decay": 0.5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.334,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0.447,
+						"release": 0.05,
+						"sustain_decay": 0.5
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.22,
+						"sustain": 0.2,
+						"release": 0.06,
+						"sustain_decay": 0.4
+					}
+				}
+			],
+			"feedback": 0.548,
+			"memo": "106 バンジョー。乾いて短い弦"
+		},
+		"107_shamisen": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 3,
+					"level": 0.455,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0.592,
+						"release": 0.06,
+						"sustain_decay": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.25,
+						"release": 0.07,
+						"sustain_decay": 0.6
+					}
+				},
+				{
+					"ratio": 5.3,
+					"level": 0.437,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.04,
+						"sustain": 0.447,
+						"release": 0.03,
+						"sustain_decay": 0.4
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.06,
+						"sustain": 0.15,
+						"release": 0.04,
+						"sustain_decay": 0.4
+					}
+				}
+			],
+			"feedback": 0.588,
+			"memo": "107 三味線。撥で打つ、乾いた和の弦"
+		},
+		"108_koto": {
+			"source": "opn",
+			"volume": 0.79,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.389,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.18,
+						"sustain": 0.5,
+						"release": 0.15,
+						"sustain_decay": 1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.4,
+						"release": 0.2,
+						"sustain_decay": 1.6
+					}
+				},
+				{
+					"ratio": 5,
+					"level": 0.282,
+					"detune": 3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.07,
+						"sustain": 0.316,
+						"release": 0.05,
+						"sustain_decay": 0.6
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"detune": 3,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.3,
+						"release": 0.15,
+						"sustain_decay": 1
+					}
+				}
+			],
+			"feedback": 0.459,
+			"memo": "108 琴。澄んで伸びる和の弦"
+		},
+		"109_kalimba": {
+			"source": "opn",
+			"volume": 0.912,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 6.3,
+					"level": 0.219,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.06,
+						"sustain": 0,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.7,
+						"sustain": 0,
+						"release": 0.25
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.109,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.35,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0,
+						"release": 0.1
+					}
+				}
+			],
+			"memo": "109 カリンバ。親指ではじく金属の板"
+		},
+		"110_bagpipe": {
+			"source": "opn",
+			"volume": 0.95,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.472,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.75,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.378,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.6,
+					"detune": 4,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0,
+						"sustain": 1,
+						"release": 0.05
+					}
+				}
+			],
+			"feedback": 0.598,
+			"memo": "110 バグパイプ。途切れず鳴る鋭いリード"
+		},
+		"112_shanai": {
+			"source": "opn",
+			"volume": 0.772,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.1,
+						"sustain": 0.949,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.7,
+					"envelope": {
+						"attack": 0.025,
+						"decay": 0.1,
+						"sustain": 0.95,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.1,
+						"sustain": 0.949,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.65,
+					"envelope": {
+						"attack": 0.025,
+						"decay": 0.1,
+						"sustain": 0.95,
+						"release": 0.06
+					}
+				}
+			],
+			"feedback": 0.592,
+			"vibrato": {
+				"rate": 5.8,
+				"depth": 0.18,
+				"delay": 0.18
+			},
+			"memo": "112 シャナイ。鼻にかかった東洋の笛"
+		},
+		"113_tinkle_bell": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 5.4,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.6,
+						"sustain": 0,
+						"release": 0.4
+					}
+				},
+				{
+					"ratio": 3.3,
+					"level": 0.252,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 2.7,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0,
+						"release": 0.3
+					}
+				}
+			],
+			"memo": "113 ティンクルベル。小さな鈴"
+		},
+		"114_agogo": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1.48,
+					"level": 0.357,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.14,
+						"sustain": 0,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.8,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.28,
+						"sustain": 0,
+						"release": 0.12
+					}
+				},
+				{
+					"ratio": 1.3,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.08,
+						"sustain": 0,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 2.7,
+					"level": 0.5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.14,
+						"sustain": 0,
+						"release": 0.08
+					}
+				}
+			],
+			"memo": "114 アゴゴ。高低 2 つの金属の鐘。C5 前後で鳴らす"
+		},
+		"115_steel_drum": {
+			"source": "opn",
+			"volume": 0.871,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.345,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.3,
+						"sustain": 0.316,
+						"release": 0.15,
+						"sustain_decay": 0.5
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.85,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.6,
+						"sustain": 0,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 3,
+					"level": 0.268,
+					"detune": 5,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.5,
+					"detune": 5,
+					"envelope": {
+						"attack": 0.008,
+						"decay": 0.4,
+						"sustain": 0,
+						"release": 0.2
+					}
+				}
+			],
+			"feedback": 0.447,
+			"memo": "115 スチールドラム。南国の音階のある金属打楽器"
+		},
+		"116_woodblock": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 2.4,
+					"level": 0.345,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.025,
+						"sustain": 0,
+						"release": 0.02
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.09,
+						"sustain": 0,
+						"release": 0.04
+					}
+				},
+				{
+					"ratio": 3.1,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.02,
+						"sustain": 0,
+						"release": 0.02
+					}
+				},
+				{
+					"ratio": 1.7,
+					"level": 0.4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.04,
+						"sustain": 0,
+						"release": 0.02
+					}
+				}
+			],
+			"memo": "116 ウッドブロック。短く乾いた木の音。C5 前後で鳴らす"
+		},
+		"117_taiko": {
+			"source": "opn",
+			"volume": 0.966,
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1.4,
+					"level": 0.378,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.07,
+						"sustain": 0,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.92,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.55,
+						"sustain": 0,
+						"release": 0.25
+					}
+				},
+				{
+					"ratio": 3.7,
+					"level": 0.399,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.04,
+						"sustain": 0,
+						"release": 0.03
+					}
+				},
+				{
+					"ratio": 2.3,
+					"level": 0.45,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0,
+						"release": 0.06
+					}
+				}
+			],
+			"feedback": 0.471,
+			"memo": "117 太鼓。腹に響く和太鼓。A1 前後で鳴らす"
+		},
+		"118_melodic_tom": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1.5,
+					"level": 0.334,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.06,
+						"sustain": 0,
+						"release": 0.04
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.92,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.35,
+						"sustain": 0,
+						"release": 0.14
+					}
+				},
+				{
+					"ratio": 2.9,
+					"level": 0.282,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.04,
+						"sustain": 0,
+						"release": 0.03
+					}
+				},
+				{
+					"ratio": 1.6,
+					"level": 0.4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0,
+						"release": 0.06
+					}
+				}
+			],
+			"memo": "118 メロディックタム。音階を付けて並べるタム。A2 前後で鳴らす"
+		},
+		"119_synth_drum": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.489,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.12,
+						"sustain": 0,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.4,
+						"sustain": 0,
+						"release": 0.15
+					}
+				},
+				{
+					"ratio": 0.5,
+					"level": 0.345,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.1,
+						"sustain": 0,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.25,
+						"sustain": 0,
+						"release": 0.1
+					}
+				}
+			],
+			"feedback": 0.447,
+			"memo": "119 シンセドラム。電子的なタム。A2 前後で鳴らす"
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 1,
+					"tone": "001_piano",
+					"pitch": "C4"
+				}
+			]
+		}
+	]
+}

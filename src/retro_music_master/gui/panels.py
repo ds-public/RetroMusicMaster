@@ -1,0 +1,661 @@
+"""左側のトラック一覧と音色一覧。"""
+
+import re
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from PySide6.QtCore import QEvent, QModelIndex, QObject, QPoint, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QIcon, QKeyEvent, QPainter, QPixmap
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QComboBox,
+    QDialog,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFrame,
+    QHBoxLayout,
+    QHeaderView,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QMenu,
+    QSpinBox,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
+    QTableWidget,
+    QTableWidgetItem,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from retro_music_master.gui.dialogs import ExpressionDialog, KeysDialog, ask_memo, file_filter
+from retro_music_master.gui.painting import track_color
+from retro_music_master.gui.patterns import PatternChoice, PatternDialog
+from retro_music_master.gui.state import State
+from retro_music_master.issues import IssueError
+from retro_music_master.song.document import Track, find
+from retro_music_master.song.folder import TONE_EXTENSION, Tone, import_tone, tone_name
+from retro_music_master.song.presets import Preset, load_presets
+from retro_music_master.song.samples import DRUM_KEYS, load_samples, sample_path
+
+_TRACK_COLUMNS = ("名前", "消音", "単独", "音色", "発音", "音量", "定位", "MIDI")
+# 列ごとの、トラックの項目名
+_TRACK_FIELDS = {0: "name", 3: "tone", 4: "mode", 5: "volume", 6: "pan", 7: "midi_program"}
+_MODES = {"poly": "和音", "mono": "単音"}
+_TONE_COLUMNS = ("音色", "試聴", "使用", "音源")
+_SOURCES = {
+    "psg": "PSG・SSG",
+    "opl2": "OPL2 風 FM",
+    "opl3": "OPL3 風 FM",
+    "opn": "OPN・OPM 風 FM",
+    "dx7": "DX7 風 FM",
+    "wavetable": "波形メモリ",
+    "additive": "加算合成",
+    "pcm": "PCM",
+}
+# 一覧から選べるプリセット音色のフォルダと、メニューに名前を示す音源
+_PRESET_SOURCES = {"PSG": "psg", "FM": "opn", "PCM": "pcm"}
+
+
+class _TrackDelegate(QStyledItemDelegate):
+    """一覧の中で、項目に合った欄を使って値を変える。"""
+
+    def __init__(self, panel: "TrackPanel") -> None:
+        super().__init__(panel)
+        self._panel = panel
+
+    def createEditor(
+        self, parent: QWidget, _option: QStyleOptionViewItem, index: QModelIndex
+    ) -> QWidget | None:
+        track, name = self._target(index)
+        if name not in track:
+            # ドラムには、音色と MIDI の音色番号がない
+            return None
+        if name == "name":
+            return QLineEdit(parent)
+        if name in ("tone", "mode"):
+            box = QComboBox(parent)
+            if name == "mode":
+                for value, label in _MODES.items():
+                    box.addItem(label, value)
+            else:
+                for tone in self._panel.state.song["tones"]:
+                    box.addItem(tone["id"], tone["id"])
+            # 選んだ時点で反映する
+            box.activated.connect(lambda: self._finish(box))
+            return box
+        if name == "midi_program":
+            return QSpinBox(parent, minimum=1, maximum=128)
+        low = -1 if name == "pan" else 0
+        return QDoubleSpinBox(parent, minimum=low, maximum=1, singleStep=0.05, decimals=3)
+
+    def setEditorData(self, editor: QWidget, index: QModelIndex) -> None:
+        track, name = self._target(index)
+        value = track[name]
+        if isinstance(editor, QLineEdit):
+            editor.setText(value)
+        elif isinstance(editor, QComboBox):
+            editor.setCurrentIndex(editor.findData(value))
+            editor.showPopup()
+        elif isinstance(editor, QSpinBox | QDoubleSpinBox):
+            editor.setValue(value)
+
+    def setModelData(self, editor: QWidget, _model: object, index: QModelIndex) -> None:
+        track, name = self._target(index)
+        if isinstance(editor, QLineEdit):
+            value: Any = editor.text()
+        elif isinstance(editor, QComboBox):
+            value = editor.currentData()
+        elif isinstance(editor, QSpinBox | QDoubleSpinBox):
+            value = editor.value()
+            value = round(value, 4) if isinstance(value, float) else value
+        if value != track[name]:
+            self._panel.set_value(track, name, value)
+
+    def updateEditorGeometry(
+        self, editor: QWidget, option: QStyleOptionViewItem, _index: QModelIndex
+    ) -> None:
+        area = option.rect
+        # 列が狭くても、値と増減のボタンが見えるようにする
+        area.setWidth(max(area.width(), editor.sizeHint().width()))
+        editor.setGeometry(area)
+
+    def _finish(self, editor: QWidget) -> None:
+        self.commitData.emit(editor)
+        self.closeEditor.emit(editor)
+
+    def _target(self, index: QModelIndex) -> tuple[Track, str]:
+        return self._panel.state.song["tracks"][index.row()], _TRACK_FIELDS[index.column()]
+
+
+class TrackPanel(QWidget):
+    """トラックの選択、消音、単独再生と、設定の編集。"""
+
+    def __init__(self, state: State) -> None:
+        super().__init__()
+        self.state = state
+        # 定番パターンの画面で、前回選んだもの
+        self._pattern_choice = PatternChoice()
+        self._table = _table(_TRACK_COLUMNS)
+        self._table.setItemDelegate(_TrackDelegate(self))
+        self._table.currentCellChanged.connect(self._select)
+        self._table.cellDoubleClicked.connect(self._double_clicked)
+        self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self._table.customContextMenuRequested.connect(self._show_menu)
+        add = _button("＋ 追加")
+        menu = QMenu(add)
+        menu.addAction("音色のトラック", lambda: self.add("tone"))
+        menu.addAction("ドラムのトラック", lambda: self.add("drum"))
+        menu.addSeparator()
+        menu.addAction("定番パターン…", self.add_pattern)
+        add.setMenu(menu)
+        add.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self._buttons = (
+            add,
+            _button("複製", self.duplicate, "選択したトラックを音符ごと複製する"),
+            _button("削除", self.remove, "選択したトラックを音符ごと削除する"),
+            _button("▲", lambda: self.move(-1), "上へ動かす"),
+            _button("▼", lambda: self.move(1), "下へ動かす"),
+        )
+        _stack(self, "トラック", self._table, self._buttons)
+        self._table.setToolTip("値をダブルクリックすると変えられる")
+        state.song_changed.connect(self._fill)
+        state.track_changed.connect(self._show_selected)
+        state.mix_changed.connect(self._show_mix)
+        self._fill()
+
+    # ---- 編集 ----
+
+    def set_value(self, track: Track, name: str, value: Any) -> None:
+        path = f"{track['id']}.{name}"
+        self.state.apply([{"op": "set", "path": path, "value": value}])
+
+    def add(self, kind: str) -> None:
+        """トラックを加えて選択する。合う音色がなければ、標準の音色も登録する。"""
+        song = self.state.song
+        registered = {tone["id"]: tone["sha256"] for tone in song["tones"]}
+        samples: list[Tone] = []
+        name = self._free_name("drum" if kind == "drum" else "track")
+        track: dict[str, Any] = {"id": name, "type": kind}
+        if kind == "drum":
+            track["name"] = "ドラム"
+            samples = load_samples([key["tone"] for key in DRUM_KEYS])
+            # 利用者が選んだ音色だけの曲には、標準の音色を加えない
+            standard = [preset.name for preset in load_presets("Standard")]
+            hashes = {sample.entry["sha256"] for sample in load_samples(standard)}
+            conflict = any(
+                registered.get(sample.entry["id"], sample.entry["sha256"])
+                != sample.entry["sha256"]
+                for sample in samples
+            )
+            if conflict or (registered and hashes.isdisjoint(registered.values())):
+                samples = []
+        elif not registered:
+            samples = load_samples(["lead"])
+        if not samples and not registered:
+            self.state.refused.emit("音色がありません。先に音色を登録してください。")
+            return
+        first = song["tones"][0]["id"] if registered else samples[0].entry["id"]
+        if kind != "drum":
+            track["name"] = f"トラック {len(song['tracks']) + 1}"
+            track["tone"] = first
+        else:
+            track["keys"] = [dict(key) for key in DRUM_KEYS] if samples else [{"key": 36, "tone": first}]
+        missing = [sample for sample in samples if sample.entry["id"] not in registered]
+        if self.state.apply([{"op": "add_track", "track": track}], missing):
+            self.state.select_track(name)
+            if kind == "drum" and not samples:
+                self.edit_keys()
+
+    def add_pattern(self) -> None:
+        """定番パターンを選んで加え、加えたトラックを選択する。"""
+        dialog = PatternDialog(self, self.state, self._pattern_choice)
+        while dialog.exec() == QDialog.DialogCode.Accepted:
+            self._pattern_choice = dialog.choice()
+            placed = dialog.place()
+            # 断られた場合は、入力を残して直せるようにする
+            if placed and self.state.apply(placed.operations, placed.tones):
+                self.state.select_track(placed.track)
+                return
+
+    def duplicate(self) -> None:
+        track = self.state.track
+        if track is None:
+            return
+        name = self._free_name(re.sub(r"_?[0-9]+$", "", track["id"])[:28] or "track")
+        notes = [{key: item for key, item in note.items() if key != "id"} for note in track["notes"]]
+        copied = {**track, "id": name, "name": f"{track['name'][:190]} のコピー", "notes": notes}
+        index = self.state.song["tracks"].index(track) + 2
+        if self.state.apply([{"op": "add_track", "track": copied, "index": index}]):
+            self.state.select_track(name)
+
+    def remove(self) -> None:
+        if self.state.track:
+            self.state.apply([{"op": "remove_track", "id": self.state.track["id"]}])
+
+    def move(self, steps: int) -> None:
+        track, tracks = self.state.track, self.state.song["tracks"]
+        if track:
+            index = tracks.index(track) + 1 + steps
+            if 1 <= index <= len(tracks):
+                self.state.apply([{"op": "move_track", "id": track["id"], "index": index}])
+
+    def edit_keys(self) -> None:
+        track = self.state.track
+        if track is None or track["type"] != "drum":
+            return
+        tones = [tone["id"] for tone in self.state.song["tones"]]
+        dialog = KeysDialog(self, track, tones)
+        while dialog.exec() == QDialog.DialogCode.Accepted:
+            # 断られた場合は、入力を残して直せるようにする
+            path = f"{track['id']}.keys"
+            values = dialog.values()
+            if values == track["keys"]:
+                return
+            if self.state.apply([{"op": "set", "path": path, "value": values}]):
+                return
+
+    def edit_expression(self) -> None:
+        track = self.state.track
+        if track is None:
+            return
+        dialog = ExpressionDialog(self, self.state, track)
+        while dialog.exec() == QDialog.DialogCode.Accepted:
+            operations = dialog.operations()
+            if not operations or self.state.apply(operations):
+                return
+
+    def edit_memo(self) -> None:
+        track = self.state.track
+        if track:
+            memo = ask_memo(self, track["name"], track["memo"])
+            if memo is not None and memo != track["memo"]:
+                self.set_value(track, "memo", memo)
+
+    def _free_name(self, base: str) -> str:
+        names = {track["id"] for track in self.state.song["tracks"]}
+        return next(f"{base}{n}" for n in range(1, 1000) if f"{base}{n}" not in names)
+
+    def _double_clicked(self, row: int, column: int) -> None:
+        track = self.state.song["tracks"][row]
+        if column == 3 and track["type"] == "drum":
+            self.edit_keys()
+        elif column in _TRACK_FIELDS:
+            self._table.editItem(self._table.item(row, column))
+
+    def _show_menu(self, position: QPoint) -> None:
+        if self._table.itemAt(position) is None or self.state.track is None:
+            return
+        menu = QMenu(self)
+        if self.state.track["type"] == "drum":
+            menu.addAction("鍵の割り当て…", self.edit_keys)
+        menu.addAction("表現の設定…", self.edit_expression)
+        menu.addAction("メモ…", self.edit_memo)
+        menu.addSeparator()
+        menu.addAction("複製", self.duplicate)
+        menu.addAction("削除", self.remove)
+        menu.exec(self._table.viewport().mapToGlobal(position))
+
+    # ---- 表示 ----
+
+    def _fill(self) -> None:
+        tracks = self.state.song["tracks"]
+        table = self._table
+        table.blockSignals(True)
+        table.setRowCount(len(tracks))
+        for row, track in enumerate(tracks):
+            drum = track["type"] == "drum"
+            tone = f"{len(track['keys'])} 鍵のドラム" if drum else track["tone"]
+            program = "10ch" if drum else str(track["midi_program"])
+            values = (
+                track["name"], "", "", tone, _MODES[track["mode"]], f"{track['volume']:g}",
+                _pan(track["pan"]), program,
+            )  # fmt: skip
+            for column, value in enumerate(values):
+                item = QTableWidgetItem(value)
+                item.setToolTip(value)
+                table.setItem(row, column, item)
+            table.item(row, 0).setIcon(_color_icon(track_color(row)))
+            memo = f"\n{track['memo']}" if track["memo"] else ""
+            table.item(row, 0).setToolTip(f"{track['name']}（{track['id']}）{memo}")
+            for column, text, setter in (
+                (1, "消音", self.state.set_muted),
+                (2, "単独", self.state.set_soloed),
+            ):
+                button = _button(text)
+                button.setCheckable(True)
+                button.toggled.connect(
+                    lambda on, setter=setter, name=track["id"]: setter(name, on)
+                )
+                table.setCellWidget(row, column, button)
+        table.blockSignals(False)
+        _fit(table)
+        self._show_selected()
+        self._show_mix()
+        for button in self._buttons[1:]:
+            button.setEnabled(bool(tracks))
+
+    def _select(self, row: int, *_: int) -> None:
+        tracks = self.state.song["tracks"]
+        if 0 <= row < len(tracks):
+            self.state.select_track(tracks[row]["id"])
+
+    def _show_selected(self) -> None:
+        names = [track["id"] for track in self.state.song["tracks"]]
+        if self.state.track_id in names:
+            self._table.blockSignals(True)
+            self._table.selectRow(names.index(self.state.track_id))
+            self._table.blockSignals(False)
+
+    def _show_mix(self) -> None:
+        for row, track in enumerate(self.state.song["tracks"]):
+            name = track["id"]
+            for column, checked in (
+                (1, name in self.state.muted),
+                (2, name in self.state.soloed),
+            ):
+                button = self._table.cellWidget(row, column)
+                button.blockSignals(True)
+                button.setChecked(checked)
+                button.blockSignals(False)
+            item = self._table.item(row, 0)
+            font = item.font()
+            # 聞こえないトラックは、名前を取り消し線で示す
+            font.setStrikeOut(not self.state.audible(name))
+            item.setFont(font)
+
+
+class PresetPopup(QFrame):
+    """プリセット音色の一覧。行を選ぶと閉じ、♪ を押している間は登録せずに鳴らす。"""
+
+    chosen = Signal(object)
+    pressed = Signal(object)
+    released = Signal()
+
+    def __init__(self, presets: list[Preset], parent: QWidget) -> None:
+        super().__init__(parent, Qt.WindowType.Popup)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setFrameShape(QFrame.Shape.StyledPanel)
+        self._presets = presets
+        self._table = table = _table(("", ""))
+        table.horizontalHeader().hide()
+        table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
+        table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        table.setColumnWidth(0, 34)
+        table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        table.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        table.setMouseTracking(True)
+        table.setRowCount(len(presets))
+        for row, preset in enumerate(presets):
+            button = _button("♪", tip="押している間、A4 の音を鳴らす")
+            button.pressed.connect(lambda preset=preset: self.pressed.emit(preset))
+            button.released.connect(self.released)
+            table.setCellWidget(row, 0, button)
+            item = QTableWidgetItem(preset.title)
+            item.setToolTip(preset.description)
+            table.setItem(row, 1, item)
+        table.cellEntered.connect(lambda row, _: table.selectRow(row))
+        table.cellClicked.connect(lambda row, _: self._choose(row))
+        table.installEventFilter(self)
+        if presets:
+            table.selectRow(0)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(1, 1, 1, 1)
+        layout.addWidget(table)
+        table.setFrameShape(QFrame.Shape.NoFrame)
+        longest = max((table.fontMetrics().horizontalAdvance(item.title) for item in presets), default=0)
+        height = table.verticalHeader().defaultSectionSize() * min(len(presets), 18)
+        self.resize(longest + 34 + 50, height + 4)
+
+    def show_at(self, button: QWidget) -> None:
+        """ボタンの下に開く。画面からはみ出す場合は内側へずらす。"""
+        area = button.screen().availableGeometry()
+        place = button.mapToGlobal(QPoint(0, button.height()))
+        place.setX(max(area.left(), min(place.x(), area.right() - self.width())))
+        place.setY(max(area.top(), min(place.y(), area.bottom() - self.height())))
+        self.move(place)
+        self.show()
+        self._table.setFocus()
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if isinstance(event, QKeyEvent) and event.type() == QEvent.Type.KeyPress:
+            if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                self._choose(self._table.currentRow())
+                return True
+        return super().eventFilter(watched, event)
+
+    def _choose(self, row: int) -> None:
+        if 0 <= row < len(self._presets):
+            self.close()
+            self.chosen.emit(self._presets[row])
+
+
+class TonePanel(QWidget):
+    """登録した音色の一覧。登録、差し替え、削除と、押している間の試聴ができる。"""
+
+    pressed = Signal(str)
+    # 登録していない音色の試聴
+    auditioned = Signal(object)
+    released = Signal()
+    # 音色 ID とファイルを渡し、登録や差し替えを求める
+    imported = Signal(str, Path)
+
+    def __init__(self, state: State) -> None:
+        super().__init__()
+        self._state = state
+        self._table = _table(_TONE_COLUMNS)
+        self._table.cellDoubleClicked.connect(lambda *_: self.replace())
+        add = _button("＋ 登録", tip="標準の音色、プリセット音色、音色 JSON から選んで登録する")
+        self._add = add
+        menu = QMenu(add)
+        for preset in load_presets("Standard"):
+            text = f"{preset.name}　{preset.description}"
+            menu.addAction(text, lambda name=preset.name: self.register_sample(name))
+        menu.addSeparator()
+        for group, source in _PRESET_SOURCES.items():
+            menu.addAction(_SOURCES[source], lambda group=group: self.open_presets(group))
+        menu.addAction("ファイルから選ぶ…", self.register)
+        add.setMenu(menu)
+        add.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self._buttons = (
+            add,
+            _button("差し替え…", self.replace, "選択した音色を、割り当てを保って差し替える"),
+            _button("削除", self.remove, "選択した音色の登録をやめる。使用中なら削除できない"),
+        )
+        _stack(self, "音色", self._table, self._buttons)
+        state.song_changed.connect(self._fill)
+        self._fill()
+
+    def register_sample(self, name: str) -> None:
+        self._register(name, sample_path(name))
+
+    def open_presets(self, group: str) -> PresetPopup | None:
+        """プリセット音色の一覧を開く。"""
+        presets = load_presets(group)
+        if not presets:
+            self._state.refused.emit("プリセット音色の索引を読めません。")
+            return None
+        popup = PresetPopup(presets, self)
+        popup.chosen.connect(self.register_preset)
+        popup.pressed.connect(self._audition)
+        popup.released.connect(self.released)
+        popup.show_at(self._add)
+        return popup
+
+    def register_preset(self, preset: Preset) -> None:
+        self._register(preset.title, preset.path)
+
+    def _audition(self, preset: Preset) -> None:
+        try:
+            self.auditioned.emit(import_tone(preset.name, preset.path))
+        except IssueError as error:
+            self._state.refused.emit(f"「{preset.title}」を使えません。{error}")
+
+    def _register(self, label: str, path: Path) -> None:
+        """同じ音色がなければ、確認なしで登録する。"""
+        name = tone_name(path)
+        try:
+            value = import_tone(name, path).entry["sha256"]
+        except IssueError:
+            # 読めない理由は、登録の処理が示す
+            value = None
+        same = next((item for item in self._state.song["tones"] if item["sha256"] == value), None)
+        if same:
+            self._state.refused.emit(f"「{label}」は「{same['id']}」として登録済みです。")
+            return
+        self.imported.emit(self._free_name(name), path)
+
+    def register(self) -> None:
+        names, _ = QFileDialog.getOpenFileNames(
+            self, "音色を登録", "", file_filter("音色", TONE_EXTENSION)
+        )
+        self.register_files([Path(name) for name in names])
+
+    def register_files(self, paths: list[Path]) -> None:
+        """ファイル名から作った ID を確かめて登録する。"""
+        for path in paths:
+            proposed = self._free_name(tone_name(path))
+            label = f"{path.name} の音色 ID\n（英小文字で始まる英小文字、数字、_。登録済みなら差し替え）"
+            name, accepted = QInputDialog.getText(self, "音色を登録", label, text=proposed)
+            if not accepted:
+                return
+            self.imported.emit(name.strip(), path)
+
+    def replace(self) -> None:
+        name = self._selected()
+        if name:
+            title = f"「{name}」を差し替え"
+            path, _ = QFileDialog.getOpenFileName(self, title, "", file_filter("音色", TONE_EXTENSION))
+            if path:
+                self.imported.emit(name, Path(path))
+
+    def remove(self) -> None:
+        name = self._selected()
+        if name:
+            self._state.apply([{"op": "remove_tone", "id": name}])
+
+    def _selected(self) -> str | None:
+        row = self._table.currentRow()
+        tones = self._state.song["tones"]
+        if not 0 <= row < len(tones):
+            self._state.refused.emit("音色一覧から、音色を選んでください。")
+            return None
+        return tones[row]["id"]
+
+    def _free_name(self, text: str) -> str:
+        base = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")[:28]
+        if not base or not base[0].isalpha():
+            base = f"tone_{base}".rstrip("_")
+        tones = self._state.song["tones"]
+        if find(tones, base) is None:
+            return base
+        return next(f"{base}_{n}" for n in range(2, 1000) if find(tones, f"{base}_{n}") is None)
+
+    def _fill(self) -> None:
+        content, table = self._state.content, self._table
+        entries = content.song["tones"]
+        table.setRowCount(len(entries))
+        for row, entry in enumerate(entries):
+            name = entry["id"]
+            tone, problem = content.tones.get(name), content.problems.get(name)
+            used = sum(
+                name == track.get("tone")
+                or any(key["tone"] == name for key in track.get("keys", ()))
+                for track in content.song["tracks"]
+            )
+            source = tone.document["tone"]["source"] if tone else ""
+            label = _SOURCES.get(source, source) if tone else "使えません"
+            values = (name if tone else f"⚠ {name}", "", str(used), label)
+            tip = f"{tone.document['name']}（{label}）" if tone else str(problem and problem.message)
+            for column, value in enumerate(values):
+                item = QTableWidgetItem(value)
+                item.setToolTip(tip)
+                table.setItem(row, column, item)
+            button = _button("♪")
+            button.setEnabled(tone is not None)
+            button.setToolTip("押している間、A4 の音を鳴らす")
+            button.pressed.connect(lambda name=name: self.pressed.emit(name))
+            button.released.connect(self.released)
+            table.setCellWidget(row, 1, button)
+        _fit(table)
+        for button in self._buttons[1:]:
+            button.setEnabled(bool(entries))
+
+
+def _table(columns: tuple[str, ...]) -> QTableWidget:
+    table = QTableWidget(0, len(columns))
+    table.setHorizontalHeaderLabels(columns)
+    table.verticalHeader().hide()
+    table.verticalHeader().setDefaultSectionSize(28)
+    table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+    table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+    table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+    # Space や矢印を、画面全体のキー操作に使えるようにする
+    table.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+    table.setShowGrid(False)
+    table.setIconSize(QSize(12, 12))
+    # 選択した行を、ひと続きの色で示す
+    table.setStyleSheet(
+        "QTableWidget::item:selected { background: palette(highlight);"
+        " color: palette(highlighted-text); }"
+    )
+    header = table.horizontalHeader()
+    header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+    header.setMinimumSectionSize(30)
+    header.setHighlightSections(False)
+    return table
+
+
+def _fit(table: QTableWidget) -> None:
+    """名前以外の列を、文字が欠けない幅にする。"""
+    for column in range(1, table.columnCount()):
+        table.resizeColumnToContents(column)
+        table.setColumnWidth(column, min(table.columnWidth(column) + 8, 130))
+
+
+def _stack(
+    panel: QWidget, title: str, table: QTableWidget, buttons: tuple[QToolButton, ...]
+) -> None:
+    label = QLabel(title)
+    font = label.font()
+    font.setBold(True)
+    label.setFont(font)
+    line = QHBoxLayout()
+    line.setSpacing(2)
+    line.addWidget(label)
+    line.addStretch(1)
+    for button in buttons:
+        line.addWidget(button)
+    layout = QVBoxLayout(panel)
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.setSpacing(4)
+    layout.addLayout(line)
+    layout.addWidget(table, 1)
+
+
+def _button(text: str, handler: Callable[[], object] | None = None, tip: str = "") -> QToolButton:
+    button = QToolButton()
+    button.setText(text)
+    button.setToolTip(tip)
+    button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+    if handler:
+        button.clicked.connect(lambda: handler())
+    return button
+
+
+def _pan(value: float) -> str:
+    if value == 0:
+        return "中央"
+    return f"{'左' if value < 0 else '右'} {abs(value):g}"
+
+
+def _color_icon(color: QColor) -> QIcon:
+    pixmap = QPixmap(12, 12)
+    # 選択した行の色と近い場合も見分けられるよう、縁を付ける
+    pixmap.fill(QColor("white"))
+    painter = QPainter(pixmap)
+    painter.fillRect(1, 1, 10, 10, color)
+    painter.end()
+    return QIcon(pixmap)

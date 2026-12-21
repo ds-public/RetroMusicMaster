@@ -1,0 +1,79 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "073_piccolo",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "opn",
+		"volume": 0.75,
+		"vibrato": {
+			"rate": 5.6,
+			"depth": 0.12,
+			"delay": 0.25,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"algorithm": 4,
+		"feedback": 0,
+		"modulation": 1,
+		"operators": [
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.167,
+				"envelope": {
+					"attack": 0.02,
+					"decay": 0.12,
+					"sustain": 0.707,
+					"release": 0.1,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.88,
+				"envelope": {
+					"attack": 0.03,
+					"decay": 0.1,
+					"sustain": 0.9,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.126,
+				"envelope": {
+					"attack": 0.02,
+					"decay": 0.12,
+					"sustain": 0.707,
+					"release": 0.1,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 2,
+				"detune": 0,
+				"level": 0.35,
+				"envelope": {
+					"attack": 0.03,
+					"decay": 0.1,
+					"sustain": 0.8,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			}
+		]
+	}
+}

@@ -1,0 +1,57 @@
+{
+	"genre": "ラテン",
+	"tones": {
+		"hat": { "tone": "PSG/027_noise_hat", "pitch": 69, "volume": 0.5 },
+		"shaker": { "tone": "PSG/027_noise_hat", "pitch": 69, "volume": 0.4 },
+		"kick": { "tone": "FM/118_melodic_tom", "pitch": 33, "volume": 1 },
+		"rim": { "tone": "FM/116_woodblock", "pitch": 67, "volume": 0.65 },
+		"tom_low": { "tone": "FM/118_melodic_tom", "pitch": 45, "volume": 0.85 },
+		"tom_high": { "tone": "FM/118_melodic_tom", "pitch": 52, "volume": 0.85 }
+	},
+	"patterns": [
+		{
+			"id": "latin_bossa",
+			"label": "ボサノバ",
+			"description": "2 小節で 1 組のリムショットを、静かに刻む",
+			"meter": [ 4, 4 ],
+			"tempo": [ 110, 150 ],
+			"bars": 2,
+			"step": 240,
+			"lanes": {
+				"kick": "7. .6 7. .6 | 7. .6 7. .6",
+				"rim": "7. .7 .. 7. | .. 7. .7 ..",
+				"hat": "54 54 54 54 | 54 54 54 54"
+			}
+		},
+		{
+			"id": "latin_samba",
+			"label": "サンバ",
+			"description": "16 分の刻みと、2 拍目を強めた低い太鼓",
+			"meter": [ 4, 4 ],
+			"tempo": [ 90, 125 ],
+			"bars": 2,
+			"step": 120,
+			"lanes": {
+				"kick": "6..5 8..5 6..5 8..5 | 6..5 8..5 6..5 8..5",
+				"rim": "6.6. 66.6 .6.6 .66. | 6.6. 66.6 .6.6 .66.",
+				"shaker": "6445 6445 6445 6445 | 6445 6445 6445 6445"
+			}
+		},
+		{
+			"id": "latin_rumba",
+			"label": "ルンバ",
+			"description": "拍子木風の 2 小節の型に、高低のタムを重ねる",
+			"meter": [ 4, 4 ],
+			"tempo": [ 120, 180 ],
+			"bars": 2,
+			"step": 240,
+			"lanes": {
+				"kick": "7. .. .. .. | 7. .. .. ..",
+				"tom_low": ".. .. .. 78 | .. .. .. 78",
+				"tom_high": ".. 6. .5 .. | .. 6. .5 ..",
+				"rim": "7. .7 .. .7 | .. 7. 7. ..",
+				"shaker": "54 54 54 54 | 54 54 54 54"
+			}
+		}
+	]
+}

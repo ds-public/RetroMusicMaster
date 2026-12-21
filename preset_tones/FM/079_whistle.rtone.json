@@ -1,0 +1,79 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "079_whistle",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "pitched",
+	"tone": {
+		"source": "opn",
+		"volume": 0.668,
+		"vibrato": {
+			"rate": 5.5,
+			"depth": 0.2,
+			"delay": 0.2,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"algorithm": 4,
+		"feedback": 0,
+		"modulation": 1,
+		"operators": [
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.08,
+				"envelope": {
+					"attack": 0.04,
+					"decay": 0.1,
+					"sustain": 0.975,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.95,
+				"envelope": {
+					"attack": 0.04,
+					"decay": 0.1,
+					"sustain": 0.95,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 1,
+				"detune": 0,
+				"level": 0.063,
+				"envelope": {
+					"attack": 0.04,
+					"decay": 0.1,
+					"sustain": 0.949,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			},
+			{
+				"ratio": 2,
+				"detune": 0,
+				"level": 0.16,
+				"envelope": {
+					"attack": 0.04,
+					"decay": 0.1,
+					"sustain": 0.9,
+					"release": 0.08,
+					"sustain_decay": null
+				}
+			}
+		]
+	}
+}

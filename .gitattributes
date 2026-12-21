@@ -1,0 +1,11 @@
+# 改行は LF に統一する
+* text=auto eol=lf
+
+# LF のままだと Windows のコマンド処理で正しく動かない場合がある
+*.bat text eol=crlf
+
+*.whl binary
+*.wav binary
+*.ogg binary
+*.mid binary
+*.png binary

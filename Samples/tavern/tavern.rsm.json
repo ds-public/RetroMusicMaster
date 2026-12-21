@@ -1,0 +1,239 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "曲 tavern（酒場）のために作った音色。区間は確認用",
+	"tones": {
+		"accordion": {
+			"source": "opl3",
+			"algorithm": 2,
+			"feedback": 0.2,
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.06
+			},
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.3,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.75,
+					"wave": 2,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.32,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"detune": 9,
+					"level": 0.42,
+					"envelope": {
+						"attack": 0.03,
+						"decay": 0.2,
+						"sustain": 0.9,
+						"release": 0.07
+					}
+				}
+			]
+		},
+		"fiddle": {
+			"source": "opl3",
+			"algorithm": 0,
+			"feedback": 0.4,
+			"vibrato": {
+				"rate": 5.8,
+				"depth": 0.16,
+				"delay": 0.18
+			},
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.46,
+					"envelope": {
+						"attack": 0.015,
+						"decay": 0.25,
+						"sustain": 0.75,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 1,
+					"envelope": {
+						"attack": 0.025,
+						"decay": 0.15,
+						"sustain": 0.85,
+						"release": 0.08
+					}
+				}
+			]
+		},
+		"whistle": {
+			"source": "opl2",
+			"algorithm": 0,
+			"feedback": 0.1,
+			"vibrato": {
+				"rate": 5.2,
+				"depth": 0.18,
+				"delay": 0.25
+			},
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.2,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.08,
+						"sustain": 0.45,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 1,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.1,
+						"sustain": 0.9,
+						"release": 0.1
+					}
+				}
+			]
+		},
+		"lute": {
+			"source": "opl2",
+			"algorithm": 0,
+			"feedback": 0.3,
+			"operators": [
+				{
+					"ratio": 3,
+					"level": 0.42,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.18,
+						"sustain": 0,
+						"release": 0.1
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 1,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.65,
+						"sustain": 0,
+						"release": 0.15
+					}
+				}
+			]
+		},
+		"bass_opl": {
+			"source": "opl2",
+			"algorithm": 0,
+			"feedback": 0.25,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.58,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.45,
+						"release": 0.06
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 1,
+					"envelope": {
+						"attack": 0.003,
+						"decay": 0.5,
+						"sustain": 0.5,
+						"release": 0.06
+					}
+				}
+			]
+		},
+		"tambourine": {
+			"source": "psg",
+			"square_volume": 0,
+			"noise_volume": 1,
+			"noise_rate": 18000,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.09,
+				"sustain": 0,
+				"release": 0.03
+			}
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.6,
+					"tone": "accordion",
+					"pitch": "D4"
+				},
+				{
+					"id": "s2",
+					"start": 1,
+					"length": 0.6,
+					"tone": "fiddle",
+					"pitch": "D5"
+				},
+				{
+					"id": "s3",
+					"start": 2,
+					"length": 0.6,
+					"tone": "whistle",
+					"pitch": "D5"
+				},
+				{
+					"id": "s4",
+					"start": 3,
+					"length": 0.6,
+					"tone": "lute",
+					"pitch": "D4"
+				},
+				{
+					"id": "s5",
+					"start": 4,
+					"length": 0.6,
+					"tone": "bass_opl",
+					"pitch": "D2"
+				},
+				{
+					"id": "s6",
+					"start": 5,
+					"length": 0.6,
+					"tone": "tambourine",
+					"pitch": "A4"
+				}
+			]
+		}
+	]
+}

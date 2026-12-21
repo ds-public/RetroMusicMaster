@@ -1,0 +1,38 @@
+{
+	"format": "retro_tone",
+	"version": 1,
+	"name": "026_noise_snare_short",
+	"reference": {
+		"note": "A4",
+		"frequency": 440
+	},
+	"pitch_mode": "unpitched",
+	"tone": {
+		"source": "psg",
+		"volume": 1,
+		"vibrato": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"tremolo": {
+			"rate": 6,
+			"depth": 0,
+			"delay": 0,
+			"shape": "sine"
+		},
+		"envelope": {
+			"attack": 0,
+			"decay": 0.09,
+			"sustain": 0,
+			"release": 0.03
+		},
+		"duty": 50,
+		"square_volume": 0,
+		"noise_type": "normal",
+		"noise_rate": 12000,
+		"noise_volume": 1,
+		"noise_seed": 1
+	}
+}

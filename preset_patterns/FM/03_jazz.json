@@ -1,0 +1,56 @@
+{
+	"genre": "ジャズ",
+	"tones": {
+		"hat": { "tone": "PSG/027_noise_hat", "pitch": 69, "volume": 0.5 },
+		"ride": { "tone": "PSG/029_noise_cymbal", "pitch": 69, "volume": 0.8 },
+		"pedal_hat": { "tone": "PSG/027_noise_hat", "pitch": 69, "volume": 0.45 },
+		"snare": { "tone": "PSG/025_noise_snare", "pitch": 55, "volume": 0.75 },
+		"kick": { "tone": "FM/118_melodic_tom", "pitch": 33, "volume": 1 }
+	},
+	"patterns": [
+		{
+			"id": "jazz_swing",
+			"label": "スイング",
+			"description": "3 連で跳ねるシンバルと、2・4 拍目の踏むハイハット",
+			"meter": [ 4, 4 ],
+			"tempo": [ 120, 200 ],
+			"bars": 2,
+			"step": 160,
+			"lanes": {
+				"kick": "5.. 3.. 4.. 3.. | 5.. 3.. ..5 3..",
+				"snare": "... ... ... ... | ... ..4 ... ...",
+				"pedal_hat": "... 6.. ... 6.. | ... 6.. ... 6..",
+				"ride": "7-- 7-5 7-- 7-5 | 7-- 7-5 7-- 7-5"
+			}
+		},
+		{
+			"id": "jazz_shuffle",
+			"label": "シャッフル",
+			"description": "3 連で跳ねるハイハットの、力強い刻み",
+			"meter": [ 4, 4 ],
+			"tempo": [ 95, 150 ],
+			"bars": 2,
+			"step": 160,
+			"lanes": {
+				"kick": "9.. ..6 8.. ... | 9.. ..6 8.6 ...",
+				"snare": "... 8.. ... 8.. | ... 8.. ... 8.4",
+				"hat": "7.5 6.5 7.5 6.5 | 7.5 6.5 7.5 6.5"
+			}
+		},
+		{
+			"id": "jazz_waltz",
+			"label": "ジャズワルツ",
+			"description": "3 拍子で軽く跳ねる",
+			"meter": [ 3, 4 ],
+			"tempo": [ 110, 180 ],
+			"bars": 2,
+			"step": 160,
+			"lanes": {
+				"kick": "7.. ... ... | 7.. ... ..5",
+				"snare": "... ... ... | ... ..4 ...",
+				"pedal_hat": "... 5.. 5.. | ... 5.. 5..",
+				"ride": "7-- 7-5 6-- | 7-- 7-5 6--"
+			}
+		}
+	]
+}

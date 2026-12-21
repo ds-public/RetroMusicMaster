@@ -1,0 +1,222 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "requiem（PSG 3 音 + OPL 3 音）の音色",
+	"tones": {
+		"psg_lament": {
+			"source": "psg",
+			"duty": 50,
+			"volume": 1,
+			"envelope": {
+				"attack": 0.03,
+				"decay": 0.5,
+				"sustain": 0.7,
+				"release": 0.14
+			},
+			"vibrato": {
+				"rate": 4.8,
+				"depth": 0.16,
+				"delay": 0.4
+			}
+		},
+		"psg_cry": {
+			"source": "psg",
+			"duty": 50,
+			"volume": 1,
+			"envelope": {
+				"attack": 0.01,
+				"decay": 0.35,
+				"sustain": 0.85,
+				"release": 0.14
+			},
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.28,
+				"delay": 0.25
+			}
+		},
+		"psg_shadow": {
+			"source": "psg",
+			"duty": 50,
+			"volume": 1,
+			"envelope": {
+				"attack": 0.05,
+				"decay": 0.6,
+				"sustain": 0.55,
+				"release": 0.18
+			},
+			"vibrato": {
+				"rate": 4.5,
+				"depth": 0.1,
+				"delay": 0.5
+			}
+		},
+		"psg_harp": {
+			"source": "psg",
+			"duty": 50,
+			"volume": 1,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.55,
+				"sustain": 0,
+				"release": 0.2
+			}
+		},
+		"opl_bell": {
+			"source": "opl2",
+			"feedback": 0,
+			"operators": [
+				{
+					"ratio": 7,
+					"level": 0.32,
+					"wave": 0,
+					"envelope": {
+						"attack": 0,
+						"decay": 1.1,
+						"sustain": 0,
+						"release": 0.9
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 1,
+					"wave": 0,
+					"envelope": {
+						"attack": 0,
+						"decay": 3.2,
+						"sustain": 0,
+						"release": 1.6
+					}
+				}
+			]
+		},
+		"opl_choir": {
+			"source": "opl2",
+			"feedback": 0.1,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.26,
+					"wave": 0,
+					"envelope": {
+						"attack": 0.18,
+						"decay": 0.6,
+						"sustain": 0.7,
+						"release": 0.3
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 1,
+					"wave": 0,
+					"envelope": {
+						"attack": 0.14,
+						"decay": 0.5,
+						"sustain": 0.85,
+						"release": 0.3
+					}
+				}
+			],
+			"vibrato": {
+				"rate": 4.6,
+				"depth": 0.08,
+				"delay": 0.4
+			},
+			"tremolo": {
+				"rate": 3.7,
+				"depth": 0.12,
+				"delay": 0.3
+			}
+		},
+		"opl_strings": {
+			"source": "opl2",
+			"feedback": 0.35,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.42,
+					"wave": 0,
+					"envelope": {
+						"attack": 0.06,
+						"decay": 0.5,
+						"sustain": 0.75,
+						"release": 0.25
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 1,
+					"wave": 0,
+					"envelope": {
+						"attack": 0.08,
+						"decay": 0.4,
+						"sustain": 0.9,
+						"release": 0.25
+					}
+				}
+			],
+			"vibrato": {
+				"rate": 5.2,
+				"depth": 0.12,
+				"delay": 0.3
+			}
+		},
+		"opl_pedal": {
+			"source": "opl2",
+			"feedback": 0,
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.2,
+					"wave": 0,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.8,
+						"sustain": 0.6,
+						"release": 0.25
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 1,
+					"wave": 0,
+					"envelope": {
+						"attack": 0.04,
+						"decay": 0.6,
+						"sustain": 0.85,
+						"release": 0.25
+					}
+				}
+			]
+		},
+		"opl_bass": {
+			"source": "opl2",
+			"feedback": 0.25,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.45,
+					"wave": 0,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.5,
+						"sustain": 0.5,
+						"release": 0.2
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 1,
+					"wave": 0,
+					"envelope": {
+						"attack": 0.01,
+						"decay": 0.9,
+						"sustain": 0.75,
+						"release": 0.2
+					}
+				}
+			]
+		}
+	},
+	"channels": []
+}

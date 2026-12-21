@@ -1,0 +1,428 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"duration": 2,
+	"memo": "PSG のプリセット音色の編集元。s1 の音色を選び替えて試聴する。音色は preset_tones/PSG/ へ書き出して使う",
+	"tones": {
+		"001_pulse_lead": {
+			"source": "psg",
+			"volume": 0.592,
+			"duty": 50,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.2,
+				"sustain": 0.8,
+				"release": 0.07
+			},
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.12,
+				"delay": 0.25
+			},
+			"memo": "001 矩形波リード 50%。丸く太い、標準の主旋律"
+		},
+		"002_pulse_lead_25": {
+			"source": "psg",
+			"volume": 0.827,
+			"duty": 25,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.15,
+				"sustain": 0.75,
+				"release": 0.06
+			},
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.12,
+				"delay": 0.25
+			},
+			"memo": "002 矩形波リード 25%。明るくはっきりした主旋律"
+		},
+		"003_pulse_lead_12": {
+			"source": "psg",
+			"volume": 0.977,
+			"duty": 12.5,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.15,
+				"sustain": 0.8,
+				"release": 0.06
+			},
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.12,
+				"delay": 0.25
+			},
+			"memo": "003 矩形波リード 12.5%。細く鋭い主旋律"
+		},
+		"004_pulse_lead_vibrato": {
+			"source": "psg",
+			"volume": 0.569,
+			"duty": 50,
+			"envelope": {
+				"attack": 0.01,
+				"decay": 0.2,
+				"sustain": 0.85,
+				"release": 0.1
+			},
+			"vibrato": {
+				"rate": 6,
+				"depth": 0.35,
+				"delay": 0.12
+			},
+			"memo": "004 ビブラートリード。深く揺れる、歌う主旋律"
+		},
+		"005_pulse_lead_soft": {
+			"source": "psg",
+			"volume": 0.635,
+			"duty": 50,
+			"envelope": {
+				"attack": 0.05,
+				"decay": 0.25,
+				"sustain": 0.7,
+				"release": 0.15
+			},
+			"vibrato": {
+				"rate": 5,
+				"depth": 0.15,
+				"delay": 0.3
+			},
+			"memo": "005 やわらかいリード。ゆるやかに立ち上がる主旋律"
+		},
+		"006_pulse_lead_short": {
+			"source": "psg",
+			"duty": 25,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.18,
+				"sustain": 0.3,
+				"release": 0.03
+			},
+			"memo": "006 歯切れのよいリード。短く減衰する、跳ねる主旋律"
+		},
+		"007_pulse_fanfare": {
+			"source": "psg",
+			"volume": 0.763,
+			"duty": 25,
+			"envelope": {
+				"attack": 0.025,
+				"decay": 0.12,
+				"sustain": 0.85,
+				"release": 0.08
+			},
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.1,
+				"delay": 0.35
+			},
+			"memo": "007 ファンファーレ。金管風に少し遅れて膨らむ"
+		},
+		"008_pulse_echo": {
+			"source": "psg",
+			"duty": 12.5,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.2,
+				"sustain": 0.4,
+				"release": 0.25
+			},
+			"memo": "008 エコー風。小さく余韻を残す、主旋律の影"
+		},
+		"009_pulse_arpeggio": {
+			"source": "psg",
+			"duty": 12.5,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.14,
+				"sustain": 0.25,
+				"release": 0.05
+			},
+			"memo": "009 分散和音。細く短い、速い分散和音向き"
+		},
+		"010_pulse_chord": {
+			"source": "psg",
+			"duty": 25,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.1,
+				"sustain": 0,
+				"release": 0.03
+			},
+			"memo": "010 和音の刻み。短く刻む伴奏"
+		},
+		"011_pulse_pad": {
+			"source": "psg",
+			"volume": 0.61,
+			"duty": 50,
+			"envelope": {
+				"attack": 0.12,
+				"decay": 0.3,
+				"sustain": 0.75,
+				"release": 0.35
+			},
+			"memo": "011 持続する和音。ゆっくり始まる持続音"
+		},
+		"012_pulse_tremolo": {
+			"source": "psg",
+			"volume": 0.966,
+			"duty": 25,
+			"envelope": {
+				"attack": 0.01,
+				"decay": 0.2,
+				"sustain": 0.85,
+				"release": 0.1
+			},
+			"tremolo": {
+				"rate": 10,
+				"depth": 0.6,
+				"delay": 0
+			},
+			"memo": "012 トレモロ。音量が細かく揺れる持続音"
+		},
+		"013_pulse_pluck": {
+			"source": "psg",
+			"volume": 0.923,
+			"duty": 50,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.22,
+				"sustain": 0,
+				"release": 0.08
+			},
+			"memo": "013 ピチカート。はじいて短く消える"
+		},
+		"014_pulse_harp": {
+			"source": "psg",
+			"volume": 0.668,
+			"duty": 50,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.8,
+				"sustain": 0,
+				"release": 0.3
+			},
+			"memo": "014 ハープ風。はじいて長く消える"
+		},
+		"015_pulse_harpsichord": {
+			"source": "psg",
+			"duty": 12.5,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.6,
+				"sustain": 0.15,
+				"release": 0.1
+			},
+			"memo": "015 ハープシコード風。細く鋭い、はじく鍵盤"
+		},
+		"016_pulse_bell": {
+			"source": "psg",
+			"volume": 0.599,
+			"duty": 50,
+			"envelope": {
+				"attack": 0,
+				"decay": 1.4,
+				"sustain": 0,
+				"release": 0.6
+			},
+			"memo": "016 オルゴール風。高い音で使う、余韻の長い鐘"
+		},
+		"017_triangle_bass": {
+			"source": "wavetable",
+			"volume": 0.642,
+			"wave": [ 0, -17, -34, -51, -68, -85, -102, -119, -127, -119, -102, -85, -68, -51, -34, -17, 0, 17, 34, 51, 68, 85, 102, 119, 127, 119, 102, 85, 68, 51, 34, 17 ],
+			"envelope": {
+				"attack": 0,
+				"decay": 0,
+				"sustain": 1,
+				"release": 0.02
+			},
+			"memo": "017 三角波ベース。家庭用ゲーム機の標準の低音"
+		},
+		"018_triangle_bass_short": {
+			"source": "wavetable",
+			"wave": [ 0, -17, -34, -51, -68, -85, -102, -119, -127, -119, -102, -85, -68, -51, -34, -17, 0, 17, 34, 51, 68, 85, 102, 119, 127, 119, 102, 85, 68, 51, 34, 17 ],
+			"envelope": {
+				"attack": 0,
+				"decay": 0.16,
+				"sustain": 0,
+				"release": 0.03
+			},
+			"memo": "018 三角波ベース（短い）。歯切れよく刻む低音"
+		},
+		"019_triangle_flute": {
+			"source": "wavetable",
+			"volume": 0.712,
+			"wave": [ 0, -17, -34, -51, -68, -85, -102, -119, -127, -119, -102, -85, -68, -51, -34, -17, 0, 17, 34, 51, 68, 85, 102, 119, 127, 119, 102, 85, 68, 51, 34, 17 ],
+			"envelope": {
+				"attack": 0.03,
+				"decay": 0.1,
+				"sustain": 0.9,
+				"release": 0.08
+			},
+			"vibrato": {
+				"rate": 5.2,
+				"depth": 0.14,
+				"delay": 0.25
+			},
+			"memo": "019 三角波の笛。丸く柔らかい笛風の主旋律"
+		},
+		"020_pulse_bass": {
+			"source": "psg",
+			"volume": 0.896,
+			"duty": 25,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.25,
+				"sustain": 0.6,
+				"release": 0.04
+			},
+			"memo": "020 矩形波ベース 25%。倍音の多い、目立つ低音"
+		},
+		"021_pulse_bass_50": {
+			"source": "psg",
+			"volume": 0.642,
+			"duty": 50,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.3,
+				"sustain": 0.65,
+				"release": 0.04
+			},
+			"memo": "021 矩形波ベース 50%。太く重い低音"
+		},
+		"022_pulse_bass_short": {
+			"source": "psg",
+			"duty": 25,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.15,
+				"sustain": 0,
+				"release": 0.03
+			},
+			"memo": "022 矩形波ベース（短い）。弾むように刻む低音"
+		},
+		"023_triangle_kick": {
+			"source": "wavetable",
+			"wave": [ 0, -17, -34, -51, -68, -85, -102, -119, -127, -119, -102, -85, -68, -51, -34, -17, 0, 17, 34, 51, 68, 85, 102, 119, 127, 119, 102, 85, 68, 51, 34, 17 ],
+			"envelope": {
+				"attack": 0,
+				"decay": 0.13,
+				"sustain": 0,
+				"release": 0.03
+			},
+			"memo": "023 バスドラム。三角波の短い低音。A1 前後で鳴らす"
+		},
+		"024_triangle_tom": {
+			"source": "wavetable",
+			"wave": [ 0, -17, -34, -51, -68, -85, -102, -119, -127, -119, -102, -85, -68, -51, -34, -17, 0, 17, 34, 51, 68, 85, 102, 119, 127, 119, 102, 85, 68, 51, 34, 17 ],
+			"envelope": {
+				"attack": 0,
+				"decay": 0.24,
+				"sustain": 0,
+				"release": 0.08
+			},
+			"memo": "024 タム。三角波のタム。A2 前後で、音高を変えて並べる"
+		},
+		"025_noise_snare": {
+			"source": "psg",
+			"square_volume": 0.35,
+			"noise_volume": 0.95,
+			"noise_type": "normal",
+			"noise_rate": 9000,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.16,
+				"sustain": 0,
+				"release": 0.08
+			},
+			"memo": "025 スネア。胴の鳴りを混ぜたスネア。G3 前後で鳴らす"
+		},
+		"026_noise_snare_short": {
+			"source": "psg",
+			"square_volume": 0,
+			"noise_volume": 1,
+			"noise_type": "normal",
+			"noise_rate": 12000,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.09,
+				"sustain": 0,
+				"release": 0.03
+			},
+			"memo": "026 スネア（短い）。ノイズだけの乾いたスネア。音高なし"
+		},
+		"027_noise_hat": {
+			"source": "psg",
+			"square_volume": 0,
+			"noise_volume": 1,
+			"noise_type": "normal",
+			"noise_rate": 20000,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.05,
+				"sustain": 0,
+				"release": 0.02
+			},
+			"memo": "027 クローズハイハット。閉じたハイハット。音高なし"
+		},
+		"028_noise_open_hat": {
+			"source": "psg",
+			"volume": 0.871,
+			"square_volume": 0,
+			"noise_volume": 1,
+			"noise_type": "normal",
+			"noise_rate": 20000,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.3,
+				"sustain": 0,
+				"release": 0.1
+			},
+			"memo": "028 オープンハイハット。開いたハイハット。音高なし"
+		},
+		"029_noise_cymbal": {
+			"source": "psg",
+			"volume": 0.61,
+			"square_volume": 0,
+			"noise_volume": 1,
+			"noise_type": "normal",
+			"noise_rate": 15000,
+			"envelope": {
+				"attack": 0,
+				"decay": 1.4,
+				"sustain": 0,
+				"release": 0.5
+			},
+			"memo": "029 シンバル。長く消えるシンバル。音高なし"
+		},
+		"030_noise_metal": {
+			"source": "psg",
+			"volume": 0.912,
+			"square_volume": 0,
+			"noise_volume": 1,
+			"noise_type": "short",
+			"noise_rate": 14000,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.25,
+				"sustain": 0,
+				"release": 0.08
+			},
+			"memo": "030 金属ノイズ。短い周期のノイズによる金属音。音高なし"
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 1,
+					"tone": "001_pulse_lead",
+					"pitch": "C4"
+				}
+			]
+		}
+	]
+}

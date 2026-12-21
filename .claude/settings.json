@@ -1,0 +1,52 @@
+{
+	"hooks": {
+		"Stop": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "\"$CLAUDE_PROJECT_DIR/rmm.bat\" work end > /dev/null 2>&1 || true",
+						"timeout": 20
+					},
+					{
+						"type": "command",
+						"command": "\"$CLAUDE_PROJECT_DIR/../RetroSoundMaster/rsm.bat\" work end > /dev/null 2>&1 || true",
+						"timeout": 20
+					}
+				]
+			}
+		],
+		"StopFailure": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "\"$CLAUDE_PROJECT_DIR/rmm.bat\" work end > /dev/null 2>&1 || true",
+						"timeout": 20
+					},
+					{
+						"type": "command",
+						"command": "\"$CLAUDE_PROJECT_DIR/../RetroSoundMaster/rsm.bat\" work end > /dev/null 2>&1 || true",
+						"timeout": 20
+					}
+				]
+			}
+		],
+		"SessionEnd": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "\"$CLAUDE_PROJECT_DIR/rmm.bat\" work end > /dev/null 2>&1 || true",
+						"timeout": 20
+					},
+					{
+						"type": "command",
+						"command": "\"$CLAUDE_PROJECT_DIR/../RetroSoundMaster/rsm.bat\" work end > /dev/null 2>&1 || true",
+						"timeout": 20
+					}
+				]
+			}
+		]
+	}
+}

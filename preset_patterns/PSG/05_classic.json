@@ -1,0 +1,35 @@
+{
+	"genre": "クラシック",
+	"tones": {
+		"snare": { "tone": "PSG/025_noise_snare", "pitch": 55, "volume": 0.75 },
+		"big_drum": { "tone": "PSG/024_triangle_tom", "pitch": 31, "volume": 1 }
+	},
+	"patterns": [
+		{
+			"id": "classic_march",
+			"label": "行進曲",
+			"description": "大太鼓と小太鼓による、軽快な行進",
+			"meter": [ 4, 4 ],
+			"tempo": [ 100, 125 ],
+			"bars": 2,
+			"step": 120,
+			"lanes": {
+				"big_drum": "8... .... 7... .... | 8... .... 7... ....",
+				"snare": "6... 7.44 6... 7.44 | 6... 7.44 6.6. 7..."
+			}
+		},
+		{
+			"id": "classic_waltz",
+			"label": "ワルツ",
+			"description": "1 拍目の大太鼓に、2・3 拍目の軽い音を添える",
+			"meter": [ 3, 4 ],
+			"tempo": [ 120, 180 ],
+			"bars": 2,
+			"step": 240,
+			"lanes": {
+				"big_drum": "8- .. .. | 7- .. ..",
+				"snare": ".. 4. 4. | .. 4. 43"
+			}
+		}
+	]
+}

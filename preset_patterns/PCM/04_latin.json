@@ -1,0 +1,60 @@
+{
+	"genre": "ラテン",
+	"tones": {
+		"kick": { "tone": "PCM/129_pcm_kick", "pitch": 69, "volume": 1 },
+		"rim": { "tone": "PCM/131_pcm_rim", "pitch": 69, "volume": 0.9 },
+		"shaker": { "tone": "PCM/140_pcm_shaker", "pitch": 69, "volume": 0.6 },
+		"cowbell": { "tone": "PCM/139_pcm_cowbell", "pitch": 69, "volume": 0.65 },
+		"conga_high": { "tone": "PCM/141_pcm_conga", "pitch": 72, "volume": 0.85 },
+		"conga_low": { "tone": "PCM/141_pcm_conga", "pitch": 65, "volume": 0.9 },
+		"claves": { "tone": "PCM/142_pcm_claves", "pitch": 69, "volume": 0.75 }
+	},
+	"patterns": [
+		{
+			"id": "latin_bossa",
+			"label": "ボサノバ",
+			"description": "2 小節で 1 組のリムショットとシェイカーを、静かに刻む",
+			"meter": [ 4, 4 ],
+			"tempo": [ 110, 150 ],
+			"bars": 2,
+			"step": 240,
+			"lanes": {
+				"kick": "7. .6 7. .6 | 7. .6 7. .6",
+				"rim": "7. .7 .. 7. | .. 7. .7 ..",
+				"shaker": "64 54 64 54 | 64 54 64 54"
+			}
+		},
+		{
+			"id": "latin_samba",
+			"label": "サンバ",
+			"description": "16 分の刻みに、カウベルと高低のコンガを重ねる",
+			"meter": [ 4, 4 ],
+			"tempo": [ 90, 125 ],
+			"bars": 2,
+			"step": 120,
+			"lanes": {
+				"kick": "6..5 8..5 6..5 8..5 | 6..5 8..5 6..5 8..5",
+				"shaker": "6445 6445 6445 6445 | 6445 6445 6445 6445",
+				"cowbell": "6.6. 66.6 .6.6 .66. | 6.6. 66.6 .6.6 .66.",
+				"conga_low": ".... 8... .... 8... | .... 8... .... 8...",
+				"conga_high": "..4. ...5 ..4. ...5 | ..4. ...5 ..4. .55."
+			}
+		},
+		{
+			"id": "latin_rumba",
+			"label": "ルンバ",
+			"description": "クラベスの 2 小節の型に、高低のコンガを重ねる",
+			"meter": [ 4, 4 ],
+			"tempo": [ 120, 180 ],
+			"bars": 2,
+			"step": 240,
+			"lanes": {
+				"kick": "7. .. .. .. | 7. .. .. ..",
+				"shaker": "54 54 54 54 | 54 54 54 54",
+				"conga_low": ".. .. .. 78 | .. .. .. 78",
+				"conga_high": ".. 6. .5 .. | .. 6. .5 ..",
+				"claves": "7. .7 .. .7 | .. 7. 7. .."
+			}
+		}
+	]
+}

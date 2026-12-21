@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>サンプルを聴く - Retro Music Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_music_master/gui/icon.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_music_master/gui/icon.png" alt="">
+		<strong>Retro Music Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で曲を直す</a></li>
+				<li><a href="ai.html">AI に作曲を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html" aria-current="page">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>サンプルを聴く</h1>
+			<p>すべて AI が作った曲です。その場で再生できます。画面で開くと、どのように作られているかも見られます。</p>
+			<section class="sample">
+			<h3 id="timegate">時の扉</h3>
+			<p>時間を越える旅を描く RPG のオープニング。時計の音と神秘的な響きで始まり、壮大な冒険の主題へ変わる。PCM の音色だけで鳴らす。最後は消えていき、間を置いて最初へ戻る</p>
+			<audio controls preload="metadata" src="../Samples/timegate/output/timegate.ogg"></audio>
+			<a href="../Samples/timegate/output/timegate.ogg">Ogg を開く</a>
+			<span>曲のファイル: <code>Samples\timegate\timegate.rmm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="tavern">冒険者の酒場</h3>
+			<p>冒険者達が集う、賑やかな酒場。6/8 拍子で、フィドル、アコーディオン、笛が代わる代わる主役になる</p>
+			<audio controls preload="metadata" src="../Samples/tavern/output/tavern.ogg"></audio>
+			<a href="../Samples/tavern/output/tavern.ogg">Ogg を開く</a>
+			<span>曲のファイル: <code>Samples\tavern\tavern.rmm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="field">草原の道</h3>
+			<p>明るい草原の道</p>
+			<audio controls preload="metadata" src="../Samples/field/output/field.ogg"></audio>
+			<a href="../Samples/field/output/field.ogg">Ogg を開く</a>
+			<span>曲のファイル: <code>Samples\field\field.rmm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="field2">風わたる丘</h3>
+			<p>風が吹きわたる丘</p>
+			<audio controls preload="metadata" src="../Samples/field2/output/field2.ogg"></audio>
+			<a href="../Samples/field2/output/field2.ogg">Ogg を開く</a>
+			<span>曲のファイル: <code>Samples\field2\field2.rmm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="battle">剣戟</h3>
+			<p>剣を交える戦闘</p>
+			<audio controls preload="metadata" src="../Samples/battle/output/battle.ogg"></audio>
+			<a href="../Samples/battle/output/battle.ogg">Ogg を開く</a>
+			<span>曲のファイル: <code>Samples\battle\battle.rmm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="ruins">水底の遺跡</h3>
+			<p>水底の遺跡。滑り、レガート、エコーなど、演奏の表現をすべて使っている</p>
+			<audio controls preload="metadata" src="../Samples/ruins/output/ruins.ogg"></audio>
+			<a href="../Samples/ruins/output/ruins.ogg">Ogg を開く</a>
+			<span>曲のファイル: <code>Samples\ruins\ruins.rmm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="jingle">宝箱</h3>
+			<p>宝箱を開けたときの短い曲。ループはしない</p>
+			<audio controls preload="metadata" src="../Samples/jingle/output/jingle.ogg"></audio>
+			<a href="../Samples/jingle/output/jingle.ogg">Ogg を開く</a>
+			<span>曲のファイル: <code>Samples\jingle\jingle.rmm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="requiem">レクイエム</h3>
+			<p>ゲームオーバー。PSG 3 音と OPL 3 音で鳴らす。ループはしない</p>
+			<audio controls preload="metadata" src="../Samples/requiem/output/requiem.ogg"></audio>
+			<a href="../Samples/requiem/output/requiem.ogg">Ogg を開く</a>
+			<span>曲のファイル: <code>Samples\requiem\requiem.rmm.json</code></span>
+			</section>
+			<h2 id="open">画面で開く</h2>
+			<p><code>rmm-gui.bat</code> で画面を開き、「開く」から <code>Samples</code> フォルダの曲を選びます。サンプルを残したまま直す場合は、先に「ファイル」の「別の曲フォルダに保存」を選んでください。</p>
+		</main>
+	</div>
+</body>
+</html>

@@ -1,0 +1,278 @@
+{
+	"format": "retro_music_master",
+	"version": 1,
+	"revision": 1,
+	"engine_version": "0.3.0",
+	"next_note": 85,
+	"name": "基準曲",
+	"memo": "",
+	"volume": 0.35,
+	"length": null,
+	"loop_start": 1440,
+	"tempos": [
+		{"start": 0, "bpm": 120},
+		{"start": 1920, "bpm": 150}
+	],
+	"meters": [
+		{"start": 0, "beats": 4, "unit": 4},
+		{"start": 3840, "beats": 3, "unit": 4}
+	],
+	"tones": [
+		{"id": "lead", "file": "lead-498e18ca.rtone.json", "sha256": "498e18cab4995f0dd58c466987fa068449aab8d32148e60c8a46c629f228014c"},
+		{"id": "chime", "file": "chime-f83b27d4.rtone.json", "sha256": "f83b27d4e1f25da98c4234c21ecf1138e97e90c533bcee3fca2a5322719ea790"},
+		{"id": "crystal", "file": "crystal-a0340fc5.rtone.json", "sha256": "a0340fc50d1e26e1dcb6b2c5d97c38348ca58f3d7d65c91041caa70d7cf37b89"},
+		{"id": "bass", "file": "bass-20505788.rtone.json", "sha256": "20505788de0d456388e4de375c6f0ea6dfd8a855b176c632e10bdd4c60fa79c1"},
+		{"id": "bell", "file": "bell-21b5ed3a.rtone.json", "sha256": "21b5ed3a875a8b05d3ceef665d177e6eae414c0fa38643e78acd2c52535e3739"},
+		{"id": "wave", "file": "wave-fe4e9669.rtone.json", "sha256": "fe4e9669338e024fd84caedf9288fe61f9133d7db92ed10686eea42cccd469d4"},
+		{"id": "organ", "file": "organ-069cef2c.rtone.json", "sha256": "069cef2ccd1ec12569264900edc5a7489c99fc0bb8b4c1488485b61c8bb85928"},
+		{"id": "pluck", "file": "pluck-64b59daa.rtone.json", "sha256": "64b59daab3041204d30bb5e10124770703cecf3a347d337a344da04fcf9af0b1"},
+		{"id": "noise", "file": "noise-c82c0869.rtone.json", "sha256": "c82c08697f39f7aa1bb103509c44f0df2de132c854e4413f19241be8a3971779"},
+		{"id": "sample", "file": "sample-ea12604b.rtone.json", "sha256": "ea12604beebae66ed0514ef84c2e2bee601292a15d90ab60f72d5b5b62dec355"}
+	],
+	"tracks": [
+		{
+			"id": "t_lead",
+			"name": "t_lead",
+			"memo": "",
+			"type": "tone",
+			"tone": "lead",
+			"mode": "mono",
+			"midi_program": 81,
+			"volume": 1,
+			"pan": -0.3,
+			"pitch_curve": [
+				[0, 0, "linear"],
+				[1920, 0, "step"],
+				[2400, 2, "linear"],
+				[3840, -2, "linear"]
+			],
+			"volume_curve": [
+				[0, 1, "linear"],
+				[1920, 0.6, "step"],
+				[3840, 1, "linear"]
+			],
+			"notes": [
+				{"id": "n1", "start": 0, "length": 480, "pitch": 72, "velocity": 90},
+				{"id": "n2", "start": 480, "length": 240, "pitch": 76, "velocity": 95},
+				{"id": "n3", "start": 720, "length": 1200, "pitch": 79, "velocity": 100},
+				{"id": "n4", "start": 1920, "length": 960, "pitch": 84, "velocity": 105},
+				{"id": "n5", "start": 2880, "length": 900, "pitch": 71, "velocity": 110}
+			]
+		},
+		{
+			"id": "t_chime",
+			"name": "t_chime",
+			"memo": "",
+			"type": "tone",
+			"tone": "chime",
+			"mode": "poly",
+			"midi_program": 81,
+			"volume": 1,
+			"pan": 0.6,
+			"pitch_curve": [],
+			"volume_curve": [],
+			"notes": [
+				{"id": "n6", "start": 1920, "length": 480, "pitch": 72, "velocity": 90},
+				{"id": "n7", "start": 2400, "length": 240, "pitch": 76, "velocity": 95},
+				{"id": "n8", "start": 2640, "length": 1200, "pitch": 79, "velocity": 100},
+				{"id": "n9", "start": 3840, "length": 960, "pitch": 84, "velocity": 105},
+				{"id": "n10", "start": 4800, "length": 900, "pitch": 71, "velocity": 110}
+			]
+		},
+		{
+			"id": "t_crystal",
+			"name": "t_crystal",
+			"memo": "",
+			"type": "tone",
+			"tone": "crystal",
+			"mode": "poly",
+			"midi_program": 81,
+			"volume": 1,
+			"pan": 0,
+			"pitch_curve": [],
+			"volume_curve": [],
+			"notes": [
+				{"id": "n11", "start": 0, "length": 480, "pitch": 60, "velocity": 90},
+				{"id": "n16", "start": 0, "length": 480, "pitch": 67, "velocity": 90},
+				{"id": "n12", "start": 480, "length": 240, "pitch": 64, "velocity": 95},
+				{"id": "n17", "start": 480, "length": 240, "pitch": 71, "velocity": 95},
+				{"id": "n13", "start": 720, "length": 1200, "pitch": 67, "velocity": 100},
+				{"id": "n18", "start": 720, "length": 1200, "pitch": 74, "velocity": 100},
+				{"id": "n14", "start": 1920, "length": 960, "pitch": 72, "velocity": 105},
+				{"id": "n19", "start": 1920, "length": 960, "pitch": 79, "velocity": 105},
+				{"id": "n15", "start": 2880, "length": 900, "pitch": 59, "velocity": 110},
+				{"id": "n20", "start": 2880, "length": 900, "pitch": 66, "velocity": 110}
+			]
+		},
+		{
+			"id": "t_bass",
+			"name": "t_bass",
+			"memo": "",
+			"type": "tone",
+			"tone": "bass",
+			"mode": "poly",
+			"midi_program": 81,
+			"volume": 1,
+			"pan": 0,
+			"pitch_curve": [],
+			"volume_curve": [],
+			"notes": [
+				{"id": "n21", "start": 0, "length": 480, "pitch": 36, "velocity": 90},
+				{"id": "n22", "start": 480, "length": 240, "pitch": 40, "velocity": 95},
+				{"id": "n23", "start": 720, "length": 1200, "pitch": 43, "velocity": 100},
+				{"id": "n24", "start": 1920, "length": 960, "pitch": 48, "velocity": 105},
+				{"id": "n25", "start": 2880, "length": 900, "pitch": 35, "velocity": 110}
+			]
+		},
+		{
+			"id": "t_bell",
+			"name": "t_bell",
+			"memo": "",
+			"type": "tone",
+			"tone": "bell",
+			"mode": "poly",
+			"midi_program": 81,
+			"volume": 1,
+			"pan": -1,
+			"pitch_curve": [],
+			"volume_curve": [],
+			"notes": [
+				{"id": "n26", "start": 1800, "length": 480, "pitch": 60, "velocity": 90},
+				{"id": "n27", "start": 2280, "length": 240, "pitch": 64, "velocity": 95},
+				{"id": "n28", "start": 2520, "length": 1200, "pitch": 67, "velocity": 100},
+				{"id": "n29", "start": 3720, "length": 960, "pitch": 72, "velocity": 105},
+				{"id": "n30", "start": 4680, "length": 900, "pitch": 59, "velocity": 110}
+			]
+		},
+		{
+			"id": "t_wave",
+			"name": "t_wave",
+			"memo": "",
+			"type": "tone",
+			"tone": "wave",
+			"mode": "poly",
+			"midi_program": 81,
+			"volume": 1,
+			"pan": 1,
+			"pitch_curve": [],
+			"volume_curve": [],
+			"notes": [
+				{"id": "n31", "start": 0, "length": 480, "pitch": 84, "velocity": 90},
+				{"id": "n32", "start": 480, "length": 240, "pitch": 88, "velocity": 95},
+				{"id": "n33", "start": 720, "length": 1200, "pitch": 91, "velocity": 100},
+				{"id": "n34", "start": 1920, "length": 960, "pitch": 96, "velocity": 105},
+				{"id": "n35", "start": 2880, "length": 900, "pitch": 83, "velocity": 110}
+			]
+		},
+		{
+			"id": "t_organ",
+			"name": "t_organ",
+			"memo": "",
+			"type": "tone",
+			"tone": "organ",
+			"mode": "poly",
+			"midi_program": 81,
+			"volume": 0.5,
+			"pan": 0,
+			"pitch_curve": [],
+			"volume_curve": [],
+			"notes": [
+				{"id": "n46", "start": 0, "length": 480, "pitch": 48, "velocity": 90},
+				{"id": "n36", "start": 0, "length": 480, "pitch": 60, "velocity": 90},
+				{"id": "n41", "start": 0, "length": 480, "pitch": 63, "velocity": 90},
+				{"id": "n47", "start": 480, "length": 240, "pitch": 52, "velocity": 95},
+				{"id": "n37", "start": 480, "length": 240, "pitch": 64, "velocity": 95},
+				{"id": "n42", "start": 480, "length": 240, "pitch": 67, "velocity": 95},
+				{"id": "n48", "start": 720, "length": 1200, "pitch": 55, "velocity": 100},
+				{"id": "n38", "start": 720, "length": 1200, "pitch": 67, "velocity": 100},
+				{"id": "n43", "start": 720, "length": 1200, "pitch": 70, "velocity": 100},
+				{"id": "n49", "start": 1920, "length": 960, "pitch": 60, "velocity": 105},
+				{"id": "n39", "start": 1920, "length": 960, "pitch": 72, "velocity": 105},
+				{"id": "n44", "start": 1920, "length": 960, "pitch": 75, "velocity": 105},
+				{"id": "n50", "start": 2880, "length": 900, "pitch": 47, "velocity": 110},
+				{"id": "n40", "start": 2880, "length": 900, "pitch": 59, "velocity": 110},
+				{"id": "n45", "start": 2880, "length": 900, "pitch": 62, "velocity": 110}
+			]
+		},
+		{
+			"id": "t_pluck",
+			"name": "t_pluck",
+			"memo": "",
+			"type": "tone",
+			"tone": "pluck",
+			"mode": "poly",
+			"midi_program": 81,
+			"volume": 1,
+			"pan": 0.5,
+			"pitch_curve": [],
+			"volume_curve": [],
+			"notes": [
+				{"id": "n51", "start": 0, "length": 480, "pitch": 60, "velocity": 90},
+				{"id": "n52", "start": 480, "length": 240, "pitch": 64, "velocity": 95},
+				{"id": "n53", "start": 720, "length": 1200, "pitch": 67, "velocity": 100},
+				{"id": "n54", "start": 1920, "length": 960, "pitch": 72, "velocity": 105},
+				{"id": "n55", "start": 2880, "length": 900, "pitch": 59, "velocity": 110}
+			]
+		},
+		{
+			"id": "t_sample",
+			"name": "t_sample",
+			"memo": "",
+			"type": "tone",
+			"tone": "sample",
+			"mode": "poly",
+			"midi_program": 81,
+			"volume": 1,
+			"pan": 0,
+			"pitch_curve": [],
+			"volume_curve": [],
+			"notes": [
+				{"id": "n56", "start": 960, "length": 480, "pitch": 65, "velocity": 90},
+				{"id": "n57", "start": 1440, "length": 240, "pitch": 69, "velocity": 95},
+				{"id": "n58", "start": 1680, "length": 1200, "pitch": 72, "velocity": 100},
+				{"id": "n59", "start": 2880, "length": 960, "pitch": 77, "velocity": 105},
+				{"id": "n60", "start": 3840, "length": 900, "pitch": 64, "velocity": 110}
+			]
+		},
+		{
+			"id": "drums",
+			"name": "drums",
+			"memo": "",
+			"type": "drum",
+			"keys": [
+				{"key": 36, "tone": "bass", "pitch": 36, "volume": 0.9},
+				{"key": 37, "tone": "noise", "pitch": 69, "volume": 0.6}
+			],
+			"mode": "mono",
+			"volume": 1,
+			"pan": 0.2,
+			"volume_curve": [],
+			"notes": [
+				{"id": "n61", "start": 0, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n62", "start": 240, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n63", "start": 480, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n64", "start": 720, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n65", "start": 960, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n66", "start": 1200, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n67", "start": 1440, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n68", "start": 1680, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n69", "start": 1920, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n70", "start": 2160, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n71", "start": 2400, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n72", "start": 2640, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n73", "start": 2880, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n74", "start": 3120, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n75", "start": 3360, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n76", "start": 3600, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n77", "start": 3840, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n78", "start": 4080, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n79", "start": 4320, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n80", "start": 4560, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n81", "start": 4800, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n82", "start": 5040, "length": 60, "pitch": 37, "velocity": 100},
+				{"id": "n83", "start": 5280, "length": 60, "pitch": 36, "velocity": 100},
+				{"id": "n84", "start": 5520, "length": 60, "pitch": 37, "velocity": 100}
+			]
+		}
+	]
+}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>書き出す - Retro Music Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_music_master/gui/icon.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_music_master/gui/icon.png" alt="">
+		<strong>Retro Music Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で曲を直す</a></li>
+				<li><a href="ai.html">AI に作曲を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html" aria-current="page">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>書き出す</h1>
+			<h2 id="gui">画面から書き出す</h2>
+			<p>「書き出し」（<kbd>Ctrl</kbd>＋<kbd>E</kbd>）で、形式と保存先を選びます。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>用途</th><th>選び方</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>ゲームの BGM</td><td>WAV か Ogg の「ゲーム用」。ループする位置をファイルに記録する</td></tr>
+						<tr><td>動画や試聴</td><td>WAV か Ogg の「鑑賞用」。指定した回数を演奏して、音を小さくして終わる</td></tr>
+						<tr><td>ほかの音楽ソフト</td><td>MIDI。音色は含まれないため、受け取る側で選ぶ</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>「音割れしています」と表示された場合は、全体音量を、示された値まで下げてください。</p>
+			<h2 id="command">コマンドで書き出す</h2>
+			<pre><code>rmm render Samples\field\field.rmm.json --output field.wav
+rmm render Samples\field\field.rmm.json --output field.ogg
+rmm export-midi Samples\field\field.rmm.json --output field.mid</code></pre>
+			<h2 id="loop">ゲームでループさせる</h2>
+			<p>記録したループの位置を使うかどうかは、ゲームエンジンによって違います。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>利用先</th><th>使い方</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>RPG ツクール MV、MZ</td><td>Ogg を <code>audio/bgm</code> に置く</td></tr>
+						<tr><td>Godot 4（未確認）</td><td>WAV は「Detect From WAV」で読み込む。Ogg はスクリプトで位置を指定する</td></tr>
+						<tr><td>ブラウザ</td><td>書き出しの結果に示される <code>loop</code> の位置を、再生の処理に指定する</td></tr>
+						<tr><td>Unity、Unreal Engine</td><td>未確認</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</main>
+	</div>
+</body>
+</html>

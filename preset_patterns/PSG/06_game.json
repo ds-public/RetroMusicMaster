@@ -1,0 +1,59 @@
+{
+	"genre": "ゲーム",
+	"tones": {
+		"hat": { "tone": "PSG/027_noise_hat", "pitch": 69, "volume": 0.5 },
+		"crash": { "tone": "PSG/029_noise_cymbal", "pitch": 69, "volume": 1 },
+		"snare": { "tone": "PSG/025_noise_snare", "pitch": 55, "volume": 0.75 },
+		"kick": { "tone": "PSG/023_triangle_kick", "pitch": 33, "volume": 1 },
+		"big_drum": { "tone": "PSG/024_triangle_tom", "pitch": 31, "volume": 1 },
+		"rim": { "tone": "PSG/026_noise_snare_short", "pitch": 69, "volume": 0.5 },
+		"tom_low": { "tone": "PSG/024_triangle_tom", "pitch": 45, "volume": 0.9 },
+		"tom_high": { "tone": "PSG/024_triangle_tom", "pitch": 52, "volume": 0.9 }
+	},
+	"patterns": [
+		{
+			"id": "game_battle",
+			"label": "戦闘",
+			"description": "細かいバスドラムと、2 小節目のタムで追い立てる",
+			"meter": [ 4, 4 ],
+			"tempo": [ 140, 180 ],
+			"bars": 2,
+			"step": 120,
+			"lanes": {
+				"kick": "9..8 ..8. 9..8 ..8. | 9..8 ..8. 9... ....",
+				"snare": ".... 9... .... 9..6 | .... 9... .... ....",
+				"tom_high": ".... .... .... .... | .... .... ..78 ....",
+				"tom_low": ".... .... .... .... | .... .... .... 8889",
+				"hat": "8.6. ..6. 8.6. ..6. | 8.6. ..6. 8... ...."
+			}
+		},
+		{
+			"id": "game_field",
+			"label": "行軍",
+			"description": "太鼓と細かいスネアで、歩みを進める",
+			"meter": [ 4, 4 ],
+			"tempo": [ 90, 125 ],
+			"bars": 2,
+			"step": 120,
+			"lanes": {
+				"big_drum": "9... ..6. 8... .... | 9... ..6. 8... 7...",
+				"snare": "6.44 6.44 6.44 6.44 | 6.44 6.44 6.44 6666"
+			}
+		},
+		{
+			"id": "game_dungeon",
+			"label": "ダンジョン",
+			"description": "音の少ない太鼓で、不気味な間を作る",
+			"meter": [ 4, 4 ],
+			"tempo": [ 70, 100 ],
+			"bars": 2,
+			"step": 120,
+			"lanes": {
+				"big_drum": "8--- .... .... ..5- | 7--- .... .... ....",
+				"rim": ".... 5... .... 5..3 | .... 5... .... ....",
+				"tom_low": ".... .... ..5- .... | .... .... .... ..6-",
+				"crash": ".... .... .... .... | .... .... 3--- ----"
+			}
+		}
+	]
+}

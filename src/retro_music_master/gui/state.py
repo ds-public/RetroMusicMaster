@@ -1,0 +1,474 @@
+"""画面の部品が共有する、曲と表示の状態。"""
+
+from collections.abc import Callable, Collection, Iterable, Mapping
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+from PySide6.QtCore import QObject, Signal
+
+from retro_music_master.gui.disk import Content
+from retro_music_master.gui.phrase_marks import Mark, phrase_marks
+from retro_music_master.song.document import Note, Song, Track, find, new_song, song_end
+from retro_music_master.song.fields import MAXIMUM_TICK
+from retro_music_master.song.folder import Tone
+from retro_music_master.song.operations import Edited
+from retro_music_master.song.pitch import HIGHEST_NOTE, LOWEST_NOTE
+from retro_music_master.song.timing import Meters, Tempos
+
+KEYS = HIGHEST_NOTE - LOWEST_NOTE + 1
+
+# 拡大と縮小の限界（四分音符と鍵1つの画素数）
+_SCALES = (2.0, 960.0)
+# 音符のない曲で、縦の中央に見せる音（F#4）
+_CENTER_NOTE = 66
+_KEY_HEIGHTS = (3.0, 40.0)
+_QUARTER = 480
+
+
+class NoteTable:
+    """多くの音符を速く描くために、値ごとの配列にしたもの。"""
+
+    def __init__(self, track: Track) -> None:
+        # 変わったトラックだけを作り直すために覚えておく
+        self.track = track
+        self.notes = notes = track["notes"]
+        self.starts = np.array([note["start"] for note in notes], np.int64)
+        self.lengths = np.array([note["length"] for note in notes], np.int64)
+        self.pitches = np.array([note["pitch"] for note in notes], np.int64)
+        self.velocities = np.array([note["velocity"] for note in notes], np.int64)
+        self.ends = self.starts + self.lengths
+        self._longest = int(self.lengths.max(initial=0))
+
+    def within(self, start: float, end: float) -> NDArray[np.int64]:
+        """範囲に少しでも入る音符の番号を返す。"""
+        first = np.searchsorted(self.starts, start - self._longest)
+        last = np.searchsorted(self.starts, end)
+        numbers = np.arange(first, last)
+        return numbers[self.ends[first:last] > start]
+
+    def others(self, ignored: Collection[str]) -> NDArray[np.bool_]:
+        """ignored に含まれない音符を真とした表を返す。"""
+        if not ignored:
+            return np.ones(len(self.notes), bool)
+        return np.array([note["id"] not in ignored for note in self.notes], bool)
+
+    def at(self, tick: float, pitch: int) -> Note | None:
+        for number in reversed(self.within(tick, tick + 1)):
+            if self.pitches[number] == pitch and self.starts[number] <= tick:
+                return self.notes[number]
+        return None
+
+
+@dataclass(frozen=True)
+class Placement:
+    """置こうとしている音符。"""
+
+    start: int
+    length: int
+    pitch: int
+    velocity: int = 100
+    # 滑りとレガートの指定。複製や貼り付けで引き継ぐ
+    phrase: Mapping[str, Any] = field(default_factory=dict)
+
+
+def can_place(
+    track: Track, table: NoteTable, end: int | None, ignored: Collection[str], notes: list[Placement]
+) -> bool:
+    """音符を置けるかを、ドラッグ中に調べられる速さで判定する。end は、明示された曲末とする。"""
+    pitches = {note.pitch for note in notes}
+    if track["type"] == "drum" and not pitches <= {key["key"] for key in track["keys"]}:
+        return False
+    if min(pitches) < LOWEST_NOTE or max(pitches) > HIGHEST_NOTE:
+        return False
+    starts = np.array([note.start for note in notes])
+    ends = starts + np.array([note.length for note in notes])
+    if starts.min() < 0 or (ends <= starts).any() or (end is not None and ends.max() > end):
+        return False
+    kept = table.others(ignored)
+    lines = np.concatenate([table.pitches[kept], [note.pitch for note in notes]])
+    if track["mode"] == "mono":
+        lines = np.zeros(len(lines), np.int64)
+    starts = np.concatenate([table.starts[kept], starts])
+    ends = np.concatenate([table.ends[kept], ends])
+    order = np.lexsort((starts, lines))
+    starts, ends, lines = starts[order], ends[order], lines[order]
+    return not ((starts[1:] < ends[:-1]) & (lines[1:] == lines[:-1])).any()
+
+
+@dataclass(frozen=True)
+class Difference:
+    """読み直しで変わった音符。changed には、加わった音符も含める。"""
+
+    changed: frozenset[str] = frozenset()
+    added: int = 0
+    edited: int = 0
+    removed: int = 0
+
+    def __bool__(self) -> bool:
+        return bool(self.changed) or self.removed > 0
+
+
+class State(QObject):
+    """曲、選択中のトラック、消音と単独再生、再生位置。"""
+
+    song_changed = Signal()
+    track_changed = Signal()
+    mix_changed = Signal()
+    note_changed = Signal()
+    tick_changed = Signal()
+    span_changed = Signal()
+    options_changed = Signal()
+    # 編集した音符の音高と、操作を断った理由を知らせる
+    sounded = Signal(int)
+    refused = Signal(str)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.content = Content(new_song("新しい曲"), {})
+        self.track_id: str | None = None
+        # 選択中のトラックの中で選んだ音符と、変化曲線の点の番号
+        self.selected: frozenset[str] = frozenset()
+        self.point: int | None = None
+        # 操作を適用する関数。登録する音色も一緒に渡せる。画面全体が設定する
+        self.apply: Callable[..., Edited | None] = lambda *_: None
+        # 操作を試聴だけに反映し、誤りがあれば理由を返す関数。空の並びなら、今の曲に戻す。
+        # tones は一緒に登録する音色、span は繰り返す範囲、solo はそれだけを鳴らすトラックとする
+        self.preview: Callable[..., str] = lambda *_, **__: ""
+        # 再生と停止を切り替え、再生中かを返す関数
+        self.toggle_play: Callable[[], bool] = lambda: False
+        self.is_playing: Callable[[], bool] = lambda: False
+        self.muted: frozenset[str] = frozenset()
+        self.soloed: frozenset[str] = frozenset()
+        self.tick = 0.0
+        # 繰り返す範囲（tick）
+        self.span: tuple[int, int] | None = None
+        self.show_others = True
+        # 吸着の単位（tick）。0 は吸着なし
+        self.snap = 120
+        self.highlighted: frozenset[str] = frozenset()
+        self._marks: tuple[Track, Tone | None, int | None, dict[str, Mark]] | None = None
+        self._update()
+
+    @property
+    def song(self) -> Song:
+        return self.content.song
+
+    @property
+    def track(self) -> Track | None:
+        return find(self.song["tracks"], self.track_id) if self.track_id else None
+
+    @property
+    def tone(self) -> Tone | None:
+        """選択中のトラックの音色を返す。ドラムと、使えない音色では None とする。"""
+        track = self.track
+        return self.content.tones.get(track.get("tone", "")) if track else None
+
+    @property
+    def marks(self) -> dict[str, Mark]:
+        """選択中のトラックの、滑りとレガートの印を返す。"""
+        track, tone, loop = self.track, self.tone, self.song["loop_start"]
+        if track is None:
+            return {}
+        # 選択が変わるたびに調べ直さずに済むよう、元の値が同じなら使い回す
+        before = self._marks
+        if not (before and before[0] is track and before[1] is tone and before[2] == loop):
+            unpitched = tone is not None and tone.document["pitch_mode"] == "unpitched"
+            before = self._marks = track, tone, loop, phrase_marks(track, loop, unpitched)
+        return before[3]
+
+    @property
+    def note(self) -> Note | None:
+        """1つだけ選んでいる場合の音符を返す。"""
+        notes = self.selected_notes()
+        return notes[0] if len(notes) == 1 else None
+
+    def selected_notes(self) -> list[Note]:
+        track = self.track
+        if not track or not self.selected:
+            return []
+        return [note for note in track["notes"] if note["id"] in self.selected]
+
+    def open(self, content: Content) -> None:
+        """別の曲を表示する。"""
+        self.content = content
+        tracks = content.song["tracks"]
+        self.track_id = tracks[0]["id"] if tracks else None
+        self.selected, self.point = frozenset(), None
+        self.muted = self.soloed = self.highlighted = frozenset()
+        self.tick, self.span = 0.0, None
+        self._update()
+        self._notify(switched=True)
+
+    def reload(self, content: Content, keep: bool = False) -> Difference:
+        """同じ曲の新しい内容にする。選択と再生位置は保つ。keep では、前の強調も残す。"""
+        difference = _compare(self.song, content.song)
+        before = self.highlighted if keep else frozenset()
+        self.update(content, difference.changed | before)
+        return difference
+
+    def update(self, content: Content, highlighted: frozenset[str] = frozenset()) -> None:
+        """編集した内容にする。選択と再生位置は保つ。"""
+        self.content = content
+        names = [track["id"] for track in content.song["tracks"]]
+        switched = self.track_id not in names
+        if switched:
+            self.track_id = names[0] if names else None
+        track = self.track
+        if self.selected:
+            self.selected &= frozenset(note["id"] for note in track["notes"]) if track else frozenset()
+        self.point = None
+        self.muted &= frozenset(names)
+        self.soloed &= frozenset(names)
+        self.highlighted = highlighted
+        self._update()
+        if self.span and self.span[1] > self.end:
+            self.span = None
+        self._notify(switched)
+
+    def select_track(self, identifier: str) -> None:
+        if identifier != self.track_id:
+            self.track_id, self.selected, self.point = identifier, frozenset(), None
+            self.track_changed.emit()
+            self.note_changed.emit()
+
+    def select(self, identifiers: Iterable[str], point: int | None = None) -> None:
+        """音符、または変化曲線の点を選ぶ。"""
+        selected = frozenset(identifiers)
+        if (selected, point) != (self.selected, self.point):
+            self.selected, self.point = selected, point
+            self.note_changed.emit()
+
+    def set_muted(self, identifier: str, muted: bool) -> None:
+        self.muted = _with(self.muted, identifier, muted)
+        self.mix_changed.emit()
+
+    def set_soloed(self, identifier: str, soloed: bool) -> None:
+        self.soloed = _with(self.soloed, identifier, soloed)
+        self.mix_changed.emit()
+
+    def set_tick(self, tick: float) -> None:
+        if tick != self.tick:
+            self.tick = tick
+            self.tick_changed.emit()
+
+    def set_span(self, span: tuple[int, int] | None) -> None:
+        if span != self.span:
+            self.span = span
+            self.span_changed.emit()
+
+    def set_options(self, show_others: bool | None = None, snap: int | None = None) -> None:
+        self.show_others = self.show_others if show_others is None else show_others
+        self.snap = self.snap if snap is None else snap
+        self.options_changed.emit()
+
+    def clear_highlight(self) -> None:
+        if self.highlighted:
+            self.highlighted = frozenset()
+            self.options_changed.emit()
+
+    def placed(self, tick: float, free: bool = False) -> int:
+        """吸着の単位に揃える。曲末が自動なら、曲末より後にも置ける。"""
+        unit = 1 if free or not self.snap else self.snap
+        length = self.song["length"]
+        return min(max(0, round(tick / unit) * unit), MAXIMUM_TICK if length is None else length)
+
+    def snapped(self, tick: float, free: bool = False) -> int:
+        """吸着の単位に揃え、曲の範囲に収める。"""
+        unit = 1 if free or not self.snap else self.snap
+        return min(max(0, round(tick / unit) * unit), self.end)
+
+    def audible(self, identifier: str) -> bool:
+        if self.soloed:
+            return identifier in self.soloed
+        return identifier not in self.muted
+
+    def _update(self) -> None:
+        song = self.song
+        self.end = song_end(song)
+        self.meters = Meters(song["meters"])
+        self.tempos = Tempos(song["tempos"])
+        old = getattr(self, "tables", {})
+        self.tables: dict[str, NoteTable] = {}
+        for track in song["tracks"]:
+            table = old.get(track["id"])
+            same = table is not None and table.track is track
+            self.tables[track["id"]] = table if same else NoteTable(track)
+
+    def _notify(self, switched: bool) -> None:
+        for signal in (
+            self.song_changed,
+            # 同じトラックのままなら、見ている位置を動かさない
+            *((self.track_changed,) if switched else ()),
+            self.mix_changed,
+            self.note_changed,
+            self.span_changed,
+            self.tick_changed,
+        ):
+            signal.emit()
+
+
+@dataclass
+class _Axes:
+    tick: float = 0.0
+    # 1 tick の幅（画素）
+    scale: float = 0.1
+    # 表示の上端に当たる、上から数えた鍵の位置
+    row: float = 0.0
+    height: float = 12.0
+    size: tuple[int, int] = field(default=(800, 400))
+
+
+class Viewport(QObject):
+    """ピアノロールの表示範囲。鍵盤、目盛り、変化の欄と連動させる。"""
+
+    changed = Signal()
+
+    def __init__(self, state: State) -> None:
+        super().__init__()
+        self._state = state
+        self._axes = _Axes()
+        state.song_changed.connect(self.move)
+
+    # ---- 換算 ----
+
+    @property
+    def scale(self) -> float:
+        return self._axes.scale
+
+    @property
+    def key_height(self) -> float:
+        return self._axes.height
+
+    @property
+    def tick(self) -> float:
+        return self._axes.tick
+
+    @property
+    def row(self) -> float:
+        return self._axes.row
+
+    @property
+    def ticks(self) -> float:
+        """表示している幅（tick）。"""
+        return self._axes.size[0] / self._axes.scale
+
+    @property
+    def rows(self) -> float:
+        return self._axes.size[1] / self._axes.height
+
+    @property
+    def maximum_tick(self) -> float:
+        """表示の左端にできる最後の位置。曲末が自動なら、続きを書ける余白を取る。"""
+        margin = 40 / self._axes.scale
+        if self._state.song["length"] is None:
+            margin = max(margin, self.ticks / 2)
+        return max(0.0, self._state.end * 1.02 + margin - self.ticks)
+
+    @property
+    def maximum_row(self) -> float:
+        return max(0.0, KEYS - self.rows)
+
+    def x(self, tick: float) -> float:
+        return (tick - self._axes.tick) * self._axes.scale
+
+    def tick_at(self, x: float) -> float:
+        return self._axes.tick + x / self._axes.scale
+
+    def y(self, pitch: int) -> float:
+        """鍵の行の上端を返す。"""
+        return (HIGHEST_NOTE - pitch - self._axes.row) * self._axes.height
+
+    def pitch_at(self, y: float) -> int:
+        row = int(self._axes.row + y / self._axes.height)
+        return HIGHEST_NOTE - min(max(row, 0), KEYS - 1)
+
+    # ---- 変更 ----
+
+    def resize(self, width: int, height: int) -> None:
+        self._axes.size = (max(1, width), max(1, height))
+        self._move(self._axes.tick, self._axes.row)
+
+    def move(self, tick: float | None = None, row: float | None = None) -> None:
+        self._move(
+            self._axes.tick if tick is None else tick, self._axes.row if row is None else row
+        )
+
+    def zoom(self, factor: float, x: float) -> None:
+        """x の位置を動かさずに、横の倍率を変える。"""
+        tick = self.tick_at(x)
+        scale = self._axes.scale * factor * _QUARTER
+        self._axes.scale = min(max(scale, _SCALES[0]), _SCALES[1]) / _QUARTER
+        if self.ticks > self._state.end * 1.1 and factor < 1:
+            self._axes.scale = max(self._fitting(), _SCALES[0] / _QUARTER)
+        self._move(tick - x / self._axes.scale, self._axes.row)
+
+    def zoom_keys(self, factor: float, y: float) -> None:
+        row = self._axes.row + y / self._axes.height
+        height = self._axes.height * factor
+        self._axes.height = min(max(height, _KEY_HEIGHTS[0]), _KEY_HEIGHTS[1])
+        self._move(self._axes.tick, row - y / self._axes.height)
+
+    def fit(self) -> None:
+        """曲全体の幅を表示する。"""
+        self._axes.scale = max(self._fitting(), _SCALES[0] / _QUARTER / 20)
+        self._move(0, self._axes.row)
+
+    def show_song(self) -> None:
+        """曲を開いたときの表示にする。音符のある音域を中央に置く。"""
+        bar = self._state.meters.bar_start(2)
+        scale = self._axes.size[0] / (bar * 8)
+        if any(track["notes"] for track in self._state.song["tracks"]):
+            # 短い曲は、全体を幅いっぱいに見せる
+            scale = max(scale, self._fitting())
+        self._axes.scale = min(scale, 0.5)
+        # 音符がなければ、旋律を置くことの多い音域にする
+        self._move(0, HIGHEST_NOTE - _CENTER_NOTE - self.rows / 2)
+        self.show_track()
+
+    def show_track(self) -> None:
+        """選択中のトラックの音符か、ドラムの鍵が見えるように、縦の位置を変える。"""
+        track = self._state.track
+        table = self._state.tables.get(track["id"]) if track else None
+        if track is None or table is None:
+            return
+        pitches = table.pitches.tolist() or [key["key"] for key in track.get("keys", ())]
+        if not pitches:
+            return
+        low, high = min(pitches), max(pitches)
+        top, bottom = HIGHEST_NOTE - high, HIGHEST_NOTE - low + 1
+        if top < self._axes.row or bottom > self._axes.row + self.rows:
+            self._move(self._axes.tick, (top + bottom - self.rows) / 2)
+
+    def follow(self, tick: float) -> None:
+        """再生位置が右へ出たら、次の範囲を表示する。"""
+        if not self._axes.tick <= tick <= self._axes.tick + self.ticks * 0.95:
+            self._move(tick - self.ticks * 0.05, self._axes.row)
+
+    def _fitting(self) -> float:
+        return self._axes.size[0] / (self._state.end * 1.02)
+
+    def _move(self, tick: float, row: float) -> None:
+        self._axes.tick = min(max(0.0, tick), self.maximum_tick)
+        self._axes.row = min(max(0.0, row), self.maximum_row)
+        self.changed.emit()
+
+
+def _with(names: frozenset[str], name: str, included: bool) -> frozenset[str]:
+    return names | {name} if included else names - {name}
+
+
+def _compare(before: Song, after: Song) -> Difference:
+    def notes(song: Song) -> dict[str, tuple[Any, ...]]:
+        return {
+            note["id"]: (track["id"], *note.values())
+            for track in song["tracks"]
+            for note in track["notes"]
+        }
+
+    old, new = notes(before), notes(after)
+    added = new.keys() - old.keys()
+    edited = {name for name in new.keys() & old.keys() if new[name] != old[name]}
+    changed = frozenset(added | edited)
+    return Difference(changed, len(added), len(edited), len(old.keys() - new.keys()))

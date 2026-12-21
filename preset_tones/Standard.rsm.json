@@ -1,0 +1,204 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "例の曲に使う音色",
+	"tones": {
+		"lead": {
+			"source": "psg",
+			"duty": 25,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.15,
+				"sustain": 0.75,
+				"release": 0.06
+			},
+			"vibrato": {
+				"rate": 5.5,
+				"depth": 0.12,
+				"delay": 0.25
+			}
+		},
+		"echo": {
+			"source": "psg",
+			"duty": 12.5,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.2,
+				"sustain": 0.4,
+				"release": 0.15
+			}
+		},
+		"pad": {
+			"source": "wavetable",
+			"envelope": {
+				"attack": 0.05,
+				"decay": 0.3,
+				"sustain": 0.7,
+				"release": 0.35
+			}
+		},
+		"bass": {
+			"source": "opn",
+			"algorithm": 2,
+			"feedback": 0.42,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.42,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.18,
+						"sustain": 0.4,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 5,
+					"level": 0.38,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.08,
+						"sustain": 0,
+						"release": 0.05
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.4,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.25,
+						"sustain": 0.4,
+						"release": 0.08
+					}
+				},
+				{
+					"ratio": 1,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.75,
+						"release": 0.08,
+						"sustain_decay": 0.8
+					}
+				}
+			]
+		},
+		"bell": {
+			"source": "dx7",
+			"algorithm": 5,
+			"feedback": 0.2,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.95,
+					"envelope": {
+						"times": [ 0, 0.8, 1.6, 0.8 ],
+						"levels": [ 1, 0.75, 0, 0 ]
+					}
+				},
+				{
+					"ratio": 4,
+					"level": 0.35,
+					"envelope": {
+						"times": [ 0, 0.8, 1.5, 0.8 ],
+						"levels": [ 1, 0.6, 0, 0 ]
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.9,
+					"detune": 4,
+					"envelope": {
+						"times": [ 0, 0.8, 1.6, 0.8 ],
+						"levels": [ 1, 0.75, 0, 0 ]
+					}
+				},
+				{
+					"ratio": 7,
+					"level": 0.25,
+					"envelope": {
+						"times": [ 0, 0.4, 0.8, 0.5 ],
+						"levels": [ 1, 0.4, 0, 0 ]
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.5,
+					"envelope": {
+						"times": [ 0, 0.3, 0.6, 0.3 ],
+						"levels": [ 1, 0.5, 0, 0 ]
+					}
+				},
+				{
+					"ratio": 1,
+					"level": 0.2,
+					"envelope": {
+						"times": [ 0, 0.3, 0.6, 0.3 ],
+						"levels": [ 1, 0.5, 0, 0 ]
+					}
+				}
+			]
+		},
+		"kick": {
+			"source": "opl2",
+			"operators": [
+				{
+					"ratio": 2,
+					"level": 0.7,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.04,
+						"sustain": 0,
+						"release": 0.03
+					}
+				},
+				{
+					"envelope": {
+						"attack": 0,
+						"decay": 0.16,
+						"sustain": 0,
+						"release": 0.05
+					}
+				}
+			]
+		},
+		"snare": {
+			"source": "psg",
+			"square_volume": 0.35,
+			"noise_volume": 0.95,
+			"noise_rate": 9000,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.16,
+				"sustain": 0,
+				"release": 0.08
+			}
+		},
+		"hat": {
+			"source": "psg",
+			"square_volume": 0,
+			"noise_volume": 1,
+			"noise_rate": 20000,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.05,
+				"sustain": 0,
+				"release": 0.02
+			}
+		},
+		"open_hat": {
+			"source": "psg",
+			"square_volume": 0,
+			"noise_volume": 1,
+			"noise_rate": 20000,
+			"envelope": {
+				"attack": 0,
+				"decay": 0.3,
+				"sustain": 0,
+				"release": 0.2
+			}
+		}
+	},
+	"channels": []
+}
