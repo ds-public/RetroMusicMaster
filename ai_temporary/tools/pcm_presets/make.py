@@ -17,7 +17,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path[:0] = [str(HERE), str(ROOT / "src"), str(ROOT.parent / "RetroSoundMaster" / "src")]
+sys.path[:0] = [str(HERE), str(ROOT), str(ROOT.parent / "RetroSoundMaster")]
 
 import percussion  # noqa: E402, F401  打楽器の音色を登録する
 from instruments import SOUNDS  # noqa: E402

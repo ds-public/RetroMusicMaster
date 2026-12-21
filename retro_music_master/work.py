@@ -20,7 +20,7 @@ _FORMAT = "retro_music_master_work"
 # 試験で、利用者が開いている画面に影響しないようにするための環境変数
 FOLDER_VARIABLE = "RMM_WORK_FOLDER"
 # 利用者ごとの設定フォルダは、AI のアプリからの書き込みが画面に見えない場合があるため使わない
-_FOLDER = Path(__file__).resolve().parents[2] / ".rmm"
+_FOLDER = Path(__file__).resolve().parents[1] / ".rmm"
 # AI の操作がこの時間（秒）途絶えたら、中断したものとして扱う
 TIMEOUT = 300
 MAXIMUM_TEXT = 200

@@ -64,7 +64,7 @@ RetroMusicMaster/
 		tests/		自動試験と基準音
 		tools/		ループの継ぎ目を確かめるページの作成
 		requirements-dev.txt	開発用ライブラリの一覧
-	src/retro_music_master/
+	retro_music_master/
 		song/		曲の読み込み、検証、編集、保存
 		synthesis/	音符の合成、再利用、ミックス、分析
 		output/		MIDI、WAV、Ogg の書き出し

@@ -8,7 +8,7 @@ from retro_music_master.json_text import parse
 from retro_music_master.song.folder import tone_name
 from retro_music_master.storage import read_bytes
 
-PRESET_FOLDER = Path(__file__).resolve().parents[3] / "preset_tones"
+PRESET_FOLDER = Path(__file__).resolve().parents[2] / "preset_tones"
 PRESET_INDEX = PRESET_FOLDER / "preset_tones.json"
 # 音色を分けて置くフォルダと、その説明
 PRESET_GROUPS = {

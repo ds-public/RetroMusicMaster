@@ -14,7 +14,8 @@ license-files = ["LICENSE.txt", "LICENSE.ja.txt"]
 dependencies = ["retro-synth"]
 
 [tool.setuptools.packages.find]
-where = ["src"]
+# 直下のほかのフォルダを、パッケージとして扱わない
+include = ["retro_music_master", "retro_music_master.*"]
 
 [tool.setuptools.package-data]
 "retro_music_master.gui" = ["icon.png"]

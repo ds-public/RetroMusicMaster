@@ -26,7 +26,7 @@ RetroMusicMaster は、PSG、SSG、FM、PCM を使った 8～16 ビット風の�
 直下のフォルダは、名前だけで用途を見分けられるようにする。短縮形は使わない。
 
 - **利用者向け:** 単語の先頭を大文字にする（`Manual`、`ReleaseNote`、`Samples`、`Output`）。
-- **開発用と内部用:** 小文字にし、単語は `_` でつなぐ（`documents`、`ai_temporary`、`preset_tones` など）。`src` のような慣用の名前は、そのまま使う。
+- **開発用と内部用:** 小文字にし、単語は `_` でつなぐ（`documents`、`ai_temporary`、`preset_tones` など）。本体は、`src` を挟まずに `retro_music_master` へ置く。
 
 ## 開発用のファイルの置き場所
 

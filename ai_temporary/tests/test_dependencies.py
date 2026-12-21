@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PACKAGE = Path(__file__).resolve().parents[2] / "src/retro_music_master"
+PACKAGE = Path(__file__).resolve().parents[2] / "retro_music_master"
 # 前の部品は、後ろの部品を読み込まない
 LAYERS = ("song", "synthesis", "output")
 FRONT_ENDS = ("cli", "gui")
