@@ -27,6 +27,14 @@ from PySide6.QtWidgets import (
 from retro_music_master.gui.dialogs import file_filter
 from retro_music_master.gui.disk import Content
 from retro_music_master.gui.settings import Settings
+from retro_music_master.gui.tips import (
+    BROWSE,
+    EXPORT,
+    EXPORT_START,
+    EXPORT_STOP,
+    RUNNING,
+    describe,
+)
 from retro_music_master.issues import ContentError, IssueError
 from retro_music_master.output.audio import (
     MAXIMUM_FADE,
@@ -202,6 +210,9 @@ class ExportDialog(QDialog):
         self.kind.currentIndexChanged.connect(self._change_kind)
         self.purpose.currentIndexChanged.connect(self._show_fields)
         self._change_kind()
+        fields = {**EXPORT, "_browse": BROWSE}
+        special = [(getattr(self, name), (text, RUNNING)) for name, text in fields.items()]
+        describe(self, special=(*special, (self.start, EXPORT_START), (self.stop, EXPORT_STOP)))
 
     def run(self) -> None:
         """入力を確かめて、書き出しを始める。"""

@@ -28,6 +28,19 @@ from PySide6.QtWidgets import (
 )
 
 from retro_music_master.gui.state import State
+from retro_music_master.gui.tips import (
+    BROWSE,
+    EFFECTS,
+    FOLDER,
+    FOLDER_OK,
+    KEY_CELLS,
+    KEYS,
+    METER,
+    PLAY,
+    SONG,
+    describe,
+    named,
+)
 from retro_music_master.song.document import Track
 from retro_music_master.song.fields import TEMPO_FIELDS, TRACK_FIELDS, UNITS, Field, Number
 from retro_music_master.song.folder import SONG_EXTENSION
@@ -59,6 +72,7 @@ def ask_meter(parent: QWidget, place: str, beats: int, unit: int) -> tuple[int, 
     dialog.form.addRow(QLabel(f"{place} からの拍子"))
     dialog.form.addRow("1小節の拍の数", count)
     dialog.form.addRow("1拍の音符", units)
+    describe(dialog, special=((count, METER["count"]), (units, METER["units"])))
     return (count.value(), units.currentData()) if dialog.run() else None
 
 
@@ -75,7 +89,6 @@ class LiveDialog(QDialog):
         self.setWindowTitle(title)
         self._state = state
         self._play = QPushButton("▶ 試聴", autoDefault=False)
-        self._play.setToolTip("再生しながら値を変えて、音を確かめる")
         self._play.clicked.connect(self._toggle_play)
         self._playing = False
         # 曲の終わりで止まった場合に、ボタンの表記を戻す
@@ -132,7 +145,6 @@ def _number(field: Field, value: float, step: float = 0.05, unit: str = "") -> Q
     box.setRange(field.minimum, field.maximum)  # type: ignore[arg-type]
     box.setSingleStep(step)  # type: ignore[arg-type]
     box.setSuffix(unit)
-    box.setToolTip(field.label)
     box.setValue(value)  # type: ignore[arg-type]
     return box
 
@@ -166,6 +178,8 @@ class ExpressionDialog(LiveDialog):
         form.addRow(self._play)
         form.addRow(self._problem)
         form.addRow(_buttons(self))
+        special = [(box, EFFECTS[name]) for name, box in self.fields.items()]
+        describe(self, special=(*special, (self._play, PLAY)))
 
     def operations(self) -> list[dict[str, Any]]:
         return [
@@ -216,6 +230,8 @@ class SongDialog(LiveDialog):
         form.addRow(self._play)
         form.addRow(self._problem)
         form.addRow(_buttons(self))
+        special = [(box, EFFECTS[path]) for path, box in self.effects.items()]
+        describe(self, special=(*named(self, SONG), *special, (self._play, PLAY)))
 
     def operations(self) -> list[dict[str, Any]]:
         return [{"op": "set", "path": path, "value": value} for path, value in self.values().items()]
@@ -271,6 +287,8 @@ class FolderDialog(QDialog):
         form.addRow("作るファイル", self._result)
         self._buttons = _buttons(self)
         form.addRow(self._buttons)
+        accept = self._buttons.button(QDialogButtonBox.StandardButton.Ok)
+        describe(self, special=(*named(self, FOLDER), (browse, BROWSE), (accept, FOLDER_OK)))
         self._show()
 
     @property
@@ -321,6 +339,7 @@ class KeysDialog(QDialog):
         layout.addWidget(self.table)
         layout.addLayout(line)
         layout.addWidget(_buttons(self))
+        describe(self, KEYS)
 
     def values(self) -> list[dict[str, Any]]:
         rows = []
@@ -356,6 +375,7 @@ class KeysDialog(QDialog):
         cells = (pitch_box(key["key"]), tones, pitch_box(key["pitch"]), volume)
         for column, widget in enumerate(cells):
             self.table.setCellWidget(row, column, widget)
+        describe(self.table, special=zip(cells, KEY_CELLS, strict=True))
 
     def _remove(self) -> None:
         for row in sorted({index.row() for index in self.table.selectedIndexes()}, reverse=True):

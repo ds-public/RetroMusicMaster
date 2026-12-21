@@ -21,6 +21,7 @@ from retro_music_master.gui.change_view import JOIN_LABELS, ChangeView
 from retro_music_master.gui.lanes import LANES
 from retro_music_master.gui.note_actions import NoteActions
 from retro_music_master.gui.state import State
+from retro_music_master.gui.tips import GLIDE, GLIDE_FROM, LEGATO, VALUES, describe, named
 from retro_music_master.song.document import Note
 from retro_music_master.song.fields import MAXIMUM_TICK
 from retro_music_master.song.pitch import note_name
@@ -39,13 +40,8 @@ class PhraseFields(QWidget):
         # 値が揃っていないときは -1 とし、「さまざま」と示す
         self.glide = QSpinBox(minimum=0, maximum=MAXIMUM_TICK, singleStep=30)
         self.glide.setKeyboardTracking(False)
-        self.glide.setToolTip("前の音の高さから滑る時間（tick）。0 は滑らない")
         self.source = QLineEdit()
-        self.source.setToolTip(
-            "滑り始める高さ。音名か番号で入力する。空なら前の音符の高さ（単音のトラックだけ）"
-        )
         self.legato = QCheckBox("レガート")
-        self.legato.setToolTip("前の音を鳴らし直さずにつなぐ。単音のトラックで、隣り合う音符に使う")
         self.problem = QLabel()
         self.problem.setStyleSheet("color: #e5484d;")
         line = QHBoxLayout(self)
@@ -61,6 +57,8 @@ class PhraseFields(QWidget):
         self.glide.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         for field in (self.glide, self.source, self.legato):
             keep_keys(field)
+        special = ((self.glide, GLIDE), (self.source, GLIDE_FROM), (self.legato, LEGATO))
+        describe(self, special=special)
         self._showing = False
         self.glide.valueChanged.connect(self._set_glide)
         self.source.editingFinished.connect(self._set_source)
@@ -204,6 +202,7 @@ class ValueBar(QStackedWidget):
             box.setKeyboardTracking(False)
         for signal in (state.song_changed, state.track_changed, state.note_changed):
             signal.connect(self.show_values)
+        describe(self, special=named(self, VALUES))
         self.show_values()
 
     def _page(self, *fields: tuple[str, QWidget, int]) -> QWidget:
@@ -248,7 +247,7 @@ class ValueBar(QStackedWidget):
             self.start.setText(state.meters.text(note["start"]))
             self.length.setValue(note["length"])
             self.pitch.setText(note_name(note["pitch"]))
-            self.pitch.setToolTip(f"ノート番号 {note['pitch']}。音名か番号で入力する")
+            self.pitch.setToolTip(f"{VALUES['pitch']}\n今のノート番号: {note['pitch']}")
             self.velocity.setValue(note["velocity"])
             self.phrase.show_notes([note])
             self.setCurrentWidget(self._note_page)

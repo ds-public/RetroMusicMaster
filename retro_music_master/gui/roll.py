@@ -40,6 +40,7 @@ from retro_music_master.gui.painting import (
 )
 from retro_music_master.gui.ruler import Ruler
 from retro_music_master.gui.state import State, Viewport
+from retro_music_master.gui.tips import KINDS, describe
 from retro_music_master.song.pitch import HIGHEST_NOTE, LOWEST_NOTE, note_name
 
 _KEY_WIDTH = 92
@@ -212,7 +213,7 @@ class Overview(QWidget):
         self._picture: QImage | None = None
         self._picture_size = (0, 0, 0.0)
         self.setFixedHeight(_OVERVIEW_HEIGHT)
-        self.setToolTip("クリックまたはドラッグで、表示する位置を移動")
+        self.setToolTip("クリックまたはドラッグで、表示する位置を移動します")
         for signal in (state.song_changed, state.track_changed):
             signal.connect(self._refresh)
         for signal in (view.changed, state.tick_changed, state.span_changed):
@@ -366,6 +367,7 @@ class RollPanel(QWidget):
         layout.addWidget(self.overview)
         layout.addWidget(self.splitter, 1)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        describe(self, special=((self.kinds, KINDS),))
 
     def cancel(self) -> bool:
         """途中のドラッグを取りやめる。"""

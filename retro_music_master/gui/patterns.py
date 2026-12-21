@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 from retro_music_master.gui.dialogs import LiveDialog
 from retro_music_master.gui.editor import first_message
 from retro_music_master.gui.state import State
+from retro_music_master.gui.tips import PATTERN, PLAY, describe, named
 from retro_music_master.issues import IssueError
 from retro_music_master.song.patterns import (
     MAXIMUM_BARS,
@@ -94,6 +95,7 @@ class PatternDialog(LiveDialog):
         self.alone.toggled.connect(lambda: self._update())
         for box in (self.bar, self.bars):
             box.valueChanged.connect(lambda: self._update())
+        describe(self, special=(*named(self, PATTERN), (self._play, PLAY)))
 
     def choice(self) -> PatternChoice:
         return PatternChoice(

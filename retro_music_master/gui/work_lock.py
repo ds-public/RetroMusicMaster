@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from retro_music_master.gui.export import ExportDialog
+from retro_music_master.gui.tips import LOCK, describe
 from retro_music_master.work import TIMEOUT, Work
 
 # AI の操作がこの時間（秒）なければ、止まっている可能性を知らせる
@@ -91,6 +92,7 @@ class WorkLock(QWidget):
         layout.addStretch()
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self._guard = _Guard(self, (self.ask, self.accept, self.cancel))
+        describe(self, LOCK)
         self.hide()
 
     def start(self) -> None:

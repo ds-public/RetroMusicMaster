@@ -29,6 +29,8 @@ class Settings:
     # 配色。light か dark とし、空なら Windows の設定に従う
     theme: str = ""
     snap: int = 120
+    # マウスを重ねた部品の説明を表示するか
+    tips: bool = True
     recent: list[str] = field(default_factory=list)
     # 編集した音符を短く鳴らすか
     sound: bool = True

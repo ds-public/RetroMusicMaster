@@ -34,6 +34,7 @@ from retro_music_master.gui.dialogs import ExpressionDialog, KeysDialog, ask_mem
 from retro_music_master.gui.painting import track_color
 from retro_music_master.gui.patterns import PatternChoice, PatternDialog
 from retro_music_master.gui.state import State
+from retro_music_master.gui.tips import TONES, TRACKS, describe
 from retro_music_master.issues import IssueError
 from retro_music_master.song.document import Track, find
 from retro_music_master.song.folder import TONE_EXTENSION, Tone, import_tone, tone_name
@@ -154,13 +155,13 @@ class TrackPanel(QWidget):
         add.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self._buttons = (
             add,
-            _button("複製", self.duplicate, "選択したトラックを音符ごと複製する"),
-            _button("削除", self.remove, "選択したトラックを音符ごと削除する"),
-            _button("▲", lambda: self.move(-1), "上へ動かす"),
-            _button("▼", lambda: self.move(1), "下へ動かす"),
+            _button("複製", self.duplicate),
+            _button("削除", self.remove),
+            _button("▲", lambda: self.move(-1)),
+            _button("▼", lambda: self.move(1)),
         )
         _stack(self, "トラック", self._table, self._buttons)
-        self._table.setToolTip("値をダブルクリックすると変えられる")
+        self._table.setToolTip("値をダブルクリックすると変えられます。右クリックで、ほかの設定を選べます")
         state.song_changed.connect(self._fill)
         state.track_changed.connect(self._show_selected)
         state.mix_changed.connect(self._show_mix)
@@ -336,6 +337,7 @@ class TrackPanel(QWidget):
         self._show_mix()
         for button in self._buttons[1:]:
             button.setEnabled(bool(tracks))
+        describe(self, TRACKS)
 
     def _select(self, row: int, *_: int) -> None:
         tracks = self.state.song["tracks"]
@@ -389,7 +391,7 @@ class PresetPopup(QFrame):
         table.setMouseTracking(True)
         table.setRowCount(len(presets))
         for row, preset in enumerate(presets):
-            button = _button("♪", tip="押している間、A4 の音を鳴らす")
+            button = _button("♪")
             button.pressed.connect(lambda preset=preset: self.pressed.emit(preset))
             button.released.connect(self.released)
             table.setCellWidget(row, 0, button)
@@ -399,6 +401,7 @@ class PresetPopup(QFrame):
         table.cellEntered.connect(lambda row, _: table.selectRow(row))
         table.cellClicked.connect(lambda row, _: self._choose(row))
         table.installEventFilter(self)
+        describe(table, TONES)
         if presets:
             table.selectRow(0)
         layout = QVBoxLayout(self)
@@ -447,7 +450,7 @@ class TonePanel(QWidget):
         self._state = state
         self._table = _table(_TONE_COLUMNS)
         self._table.cellDoubleClicked.connect(lambda *_: self.replace())
-        add = _button("＋ 登録", tip="標準の音色、プリセット音色、音色 JSON から選んで登録する")
+        add = _button("＋ 登録")
         self._add = add
         menu = QMenu(add)
         for preset in load_presets("Standard"):
@@ -461,8 +464,8 @@ class TonePanel(QWidget):
         add.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self._buttons = (
             add,
-            _button("差し替え…", self.replace, "選択した音色を、割り当てを保って差し替える"),
-            _button("削除", self.remove, "選択した音色の登録をやめる。使用中なら削除できない"),
+            _button("差し替え…", self.replace),
+            _button("削除", self.remove),
         )
         _stack(self, "音色", self._table, self._buttons)
         state.song_changed.connect(self._fill)
@@ -575,13 +578,13 @@ class TonePanel(QWidget):
                 table.setItem(row, column, item)
             button = _button("♪")
             button.setEnabled(tone is not None)
-            button.setToolTip("押している間、A4 の音を鳴らす")
             button.pressed.connect(lambda name=name: self.pressed.emit(name))
             button.released.connect(self.released)
             table.setCellWidget(row, 1, button)
         _fit(table)
         for button in self._buttons[1:]:
             button.setEnabled(bool(entries))
+        describe(self, TONES)
 
 
 def _table(columns: tuple[str, ...]) -> QTableWidget:
@@ -635,10 +638,9 @@ def _stack(
     layout.addWidget(table, 1)
 
 
-def _button(text: str, handler: Callable[[], object] | None = None, tip: str = "") -> QToolButton:
+def _button(text: str, handler: Callable[[], object] | None = None) -> QToolButton:
     button = QToolButton()
     button.setText(text)
-    button.setToolTip(tip)
     button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     if handler:
         button.clicked.connect(lambda: handler())

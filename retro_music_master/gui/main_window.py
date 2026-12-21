@@ -18,6 +18,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
+    QCheckBox,
     QComboBox,
     QDialog,
     QDoubleSpinBox,
@@ -48,6 +49,15 @@ from retro_music_master.gui.session import TITLE, Session, Update
 from retro_music_master.gui.settings import load_settings, save_settings
 from retro_music_master.gui.state import Difference, State
 from retro_music_master.gui.theme import apply_theme, is_dark, notice_style, unsaved_style
+from retro_music_master.gui.tips import (
+    ACTIONS,
+    SNAP,
+    SWITCH,
+    VOLUME,
+    Tips,
+    describe,
+    describe_menus,
+)
 from retro_music_master.gui.value_bar import ValueBar, keep_keys
 from retro_music_master.gui.work_lock import WorkLock
 from retro_music_master.issues import ContentError, IssueError
@@ -163,22 +173,28 @@ class MainWindow(QMainWindow):
     def _create_actions(self) -> None:
         session, actions = self._session, self._actions
 
+        def explain(action: QAction, key: str) -> QAction:
+            """キーを割り当て、説明とキーをツールチップにする。"""
+            entry = ACTIONS[action.text()]
+            text, reason = entry if isinstance(entry, tuple) else (entry, "")
+            if key:
+                action.setShortcut(QKeySequence(key))
+            for name, arrow in (("Left", "←"), ("Right", "→"), ("Up", "↑"), ("Down", "↓")):
+                key = key.replace(name, arrow)
+            action.setToolTip(f"{text}（{key}）" if key else text)
+            action.setProperty("off_reason", reason)
+            return action
+
         def add(
             menu: QMenu, text: str, handler: Callable[[], object], key: str = ""
         ) -> QAction:
-            action = QAction(text, self)
-            if key:
-                action.setShortcut(QKeySequence(key))
-                action.setToolTip(f"{text}（{key}）")
+            action = explain(QAction(text, self), key)
             action.triggered.connect(lambda _=False: handler())
             menu.addAction(action)
             return action
 
         def toggle(menu: QMenu, text: str, handler: Callable[[bool], object], key: str) -> QAction:
-            action = QAction(text, self, checkable=True)
-            if key:
-                action.setShortcut(QKeySequence(key))
-                action.setToolTip(f"{text}（{key}）")
+            action = explain(QAction(text, self, checkable=True), key)
             action.toggled.connect(handler)
             menu.addAction(action)
             return action
@@ -229,9 +245,6 @@ class MainWindow(QMainWindow):
         home = add(menu, "|◀ 先頭へ", lambda: self.seek(0), "Home")
         self.loop_action = toggle(menu, "ループ", lambda _: self._set_loop(), "L")
         self.compare_action = toggle(menu, "編集前の曲", self._compare, "C")
-        self.compare_action.setToolTip(
-            "開いた時点か、AI の更新を読み込んだ時点の曲と聞き比べる（C）"
-        )
         menu.addSeparator()
         self.sound_action = toggle(menu, "編集した音符を鳴らす", lambda _: None, "")
 
@@ -250,6 +263,8 @@ class MainWindow(QMainWindow):
         for action in (self.light_action, self.dark_action):
             action.setCheckable(True)
             themes.addAction(action)
+        menu.addSeparator()
+        self.tips_action = toggle(menu, "TIPS を表示", self._set_tips, "")
 
         menu = menus.addMenu("ヘルプ")
         add(menu, "このソフトウェアについて", self.show_about)
@@ -299,6 +314,13 @@ class MainWindow(QMainWindow):
         escape.triggered.connect(self._cancel)
         self.addAction(escape)
 
+    def _set_tips(self, on: bool) -> None:
+        """メニューとチェックボックスのどちらから切り替えても、両方を揃える。"""
+        Tips.set_enabled(on)
+        self._settings.tips = on
+        self.tips_action.setChecked(on)
+        self._tips_box.setChecked(on)
+
     def _set_theme(self, name: str) -> None:
         self._settings.theme = name
         apply_theme(name)
@@ -345,6 +367,14 @@ class MainWindow(QMainWindow):
         bar.addWidget(self._waiting)
         bar.addPermanentWidget(self._peak)
         bar.addPermanentWidget(self._length)
+        self._tips_box = QCheckBox("TIPS")
+        # 押した後も、Space などを画面全体の操作に使う
+        self._tips_box.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._tips_box.toggled.connect(self._set_tips)
+        bar.addPermanentWidget(self._tips_box)
+        special = ((self._snap, SNAP), (self._volume, VOLUME), (self._tips_box, SWITCH))
+        describe(self, special=special)
+        describe_menus(self.menuBar())
 
     def _connect(self) -> None:
         state = self._state
@@ -387,6 +417,7 @@ class MainWindow(QMainWindow):
         self.loop_action.setChecked(settings.loop)
         self._set_loop()
         self.sound_action.setChecked(settings.sound)
+        self._set_tips(settings.tips)
         self.others_action.setChecked(settings.others)
         self._state.set_options(show_others=settings.others)
         index = self._snap.findData(settings.snap)

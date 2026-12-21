@@ -43,8 +43,8 @@ class Ruler(Linked):
         super().__init__(state, view)
         self.setFixedHeight(RULER_HEIGHT)
         self.setToolTip(
-            "クリックで再生位置を移動、ドラッグで繰り返す範囲を選択\n"
-            "右クリックでテンポ、拍子、ループ開始点を編集"
+            "クリックで再生位置を移動、ドラッグで繰り返す範囲を選びます\n"
+            "右クリックで、テンポ、拍子、ループ開始点を編集します"
         )
         self._origin: int | None = None
         self._start_x = 0.0

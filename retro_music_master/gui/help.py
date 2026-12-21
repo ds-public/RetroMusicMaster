@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from retro_music_master.gui.tips import describe
 from retro_music_master.software import Software
 
 _ICON = Path(__file__).with_name("icon.png")
@@ -90,6 +91,7 @@ class AboutDialog(QDialog):
         layout.addWidget(buttons)
         # 大きさを変えても表示する内容は増えないため、固定する
         layout.setSizeConstraint(QVBoxLayout.SizeConstraint.SetFixedSize)
+        describe(self)
 
 
 class LicenseDialog(QDialog):
@@ -113,6 +115,7 @@ class LicenseDialog(QDialog):
         layout.addWidget(self.tabs)
         layout.addWidget(buttons)
         self.resize(680, 520)
+        describe(self)
 
 
 def _enlarged_icon(ratio: float) -> QPixmap:
