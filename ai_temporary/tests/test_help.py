@@ -110,7 +110,7 @@ def test_version_is_the_same_everywhere():
 def test_release_note_is_newest_first():
     text = SOFTWARE.release_note.read_text(encoding="utf-8")
     dates = re.findall(r"<time[^>]*>([^<]+)</time>", text)
-    moments = [datetime.strptime(date, "%Y/%m/%d %H:%M") for date in dates]
+    moments = [datetime.strptime(date, "%Y/%m/%d") for date in dates]
     assert moments and moments == sorted(moments, reverse=True)
 
 

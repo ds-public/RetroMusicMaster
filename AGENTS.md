@@ -16,10 +16,10 @@ RetroMusicMaster は、PSG、SSG、FM、PCM を使った 8～16 ビット風の�
 
 ソフトウェアを更新したら、同じ作業の中で次も直す。利用者に影響しない内部だけの変更でも、リリースノートには加える。
 
-1. **リリースノート:** [ReleaseNote/index.html](ReleaseNote/index.html) の、最も新しい版の見出しのすぐ下に、日時（`yyyy/mm/dd hh:mm`）と更新内容を加える。新しいものを上に置く。
+1. **リリースノート:** [ReleaseNote/index.html](ReleaseNote/index.html) の、最も新しい版の見出しのすぐ下に、日付（`yyyy/mm/dd`）と更新内容を加える。時刻は書かない。新しいものを上に置き、同じ版に同じ日付があれば、その一覧の先頭に加える。
 2. **マニュアル:** 画面、操作、コマンド、サンプルが変わった場合は、[Manual](Manual/index.html) の該当するページを直す。画面の見た目が変わった場合は `Manual/images/` の画像も撮り直す。同じ説明のある `README.md` も揃える。
 3. **バージョン:** 利用者から上げる指示があったときだけ変える。`SoftwareInfo.json` と `pyproject.toml` の `version` を同じ値にし、リリースノートのいちばん上に新しい版の見出しを加える。
-4. 仕様書を直し、`ai_temporary/tests/test_help.py` で、版の一致、日時の順番、リンク、試聴できるサンプルを確かめる。
+4. 仕様書を直し、`ai_temporary/tests/test_help.py` で、版の一致、日付の順番、リンク、試聴できるサンプルを確かめる。
 
 ## フォルダの名前
 
