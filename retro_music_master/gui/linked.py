@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 
-from PySide6.QtCore import QLineF, QPointF, Qt
+from PySide6.QtCore import QEvent, QLineF, QPointF, Qt
 from PySide6.QtGui import QImage, QPainter, QPaintEvent, QPen, QResizeEvent, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
@@ -110,6 +110,12 @@ class Linked(QWidget):
     def resizeEvent(self, event: QResizeEvent) -> None:
         self.refresh()
         super().resizeEvent(event)
+
+    def changeEvent(self, event: QEvent) -> None:
+        # 覚えた絵には前の配色が残るため、描き直す
+        if event.type() == QEvent.Type.PaletteChange:
+            self.refresh()
+        super().changeEvent(event)
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         """ホイールで縦、Shift で横へ動かす。Ctrl で横、Ctrl＋Shift で縦の倍率を変える。"""

@@ -14,6 +14,7 @@ from helpers import TONES
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QColor, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
     QApplication,
@@ -853,6 +854,27 @@ def test_theme(unsaved, monkeypatch):
     other.light_action.trigger()
     assert themes[-1] == "light" and other.light_action.isChecked()
     other.close()
+
+
+def test_roll_follows_palette(unsaved):
+    """配色が変わったら、操作しなくても、ピアノロールの各欄を新しい色で描き直す。"""
+    roll = unsaved._roll
+    parts = (roll.overview, roll.ruler, roll.notes, roll.changes)
+    original = QApplication.palette()
+    try:
+        for base, text in (("#ffffff", "#000000"), ("#1e1e1e", "#ffffff"), ("#ffffff", "#000000")):
+            palette = QPalette(original)
+            palette.setColor(QPalette.ColorRole.Base, QColor(base))
+            palette.setColor(QPalette.ColorRole.Text, QColor(text))
+            QApplication.setPalette(palette)
+            QApplication.processEvents()
+            for part in parts:
+                image = part.grab().toImage()
+                color = image.pixelColor(image.width() - 12, image.height() - 5)
+                # 影や目盛りが重なっても、背景の明暗は変わらない
+                assert (color.lightness() > 127) == (base == "#ffffff"), type(part).__name__
+    finally:
+        QApplication.setPalette(original)
 
 
 def test_compare_is_disabled_without_anything_to_compare(unsaved, song):
