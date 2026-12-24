@@ -5,10 +5,11 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QEvent, QModelIndex, QObject, QPoint, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QIcon, QKeyEvent, QPainter, QPixmap
+from PySide6.QtCore import QEvent, QModelIndex, QObject, QPoint, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QIcon, QKeyEvent, QMouseEvent, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
     QComboBox,
     QDialog,
     QDoubleSpinBox,
@@ -131,6 +132,98 @@ class _TrackDelegate(QStyledItemDelegate):
         return self._panel.state.song["tracks"][index.row()], _TRACK_FIELDS[index.column()]
 
 
+class _TrackTable(QTableWidget):
+    """行を上下にドラッグして、順番を変えられる一覧。"""
+
+    # 動かす行と、動かした後の行
+    moved = Signal(int, int)
+
+    def __init__(self) -> None:
+        super().__init__()
+        # 押した行と、その位置。動かし始めるまでは、入る位置を None とする
+        self._pressed: tuple[int, QPoint] | None = None
+        self._target: int | None = None
+        # 入る位置を示す線。行の中のボタンに隠れないよう、描かずに部品を重ねる
+        self._line = QFrame(self.viewport())
+        self._line.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self._line.setStyleSheet("background: palette(highlight);")
+        self._line.hide()
+        # 端の近くで止めている間も、隠れた行へ送り続ける
+        self._scroller = QTimer(self, interval=80)
+        self._scroller.timeout.connect(self._scroll)
+        self._place = QPoint()
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        self.cancel()
+        super().mousePressEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton:
+            place = event.position().toPoint()
+            row = self.rowAt(place.y())
+            if row >= 0:
+                self._pressed = row, place
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if not event.buttons() & Qt.MouseButton.LeftButton:
+            super().mouseMoveEvent(event)
+            return
+        # 標準の動作では、通った行へ選択が移ってしまうため、呼ばない
+        if self._pressed is None:
+            return
+        self._place = event.position().toPoint()
+        distance = abs(self._place.y() - self._pressed[1].y())
+        if self._target is None and distance < QApplication.startDragDistance():
+            return
+        if not self._scroller.isActive():
+            self.viewport().setCursor(Qt.CursorShape.ClosedHandCursor)
+            self._scroller.start()
+        self._show_target()
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        pressed, target = self._pressed, self._target
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.cancel()
+        super().mouseReleaseEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton and pressed and target is not None:
+            if target != pressed[0]:
+                self.moved.emit(pressed[0], target)
+
+    def cancel(self) -> bool:
+        """ドラッグをやめる。動かしている途中だったかを返す。"""
+        dragging = self._target is not None
+        self._pressed = self._target = None
+        self._scroller.stop()
+        self._line.hide()
+        self.viewport().unsetCursor()
+        return dragging
+
+    def _show_target(self) -> None:
+        """行の中央を境に入る位置を決め、線で示す。"""
+        assert self._pressed
+        row, count = self._pressed[0], self.rowCount()
+        y = self._place.y()
+        gap = sum(
+            self.rowViewportPosition(number) + self.rowHeight(number) / 2 < y
+            for number in range(count)
+        )
+        self._target = gap - 1 if gap > row else gap
+        edge = self.rowViewportPosition(gap) if gap < count else (
+            self.rowViewportPosition(count - 1) + self.rowHeight(count - 1)
+        )
+        height = self.viewport().height()
+        self._line.setGeometry(0, min(max(edge - 1, 0), height - 3), self.viewport().width(), 3)
+        # 離しても順番が変わらない位置では、線を示さない
+        self._line.setVisible(self._target != row)
+        self._line.raise_()
+
+    def _scroll(self) -> None:
+        y, height = self._place.y(), self.viewport().height()
+        step = -1 if y < 10 else 1 if y > height - 10 else 0
+        if step:
+            bar = self.verticalScrollBar()
+            bar.setValue(bar.value() + step * bar.singleStep())
+            self._show_target()
+
+
 class TrackPanel(QWidget):
     """トラックの選択、消音、単独再生と、設定の編集。"""
 
@@ -139,7 +232,9 @@ class TrackPanel(QWidget):
         self.state = state
         # 定番パターンの画面で、前回選んだもの
         self._pattern_choice = PatternChoice()
-        self._table = _table(_TRACK_COLUMNS)
+        self._table = _TrackTable()
+        _prepare(self._table, _TRACK_COLUMNS)
+        self._table.moved.connect(self._drop)
         self._table.setItemDelegate(_TrackDelegate(self))
         self._table.currentCellChanged.connect(self._select)
         self._table.cellDoubleClicked.connect(self._double_clicked)
@@ -161,7 +256,10 @@ class TrackPanel(QWidget):
             _button("▼", lambda: self.move(1)),
         )
         _stack(self, "トラック", self._table, self._buttons)
-        self._table.setToolTip("値をダブルクリックすると変えられます。右クリックで、ほかの設定を選べます")
+        self._table.setToolTip(
+            "値をダブルクリックすると変えられます。上下にドラッグすると、順番を変えられます。"
+            "右クリックで、ほかの設定を選べます"
+        )
         state.song_changed.connect(self._fill)
         state.track_changed.connect(self._show_selected)
         state.mix_changed.connect(self._show_mix)
@@ -237,11 +335,19 @@ class TrackPanel(QWidget):
             self.state.apply([{"op": "remove_track", "id": self.state.track["id"]}])
 
     def move(self, steps: int) -> None:
+        """選択したトラックを steps だけ下へ動かす。端を越える場合は動かさない。"""
+        if self.can_move(steps):
+            track = self.state.track
+            index = self.state.song["tracks"].index(track) + 1 + steps
+            self.state.apply([{"op": "move_track", "id": track["id"], "index": index}])
+
+    def can_move(self, steps: int) -> bool:
         track, tracks = self.state.track, self.state.song["tracks"]
-        if track:
-            index = tracks.index(track) + 1 + steps
-            if 1 <= index <= len(tracks):
-                self.state.apply([{"op": "move_track", "id": track["id"], "index": index}])
+        return track is not None and 0 <= tracks.index(track) + steps < len(tracks)
+
+    def cancel(self) -> bool:
+        """順番を変えるドラッグをやめる。途中でなければ偽を返す。"""
+        return self._table.cancel()
 
     def edit_keys(self) -> None:
         track = self.state.track
@@ -286,24 +392,38 @@ class TrackPanel(QWidget):
         elif column in _TRACK_FIELDS:
             self._table.editItem(self._table.item(row, column))
 
+    def _drop(self, row: int, target: int) -> None:
+        self.state.select_track(self.state.song["tracks"][row]["id"])
+        self.move(target - row)
+
     def _show_menu(self, position: QPoint) -> None:
         if self._table.itemAt(position) is None or self.state.track is None:
             return
+        self._menu().exec(self._table.viewport().mapToGlobal(position))
+
+    def _menu(self) -> QMenu:
+        """選択したトラックのメニューを作る。"""
         menu = QMenu(self)
         if self.state.track["type"] == "drum":
             menu.addAction("鍵の割り当て…", self.edit_keys)
         menu.addAction("表現の設定…", self.edit_expression)
         menu.addAction("メモ…", self.edit_memo)
         menu.addSeparator()
+        for text, steps in (("1つ上に移動", -1), ("1つ下に移動", 1)):
+            action = menu.addAction(text, lambda steps=steps: self.move(steps))
+            action.setEnabled(self.can_move(steps))
+        menu.addSeparator()
         menu.addAction("複製", self.duplicate)
         menu.addAction("削除", self.remove)
-        menu.exec(self._table.viewport().mapToGlobal(position))
+        return menu
 
     # ---- 表示 ----
 
     def _fill(self) -> None:
         tracks = self.state.song["tracks"]
         table = self._table
+        # 曲が変わると行の番号も変わるため、途中のドラッグはやめる
+        table.cancel()
         table.blockSignals(True)
         table.setRowCount(len(tracks))
         for row, track in enumerate(tracks):
@@ -588,7 +708,13 @@ class TonePanel(QWidget):
 
 
 def _table(columns: tuple[str, ...]) -> QTableWidget:
-    table = QTableWidget(0, len(columns))
+    table = QTableWidget()
+    _prepare(table, columns)
+    return table
+
+
+def _prepare(table: QTableWidget, columns: tuple[str, ...]) -> None:
+    table.setColumnCount(len(columns))
     table.setHorizontalHeaderLabels(columns)
     table.verticalHeader().hide()
     table.verticalHeader().setDefaultSectionSize(28)
@@ -608,7 +734,6 @@ def _table(columns: tuple[str, ...]) -> QTableWidget:
     header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
     header.setMinimumSectionSize(30)
     header.setHighlightSections(False)
-    return table
 
 
 def _fit(table: QTableWidget) -> None:

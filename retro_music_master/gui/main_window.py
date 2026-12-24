@@ -850,7 +850,7 @@ class MainWindow(QMainWindow):
         """ドラッグや入力の取りやめ、停止、範囲の解除の順に、当てはまるものを行う。"""
         self._state.clear_highlight()
         focused = QApplication.focusWidget()
-        if self._roll.cancel():
+        if self._roll.cancel() or self._tracks.cancel():
             return
         if isinstance(focused, QLineEdit | QAbstractSpinBox):
             self._values.show_values()

@@ -307,6 +307,105 @@ def test_edit_tracks(window):
     assert not {n["id"] for n in copied["notes"]} & {n["id"] for n in source["notes"]}
 
 
+def order(window):
+    return [track["id"] for track in window._state.song["tracks"]]
+
+
+def row_place(table, row, part=0.5):
+    """名前の欄の中で、行の上端からの割合に当たる点を返す。"""
+    return QPoint(20, table.rowViewportPosition(row) + round(table.rowHeight(row) * part))
+
+
+def test_drag_tracks(window):
+    """上下のドラッグで順番が変わり、選択は動かしたトラックに残る。"""
+    state, table = window._state, window._tracks._table
+    names = order(window)
+    assert len(names) >= 3
+    view, last = table.viewport(), len(names) - 1
+
+    drag(view, row_place(table, 0), row_place(table, last, 0.9))
+    assert order(window) == [*names[1:], names[0]]
+    assert state.track_id == names[0] and table.currentRow() == last
+    # 1 回の操作で元に戻る
+    QTest.keyClick(window, Qt.Key.Key_Z, CONTROL)
+    assert order(window) == names
+
+    drag(view, row_place(table, last), row_place(table, 0, 0.1))
+    assert order(window) == [names[last], *names[:last]]
+    QTest.keyClick(window, Qt.Key.Key_Z, CONTROL)
+    # 隣の行の中央を越えると、入れ替わる
+    drag(view, row_place(table, 1), row_place(table, 0, 0.3))
+    assert order(window) == [names[1], names[0], *names[2:]]
+    QTest.keyClick(window, Qt.Key.Key_Z, CONTROL)
+
+    # 隣の行の中央を越えなければ変わらず、通った行も選ばない
+    song = state.song
+    drag(view, row_place(table, 1), row_place(table, 2, 0.3))
+    assert state.song is song and state.track_id == names[1]
+    QTest.mouseClick(view, LEFT, NONE, row_place(table, 2))
+    assert state.song is song and state.track_id == names[2]
+
+
+def test_cancel_track_drag(window):
+    """Esc と曲の変更で、ドラッグを取りやめる。"""
+    state, table = window._state, window._tracks._table
+    names, view = order(window), table.viewport()
+    for stop in (
+        lambda: QTest.keyClick(window, Qt.Key.Key_Escape),
+        lambda: window._volume.setValue(0.5),
+    ):
+        QTest.mousePress(view, LEFT, NONE, row_place(table, 0))
+        QTest.mouseMove(view, row_place(table, 1, 0.9))
+        assert table._line.isVisible()
+        stop()
+        assert not table._line.isVisible()
+        QTest.mouseMove(view, row_place(table, 2, 0.9))
+        QTest.mouseRelease(view, LEFT, NONE, row_place(table, 2, 0.9))
+        assert order(window) == names and state.track_id == names[0]
+
+
+def test_drag_scrolls_to_hidden_tracks(window):
+    state, panel = window._state, window._tracks
+    for _ in range(10):
+        panel.add("tone")
+    table, view = panel._table, panel._table.viewport()
+    table.setFixedHeight(150)
+    QApplication.processEvents()
+    bar = table.verticalScrollBar()
+    bar.setValue(0)
+    name = order(window)[0]
+    QTest.mousePress(view, LEFT, NONE, row_place(table, 0))
+    bottom = QPoint(20, view.height() - 2)
+    QTest.mouseMove(view, bottom)
+    wait(lambda: bar.value() == bar.maximum())
+    QTest.mouseRelease(view, LEFT, NONE, bottom)
+    assert order(window)[-1] == name and state.track_id == name
+
+
+def test_track_menu_moves(window):
+    """端のトラックでは、その先へ動かす項目を使えない。"""
+    state, panel = window._state, window._tracks
+    names = order(window)
+
+    def actions():
+        return {action.text(): action for action in panel._menu().actions()}
+
+    def enabled():
+        found = actions()
+        return found["1つ上に移動"].isEnabled(), found["1つ下に移動"].isEnabled()
+
+    state.select_track(names[0])
+    assert enabled() == (False, True)
+    state.select_track(names[-1])
+    assert enabled() == (True, False)
+    state.select_track(names[1])
+    assert enabled() == (True, True)
+    actions()["1つ上に移動"].trigger()
+    assert order(window)[:2] == [names[1], names[0]] and state.track_id == names[1]
+    actions()["1つ下に移動"].trigger()
+    assert order(window) == names
+
+
 def test_edit_track_values_in_the_table(window):
     """一覧の中の欄で、すべての項目を変えられる。"""
     state, table = window._state, window._tracks._table
