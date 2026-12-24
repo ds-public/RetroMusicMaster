@@ -1,6 +1,7 @@
 """AI の作業状態と、作業中に画面の操作を止める動作を確かめる。"""
 
 import json
+import threading
 from datetime import datetime, timedelta
 
 import pytest
@@ -13,6 +14,8 @@ from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 from retro_music_master import work
 from retro_music_master.gui.main_window import MainWindow
 from retro_music_master.gui.session import Choice
+from retro_music_master.gui.work_request import DISCARD, REFUSE, START
+from retro_music_master.issues import WorkError
 from retro_music_master.work import State
 
 
@@ -126,6 +129,8 @@ def test_display_failure_does_not_stop_changes(run, song, monkeypatch, tmp_path)
 
 
 def begin(window, text="町の曲を作成中"):
+    # 目印を残す前に始まった場合と同じにし、確認を挟まない
+    window._start_request.stop()
     work.begin(text)
     window._check_work()
 
@@ -283,3 +288,116 @@ def test_watches_the_state(window):
     wait(lambda: window._lock.active, 5)
     work.end()
     wait(lambda: not window._lock.active, 5)
+
+
+# ---- 作業を始めるときの確認 ----
+
+
+def attempt(action):
+    """AI のコマンドの代わりに、別のスレッドで作業を始める。"""
+    result = {}
+
+    def run():
+        try:
+            action()
+        except Exception as error:
+            result["error"] = error
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    result["thread"] = thread
+    return result
+
+
+def asked(window):
+    """確認が出るまで待つ。"""
+
+    def shown():
+        window._check_work()
+        return window._start_request.box
+
+    wait(shown)
+    return window._start_request.box
+
+
+def press(window, label):
+    box = asked(window)
+    assert {button.text() for button in box.buttons()} == {START, DISCARD, REFUSE}
+    QTest.mouseClick(next(b for b in box.buttons() if b.text() == label), LEFT)
+
+
+@pytest.mark.parametrize("action", [work.begin, work.touch])
+@pytest.mark.parametrize("label", [START, DISCARD, REFUSE])
+def test_unsaved_changes_are_asked(window, song, action, label):
+    before = json.loads(song.read_text(encoding="utf-8"))["volume"]
+    window.edit([{"op": "set", "path": "volume", "value": 0.33}])
+    result = attempt(lambda: action("取得音"))
+    assert "取得音" in asked(window).informativeText() and not window._lock.active
+    press(window, label)
+    result["thread"].join(10)
+    window._check_work()
+    assert window._session.editor.dirty == (label == REFUSE)
+    assert (json.loads(song.read_text(encoding="utf-8"))["volume"] == before) == (label != START)
+    assert window._state.song["volume"] == (before if label == DISCARD else 0.33)
+    assert window._lock.active == (label != REFUSE)
+    if label == REFUSE:
+        assert result["error"].issues[0].code == "work_refused"
+        assert work.read().state is State.IDLE
+    else:
+        assert "error" not in result and work.read().text == "取得音"
+
+
+def test_unsaved_new_document_is_discarded(window):
+    window._session.create()
+    window.edit([{"op": "set", "path": "volume", "value": 0.33}])
+    result = attempt(lambda: work.begin("x"))
+    press(window, DISCARD)
+    result["thread"].join(10)
+    assert "error" not in result and not window._session.editor.dirty and work.read().state is State.ACTIVE
+
+
+def test_failed_save_does_not_start(window, monkeypatch):
+    window.edit([{"op": "set", "path": "volume", "value": 0.33}])
+    monkeypatch.setattr(window._start_request, "_save", lambda: False)
+    result = attempt(lambda: work.begin("x"))
+    press(window, START)
+    result["thread"].join(10)
+    assert "保存できなかった" in str(result["error"].issues[0].message)
+    assert window._session.editor.dirty and work.read().state is State.IDLE
+
+
+def test_unanswered_request_is_withdrawn(window, monkeypatch):
+    window.edit([{"op": "set", "path": "volume", "value": 0.33}])
+    work.release()
+    monkeypatch.setattr(work, "WAIT", 1)
+    result = attempt(lambda: work.begin("x"))
+    asked(window)
+    # 待っている間は、別の作業を始められない
+    with pytest.raises(WorkError):
+        work.begin("y")
+    result["thread"].join(10)
+    window._check_work()
+    assert result["error"].issues[0].code == "work_waiting"
+    assert window._start_request.box is None and window._session.editor.dirty and "待つのをやめた" in window._notice.text()
+
+
+def test_released_state_survives_a_refusal(window):
+    work.begin("x")
+    work.release()
+    window.edit([{"op": "set", "path": "volume", "value": 0.33}])
+    result = attempt(lambda: work.begin("y"))
+    press(window, REFUSE)
+    result["thread"].join(10)
+    assert "error" in result and work.read().state is State.RELEASED
+
+
+def test_mark_follows_unsaved_changes(window, work_folder):
+    marks = work_folder / "unsaved"
+    window.edit([{"op": "set", "path": "volume", "value": 0.33}])
+    assert len(list(marks.glob("*.lock"))) == 1
+    window._session.undo()
+    assert not list(marks.glob("*.lock"))
+    # 異常終了した画面の目印と、途絶えた要求は、作業の開始を妨げない
+    (marks / "old.lock").write_bytes(b"")
+    work.begin("x")
+    assert work.read().state is State.ACTIVE and not list(marks.glob("*.lock"))

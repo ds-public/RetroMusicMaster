@@ -58,6 +58,8 @@ AI の作業中は、GUI を暗くして人間の操作を止める。画面の�
 - `begin` を呼ばずに `create`、`import-tone`、`edit`、`copy`、`clean` を実行した場合も、自動で作業を始める。曲を変えないコマンドと `--dry-run` では始めない。
 - 作業は、複数のコマンドにまたがって `end` まで続く。コマンドが失敗しても、AI がやり直すまで続ける。
 - 作業中のコマンドは、`show` や `render` も含めて、AI が動いている時刻を記録する。最後の記録から 5 分が過ぎたら、中断したものとして自動で解除する。解除後に AI が曲を変えると、もう一度作業を始める。
+- 開いている画面に未保存の変更がある場合、`begin` と、作業を始めていない状態で曲を変えるコマンドは、画面で扱いが決まるまで待つ。「保存して始める」か「保存せずに始める」が選ばれたら続ける。「始めさせない」が選ばれるか、保存に失敗したら `work_refused`、90 秒の間に答えがなければ `work_waiting` で断り、何も変えない。AI は、利用者に確かめてからやり直す。未保存の変更がなければ、待たずに始める。
+- 待っている間の状態は `requested` とする。ほかのコマンドが待っている間の `begin` は、`work_waiting` で断る。
 - 人間が GUI で強制解除した後は、曲を変えるコマンドを `work_released` で断り、何も変えない。AI は利用者に確かめ、`begin` からやり直す。`end` の後の新しい作業は断らない。
 - 内容は 1～200 文字とし、改行は空白に直す。
 - 状態は、ツールのフォルダの `.rmm/work.json` に置く。曲ごとには分けず、同じツールで開いたすべての GUI の操作を止める。
@@ -202,7 +204,7 @@ rmm edit stage1\stage1.rmm.json --revision 3 --set melody.volume=0.8 --set n2.pi
 | 4 | 必要なライブラリがない | 利用者にインストールを案内する |
 | 5 | 内部エラー | 利用者に報告する |
 | 6 | 更新番号の不一致 | 曲を読み直してから編集し直す |
-| 7 | 作業状態の不一致 | 強制解除された場合は、利用者に確かめてから `work begin` でやり直す |
+| 7 | 作業状態の不一致 | 強制解除された場合や、画面で始めさせなかった場合は、利用者に確かめてから `work begin` でやり直す |
 
 ### 主なエラーと警告
 
@@ -222,6 +224,7 @@ rmm edit stage1\stage1.rmm.json --revision 3 --set melody.volume=0.8 --set n2.pi
 | `internal_error` | 内部エラー | 5 |
 | `revision_conflict` | 更新番号の不一致。現在の番号を `allowed` で示す | 6 |
 | `work_released`、`not_working` | 人間による強制解除の後の変更、作業中でないときの `work note` | 7 |
+| `work_refused`、`work_waiting` | 未保存の変更がある画面で、作業を始めさせなかった、または答えがなかった | 7 |
 | `invalid_pattern` | 使えない定番パターンのデータファイル | 警告 |
 | `clipping`、`unknown_pitch`、`tone_unavailable`、`engine_version_changed`、`pitch_limited`、`expression_ignored` | 音割れ、音高が不明な PCM、使えない音色、エンジンの版の違い、20 Hz への制限、条件に合わず無視した表現（版 2）。MIDI 出力の警告は [MIDI 出力仕様](07-MidiOutput.md) に示す | 警告 |
 

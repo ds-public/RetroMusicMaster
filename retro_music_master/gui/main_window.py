@@ -60,6 +60,7 @@ from retro_music_master.gui.tips import (
 )
 from retro_music_master.gui.value_bar import ValueBar, keep_keys
 from retro_music_master.gui.work_lock import WorkLock
+from retro_music_master.gui.work_request import StartRequest
 from retro_music_master.issues import ContentError, IssueError
 from retro_music_master.output.audio import DEFAULT_RATE, SAMPLE_RATES
 from retro_music_master.software import Software, load_software
@@ -162,6 +163,15 @@ class MainWindow(QMainWindow):
         self._session.start()
         if problem:
             self.notify(problem)
+        self._start_request = StartRequest(
+            self,
+            lambda: self._session.editor.dirty,
+            lambda: self._session.editor.song["name"],
+            self._session.save,
+            self._session.discard,
+            self.notify,
+        )
+        self._session.updated.connect(lambda _: self._start_request.track())
         self._work_timer = QTimer(self, interval=_WORK_INTERVAL)
         self._work_timer.timeout.connect(self._check_work)
         self._work_timer.start()
@@ -577,6 +587,7 @@ class MainWindow(QMainWindow):
     def _check_work(self) -> None:
         """AI の作業状態を画面に反映する。"""
         current = work.read()
+        self._start_request.check(current)
         if current.state is not work.State.ACTIVE:
             if self._lock.active:
                 self._unlock(current.state)
@@ -932,6 +943,7 @@ class MainWindow(QMainWindow):
         self._timer.stop()
         self._disk_timer.stop()
         self._work_timer.stop()
+        self._start_request.stop()
         self._lock.stop()
         self._device.close()
         self._engine.close()

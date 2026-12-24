@@ -6,16 +6,20 @@
 import contextlib
 import os
 import time
+import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
+from typing import IO
 
 from retro_music_master.issues import FileError, Issue, IssueError, WorkError
 from retro_music_master.json_text import format_json, parse
 from retro_music_master.storage import file_error, read_bytes, save, try_lock, unlock
 
+# 未保存の変更がある画面の目印を置くフォルダ
+_UNSAVED = "unsaved"
 _FORMAT = "retro_music_master_work"
 # 試験で、利用者が開いている画面に影響しないようにするための環境変数
 FOLDER_VARIABLE = "RMM_WORK_FOLDER"
@@ -24,6 +28,12 @@ _FOLDER = Path(__file__).resolve().parents[1] / ".rmm"
 # AI の操作がこの時間（秒）途絶えたら、中断したものとして扱う
 TIMEOUT = 300
 MAXIMUM_TEXT = 200
+# 画面に未保存の変更があるときに、利用者の答えを待つ時間（秒）
+WAIT = 90
+# 答えを待つコマンドの記録がこの時間（秒）途絶えたら、待つのをやめたものとして扱う
+_ABANDONED = 10
+_BEAT = 1
+_WAIT_INTERVAL = 0.1
 _LOCK_TIMEOUT = 3
 _LOCK_INTERVAL = 0.02
 
@@ -35,6 +45,10 @@ class State(Enum):
     RELEASED = "released"
     # 操作が途絶えた。ファイルには書かず、読み込むときに時刻から判断する
     EXPIRED = "expired"
+    # 画面に未保存の変更があるため、始めてよいかの答えを待っている
+    REQUESTED = "requested"
+    # 人間が始めさせなかった。待っていたコマンドが読み、元の状態に戻す
+    REFUSED = "refused"
 
 
 @dataclass(frozen=True)
@@ -43,6 +57,8 @@ class Work:
     text: str = ""
     started: datetime | None = None
     updated: datetime | None = None
+    # 答えを待つ要求を見分けるための値
+    token: str = ""
 
     @property
     def elapsed(self) -> float:
@@ -66,20 +82,24 @@ def read() -> Work:
             str(document["text"]),
             datetime.fromisoformat(document["started"]).astimezone(),
             datetime.fromisoformat(document["updated"]).astimezone(),
+            str(document.get("token", "")),
         )
     except (IssueError, KeyError, TypeError, ValueError, OverflowError, OSError):
         return Work()
     if work.state is State.ACTIVE and work.quiet >= TIMEOUT:
         return replace(work, state=State.EXPIRED)
+    if work.state is State.REQUESTED and work.quiet >= _ABANDONED:
+        return Work()
     return work
 
 
 def begin(text: str) -> Work:
     """作業を始める。作業中なら、内容だけを変える。強制解除の後も、ここからやり直せる。"""
     with _locked():
-        work, now = read(), _now()
-        started = work.started if work.state is State.ACTIVE else now
-        return _write(Work(State.ACTIVE, text, started, now))
+        work = read()
+        if work.state is State.ACTIVE:
+            return _write(replace(work, text=text, updated=_now()))
+    return _enter(text)
 
 
 def note(text: str) -> Work:
@@ -118,14 +138,15 @@ def touch(text: str) -> None:
     if read().state is State.RELEASED:
         raise _released()
     # 表示できないことを理由に、曲の変更まで失敗させない
-    with contextlib.suppress(FileError), _locked():
-        work, now = read(), _now()
-        if work.state is State.RELEASED:
-            raise _released()
-        if work.state is State.ACTIVE:
-            _write(replace(work, updated=now))
-        else:
-            _write(Work(State.ACTIVE, text, now, now))
+    with contextlib.suppress(FileError):
+        with _locked():
+            work = read()
+            if work.state is State.RELEASED:
+                raise _released()
+            if work.state is State.ACTIVE:
+                _write(replace(work, updated=_now()))
+                return
+        _enter(text)
 
 
 def refresh() -> None:
@@ -136,6 +157,100 @@ def refresh() -> None:
         work = read()
         if work.state is State.ACTIVE:
             _write(replace(work, updated=_now()))
+
+
+def refuse(token: str, reason: str) -> None:
+    """人間が始めさせなかったか、変更を保存できなかった。待っているコマンドに理由を伝える。"""
+    with _locked():
+        work = read()
+        if work.state is State.REQUESTED and work.token == token:
+            _write(replace(work, state=State.REFUSED, text=reason, updated=_now()))
+
+
+class Unsaved:
+    """画面に未保存の変更がある間の目印。画面が異常終了した場合は、OS が占有を解く。"""
+
+    def __init__(self) -> None:
+        self._file: IO[bytes] | None = None
+
+    @property
+    def held(self) -> bool:
+        return self._file is not None
+
+    def hold(self, unsaved: bool) -> None:
+        """未保存の変更の有無に、目印を合わせる。残せない場合は、次に呼ばれたときにやり直す。"""
+        if unsaved == self.held:
+            return
+        with contextlib.suppress(OSError):
+            if self._file is None:
+                folder = _folder() / _UNSAVED
+                folder.mkdir(parents=True, exist_ok=True)
+                file = open(folder / f"{uuid.uuid4().hex}.lock", "a+b")
+                if try_lock(file):
+                    self._file = file
+                else:
+                    file.close()
+            else:
+                file, self._file = self._file, None
+                file.close()
+                Path(file.name).unlink(missing_ok=True)
+
+
+def _any_unsaved() -> bool:
+    """未保存の変更がある画面が残っているかを返す。終了した画面の目印は片付ける。"""
+    found = False
+    for path in (_folder() / _UNSAVED).glob("*.lock"):
+        with contextlib.suppress(OSError):
+            with open(path, "r+b") as file:
+                if not try_lock(file):
+                    found = True
+                    continue
+                unlock(file)
+            path.unlink(missing_ok=True)
+    return found
+
+
+def _enter(text: str) -> Work:
+    """作業を始める。画面に未保存の変更があれば、保存か破棄が済むまで待つ。"""
+    with _locked():
+        work, now = read(), _now()
+        if work.state is State.REQUESTED:
+            message = "別の作業を始めてよいかを、画面で確認中です。終わってからやり直してください。"
+            raise WorkError([Issue("work_waiting", message)])
+        if not _any_unsaved():
+            return _write(Work(State.ACTIVE, text, now, now))
+        # 始められなかった場合に、強制解除された状態は残す
+        before = work if work.state is State.RELEASED else Work(State.IDLE, "", now, now)
+        token = uuid.uuid4().hex
+        _write(Work(State.REQUESTED, text, now, now, token))
+    limit = time.monotonic() + WAIT
+    beat = time.monotonic()
+    try:
+        while True:
+            time.sleep(_WAIT_INTERVAL)
+            with _locked():
+                work, now = read(), _now()
+                if work.token != token:
+                    message = "作業の開始が、ほかの操作で取り消されました。"
+                    raise WorkError([Issue("work_refused", message)])
+                if work.state is State.REFUSED:
+                    raise WorkError([Issue("work_refused", work.text)])
+                if not _any_unsaved():
+                    return _write(Work(State.ACTIVE, text, now, now))
+                if time.monotonic() >= limit:
+                    message = (
+                        "画面に保存していない変更があり、答えがないため、作業を始められません。"
+                        "利用者に確かめてから、やり直してください。"
+                    )
+                    raise WorkError([Issue("work_waiting", message)])
+                if time.monotonic() - beat >= _BEAT:
+                    beat = time.monotonic()
+                    _write(replace(work, updated=now))
+    finally:
+        # 始められた場合は、状態に token が残っていない
+        with contextlib.suppress(FileError), _locked():
+            if read().token == token:
+                _write(before)
 
 
 def _folder() -> Path:
@@ -159,6 +274,7 @@ def _write(work: Work) -> Work:
         "text": work.text,
         "started": work.started.isoformat(timespec="seconds"),
         "updated": work.updated.isoformat(timespec="seconds"),
+        "token": work.token,
     }
     save(_folder() / "work.json", format_json(document).encode("utf-8"), overwrite=True)
     return work

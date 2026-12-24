@@ -201,6 +201,23 @@ class Session(QObject):
             return self.save()
         return choice is Choice.DISCARD
 
+    def discard(self) -> bool:
+        """未保存の変更を捨て、最後に保存した内容に戻す。"""
+        if self._disk is None:
+            self.start()
+            return True
+        try:
+            content = self._disk.load()
+        except IssueError as error:
+            self.report("曲を開けませんでした。", error)
+            return False
+        self._leave()
+        self._unreadable = False
+        self._recovery.start(self._disk.path)
+        self.editor.open(self._disk.path, content)
+        self.updated.emit(Update.OPENED)
+        return True
+
     def close(self) -> None:
         """編集を終える。未保存の変更は、確かめた後のため残さない。"""
         self._leave()
