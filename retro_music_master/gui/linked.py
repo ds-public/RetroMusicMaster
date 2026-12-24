@@ -58,6 +58,8 @@ def draw_grid(
 
 
 def draw_playhead(widget: QWidget, painter: QPainter, x: float) -> None:
+    # 曲頭と曲末でも、端に隠れないようにする
+    x = min(max(x, 1), widget.width() - 1)
     painter.setPen(QPen(playhead_color(widget), 1.5))
     painter.drawLine(QPointF(x, 0), QPointF(x, widget.height()))
 

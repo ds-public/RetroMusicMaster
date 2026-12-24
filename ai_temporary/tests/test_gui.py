@@ -14,7 +14,7 @@ from gui_helpers import LEFT, NONE, change, drag, wait
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QPoint, QPointF, QRect, QSize, Qt
-from PySide6.QtGui import QIcon, QScreen, QWheelEvent
+from PySide6.QtGui import QAction, QIcon, QScreen, QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -22,6 +22,7 @@ from retro_music_master.gui.app import ICON
 from retro_music_master.gui.device import PlaybackError
 from retro_music_master.gui.disk import Change, DiskSong
 from retro_music_master.gui.main_window import MainWindow
+from retro_music_master.gui.painting import playhead_color
 from retro_music_master.gui.settings import load_settings, settings_folder
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -130,6 +131,111 @@ def test_ruler_moves_and_selects_a_range(window):
     assert state.span == (3840, 5760) and state.tick == 4800
     QTest.mouseClick(ruler, LEFT, NONE, QPoint(round(view.x(480)), 5))
     assert state.span is None and state.tick == 480
+
+
+def test_range_edges_are_dragged(window):
+    state, view, ruler = window._state, window._roll.view, window._roll.ruler
+    snap = state.snap
+
+    def pull(edge, target):
+        # 狭い範囲でもつかめるよう、端の少し外側を押す
+        grip = view.x(state.span[edge]) + (-3 if edge == 0 else 3)
+        shift = view.x(target) - view.x(state.span[edge])
+        drag(ruler, grip, grip + shift)
+
+    drag(ruler, view.x(1920), view.x(5760))
+    pull(0, 2880)
+    assert state.span == (2880, 5760) and state.tick == 2880
+    # 終了位置だけを変えても、範囲の中の再生位置は動かない
+    window.seek(3840)
+    pull(1, 4800)
+    assert state.span == (2880, 4800) and state.tick == 3840
+    # 再生位置が範囲の外になれば、開始位置へ移す
+    pull(1, 3360)
+    assert state.span == (2880, 3360) and state.tick == 2880
+    # 反対の端は越えず、曲の範囲からも出ない
+    pull(0, 5760)
+    assert state.span == (3360 - snap, 3360)
+    pull(1, 0)
+    assert state.span == (3360 - snap, 3360)
+    state.set_span((1920, 3840))
+    pull(0, -4000)
+    assert state.span == (0, 3840)
+    view.move(tick=state.end - view.ticks / 2)
+    state.set_span((state.end - 1920, state.end - 960))
+    pull(1, state.end + 1000)
+    assert state.span == (state.end - 1920, state.end)
+
+
+def test_range_edge_click_and_cancel(window):
+    state, view, ruler = window._state, window._roll.view, window._roll.ruler
+    drag(ruler, view.x(1920), view.x(5760))
+    grip = QPoint(round(view.x(5760)) - 4, 5)
+    QTest.mouseMove(ruler, grip)
+    assert ruler.cursor().shape() == Qt.CursorShape.SizeHorCursor
+    QTest.mouseMove(ruler, QPoint(round(view.x(3840)), 5))
+    assert ruler.cursor().shape() == Qt.CursorShape.ArrowCursor
+    # 動かしている途中でやめると、元の範囲に戻る
+    QTest.mousePress(ruler, LEFT, NONE, grip)
+    QTest.mouseMove(ruler, grip - QPoint(60, 0))
+    assert state.span[1] < 5760
+    assert ruler.cancel() and state.span == (1920, 5760)
+    QTest.mouseRelease(ruler, LEFT, NONE, grip)
+    assert state.span == (1920, 5760)
+    # つまみのない場所からのドラッグでは、これまでどおり範囲を選び直す
+    drag(ruler, view.x(2880), view.x(3840))
+    assert state.span == (2880, 3840)
+
+
+def test_home_moves_to_the_start_of_the_range(window):
+    state, view = window._state, window._roll.view
+    home = next(a for a in window.findChildren(QAction) if a.text() == "|◀ 先頭へ")
+    state.set_span((1920, 3840))
+    # 範囲の中からも外からも、範囲の先頭へ移す
+    for tick in (2880, 0, 5760):
+        window.seek(tick)
+        home.trigger()
+        assert state.tick == 1920 == window._engine.status().tick
+        assert state.span == (1920, 3840) and view.tick <= 1920
+    state.set_span(None)
+    home.trigger()
+    assert state.tick == 0
+
+
+def test_corner_moves_to_the_start(window):
+    state, view, roll = window._state, window._roll.view, window._roll
+    place = QPoint(roll.corner.width() // 2, roll.corner.height() // 2)
+    assert roll.corner.height() == roll.ruler.height() and roll.corner.width() > 50
+    state.set_span((0, 3840))
+    window.seek(1920)
+    QTest.mouseClick(roll.corner, LEFT, NONE, place)
+    assert state.tick == 0 == window._engine.status().tick and state.span == (0, 3840)
+    # 範囲が曲頭を含まなくても、範囲は保つ
+    state.set_span((1920, 3840))
+    view.move(tick=1920)
+    QTest.mouseClick(roll.corner, LEFT, NONE, place)
+    assert state.tick == 0 and state.span == (1920, 3840) and view.tick == 0
+
+
+@pytest.mark.parametrize("name", ["overview", "ruler", "notes", "changes"])
+def test_playhead_is_visible_at_both_ends(window, name):
+    widget, color = getattr(window._roll, name), playhead_color(window)
+
+    def visible(columns):
+        image = widget.grab().toImage()
+        y = image.height() // 2 + 3
+        colors = [image.pixelColor(x, y) for x in columns(image.width())]
+        found = [abs(c.red() - color.red()) + abs(c.green() - color.green()) < 60 for c in colors]
+        # 半分が端で切れた 1 ピクセルの線は、見えないものとして扱う
+        return sum(found) >= 2
+
+    window.seek(960)
+    assert not visible(lambda width: range(4))
+    window.seek(0)
+    assert visible(lambda width: range(4))
+    if name == "overview":
+        window.seek(window._state.end)
+        assert visible(lambda width: range(width - 4, width))
 
 
 def test_zoom_and_scroll_keep_everything_aligned(window):

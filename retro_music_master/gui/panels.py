@@ -5,8 +5,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QEvent, QModelIndex, QObject, QPoint, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QIcon, QKeyEvent, QMouseEvent, QPainter, QPixmap
+from PySide6.QtCore import QEvent, QModelIndex, QObject, QPoint, QPointF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QIcon, QKeyEvent, QMouseEvent, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
 )
 
 from retro_music_master.gui.dialogs import ExpressionDialog, KeysDialog, ask_memo, file_filter
-from retro_music_master.gui.painting import accent_color, track_color
+from retro_music_master.gui.painting import track_color
 from retro_music_master.gui.patterns import PatternChoice, PatternDialog
 from retro_music_master.gui.state import State
 from retro_music_master.gui.tips import MODE, TONES, TRACKS, describe
@@ -62,24 +62,16 @@ _SOURCES = {
 _PRESET_SOURCES = {"PSG": "psg", "FM": "opn", "PCM": "pcm"}
 
 
+# トラックの色とチェックマークを描く大きさ
+_ICON = 17
+
+
 class _TrackDelegate(QStyledItemDelegate):
     """一覧の中で、項目に合った欄を使って値を変える。"""
 
     def __init__(self, panel: "TrackPanel") -> None:
         super().__init__(panel)
         self._panel = panel
-
-    def paint(
-        self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex
-    ) -> None:
-        state = self._panel.state
-        tracks = state.song["tracks"]
-        # 同時編集のもう一方のトラックは、操作の対象より淡く示す
-        if index.row() < len(tracks):
-            name = tracks[index.row()]["id"]
-            if name in state.editable and name != state.track_id:
-                painter.fillRect(option.rect, accent_color(self._panel, 0.3))
-        super().paint(painter, option, index)
 
     def createEditor(
         self, parent: QWidget, _option: QStyleOptionViewItem, index: QModelIndex
@@ -260,7 +252,7 @@ class TrackPanel(QWidget):
         self._table.moved.connect(self._drop)
         self._table.pressing.connect(self._pressing)
         self._table.tapped.connect(self._tapped)
-        # 押す前から選択していたドラム。もう一度のクリックで、選択から外す
+        # 押す前から操作の対象だったドラム。もう一度のクリックで、選択から外す
         self._again: str | None = None
         # 値を変えるダブルクリックでは外さないよう、続きのクリックを待つ
         self._releaser = QTimer(self, singleShot=True)
@@ -311,7 +303,7 @@ class TrackPanel(QWidget):
         self._releaser.stop()
         state = self.state
         name = state.song["tracks"][row]["id"] if row >= 0 else None
-        self._again = name if state.dual and name == state.drum_id else None
+        self._again = name if state.dual and name == state.drum_id == state.track_id else None
 
     def _tapped(self, row: int) -> None:
         if self._again and self._again == self.state.song["tracks"][row]["id"]:
@@ -496,7 +488,6 @@ class TrackPanel(QWidget):
                 item = QTableWidgetItem(value)
                 item.setToolTip(value)
                 table.setItem(row, column, item)
-            table.item(row, 0).setIcon(_color_icon(track_color(row)))
             if not drum:
                 table.item(row, 3).setToolTip(f"{tone}\n音色 ID: {track['tone']}")
             memo = f"\n{track['memo']}" if track["memo"] else ""
@@ -530,8 +521,10 @@ class TrackPanel(QWidget):
             self._table.blockSignals(True)
             self._table.selectRow(names.index(self.state.track_id))
             self._table.blockSignals(False)
-        # 同時編集のもう一方の行も描き直す
-        self._table.viewport().update()
+        # 同時編集で選んだトラックは、操作の対象でなくても分かるよう、印を付ける
+        checked = self.state.editable if self.state.dual else ()
+        for row, name in enumerate(names):
+            self._table.item(row, 0).setIcon(_track_icon(track_color(row), name in checked))
 
     def _show_mix(self) -> None:
         for row, track in enumerate(self.state.song["tracks"]):
@@ -818,7 +811,7 @@ def _prepare(table: QTableWidget, columns: tuple[str, ...]) -> None:
     # Space や矢印を、画面全体のキー操作に使えるようにする
     table.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     table.setShowGrid(False)
-    table.setIconSize(QSize(12, 12))
+    table.setIconSize(QSize(_ICON, _ICON))
     # 選択した行を、ひと続きの色で示す
     table.setStyleSheet(
         "QTableWidget::item:selected { background: palette(highlight);"
@@ -872,11 +865,28 @@ def _pan(value: float) -> str:
     return f"{'左' if value < 0 else '右'} {abs(value):g}"
 
 
-def _color_icon(color: QColor) -> QIcon:
-    pixmap = QPixmap(12, 12)
-    # 選択した行の色と近い場合も見分けられるよう、縁を付ける
-    pixmap.fill(QColor("white"))
+def _track_icon(color: QColor, checked: bool) -> QIcon:
+    """トラックの色の四角を返す。選んだトラックには、黒い縁の赤いチェックマークを重ねる。"""
+    # 表示倍率を上げても、線がぼやけないようにする
+    scale = 4
+    pixmap = QPixmap(_ICON * scale, _ICON * scale)
+    pixmap.setDevicePixelRatio(scale)
+    pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
-    painter.fillRect(1, 1, 10, 10, color)
+    # 選択した行の色と近い場合も見分けられるよう、縁を付ける
+    painter.fillRect(2, 2, 13, 13, QColor("white"))
+    painter.fillRect(3, 3, 11, 11, color)
+    if checked:
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        mark = [QPointF(3.9, 8.8), QPointF(7.3, 12.4), QPointF(13.1, 4.6)]
+        for line, width in (("black", 4.5), ("#ff2a2a", 2.3)):
+            pen = QPen(QColor(line), width)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+            painter.setPen(pen)
+            painter.drawPolyline(mark)
     painter.end()
-    return QIcon(pixmap)
+    icon = QIcon(pixmap)
+    # 選択した行でも、色を変えずに示す
+    icon.addPixmap(pixmap, QIcon.Mode.Selected)
+    return icon

@@ -242,7 +242,7 @@ class MainWindow(QMainWindow):
 
         menu = menus.addMenu("再生")
         self.play_action = add(menu, "▶ 再生", self.toggle_play, "Space")
-        home = add(menu, "|◀ 先頭へ", lambda: self.seek(0), "Home")
+        home = add(menu, "|◀ 先頭へ", self._go_home, "Home")
         self.loop_action = toggle(menu, "ループ", lambda _: self._set_loop(), "L")
         self.compare_action = toggle(menu, "編集前の曲", self._compare, "C")
         menu.addSeparator()
@@ -684,6 +684,11 @@ class MainWindow(QMainWindow):
         self._engine.seek(tick)
         self._state.set_tick(tick)
         self._roll.view.follow(tick)
+
+    def _go_home(self) -> None:
+        """範囲を選んでいれば範囲の先頭へ、なければ曲頭へ移す。"""
+        span = self._state.span
+        self.seek(float(span[0]) if span else 0.0)
 
     def _set_loop(self) -> None:
         self._engine.set_loop(self.loop_action.isChecked())

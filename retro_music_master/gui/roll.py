@@ -40,7 +40,7 @@ from retro_music_master.gui.painting import (
     text_color,
     track_color,
 )
-from retro_music_master.gui.ruler import Ruler
+from retro_music_master.gui.ruler import Corner, Ruler
 from retro_music_master.gui.state import State, Viewport
 from retro_music_master.gui.tips import KINDS, describe
 from retro_music_master.song.pitch import HIGHEST_NOTE, LOWEST_NOTE, note_name
@@ -339,6 +339,8 @@ class RollPanel(QWidget):
         self.view = Viewport(state)
         self.overview = Overview(state, self.view)
         self.ruler = Ruler(state, self.view)
+        self.corner = Corner()
+        self.corner.clicked.connect(lambda: self.ruler.seek_requested.emit(0.0))
         self.keys = PianoKeys(state, self.view)
         self.actions = NoteActions(state)
         self.notes = NoteView(state, self.view, self.actions)
@@ -369,6 +371,7 @@ class RollPanel(QWidget):
 
         upper = QWidget()
         grid = _grid(upper)
+        grid.addWidget(self.corner, 0, 0)
         grid.addWidget(self.ruler, 0, 1)
         grid.addWidget(self.keys, 1, 0)
         grid.addWidget(self.notes, 1, 1)

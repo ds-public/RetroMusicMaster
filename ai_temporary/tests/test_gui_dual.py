@@ -133,14 +133,46 @@ def test_click_again_releases_the_drum(dual):
     click(dual, "drums")
     QTest.qWait(150)
     assert state.editable == ("bass", "drums") and state.track_id == "drums"
-    # 音色を操作していても、選択済みのドラムのクリックで外れる
+    # ほかのトラックから戻るクリックでは、対象にするだけで外さない
+    for name in ("bass", "melody"):
+        click(dual, name)
+        click(dual, "drums")
+        QTest.qWait(150)
+        assert state.editable == (name, "drums") and state.track_id == "drums"
     click(dual, "bass")
+    click(dual, "drums")
+    # 対象になってから、もう一度押すと外れる
+    QTest.qWait(150)
     click(dual, "drums")
     wait(lambda: state.drum_id is None)
     # 音色のトラックは、もう一度押しても外れない
     click(dual, "bass")
     QTest.qWait(150)
     assert state.editable == ("bass",)
+
+
+def test_selected_tracks_are_checked(dual):
+    state, table = dual._state, dual._tracks._table
+
+    def checked():
+        """赤いチェックマークがあるトラックを返す。"""
+        found = []
+        for row, track in enumerate(state.song["tracks"]):
+            image = table.item(row, 0).icon().pixmap(64, 64).toImage()
+            colors = {image.pixelColor(x, y).name() for x in range(64) for y in range(64)}
+            if "#ff2a2a" in colors:
+                found.append(track["id"])
+        return found
+
+    assert sorted(checked()) == ["bass", "drums"]
+    click(dual, "melody")
+    assert sorted(checked()) == ["drums", "melody"]
+    # 帯は、対象のトラックだけに示す
+    assert len({item.row() for item in table.selectedItems()}) == 1
+    state.release_drum()
+    assert checked() == ["melody"]
+    dual._tracks.set_mode(False)
+    assert checked() == []
 
 
 def test_other_operations_keep_the_drum(dual):

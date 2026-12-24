@@ -12,7 +12,7 @@ from PySide6.QtGui import (
     QPen,
     QPolygonF,
 )
-from PySide6.QtWidgets import QMenu
+from PySide6.QtWidgets import QMenu, QWidget
 
 from retro_music_master.gui.dialogs import ask_meter, ask_tempo
 from retro_music_master.gui.linked import Linked, grid_lines
@@ -23,6 +23,9 @@ from retro_music_master.song.timing import Meters
 RULER_HEIGHT = 46
 _LABEL_GAP = 44
 _DRAG_DISTANCE = 5
+# 範囲の端に付けるつまみの幅と、その外側でもつかめる幅
+_HANDLE_WIDTH = 10
+_HANDLE_MARGIN = 6
 
 
 @dataclass(frozen=True)
@@ -35,7 +38,7 @@ class _Mark:
 
 
 class Ruler(Linked):
-    """クリックで再生位置を移動し、ドラッグで範囲を選ぶ。下の段の印は、動かして値を変えられる。"""
+    """クリックで再生位置を移動し、ドラッグで範囲を選ぶ。範囲の両端と下の段の印は、動かして値を変えられる。"""
 
     seek_requested = Signal(float)
 
@@ -44,6 +47,7 @@ class Ruler(Linked):
         self.setFixedHeight(RULER_HEIGHT)
         self.setToolTip(
             "クリックで再生位置を移動、ドラッグで繰り返す範囲を選びます\n"
+            "範囲の両端のつまみをドラッグすると、開始位置と終了位置を変えられます\n"
             "右クリックで、テンポ、拍子、ループ開始点を編集します"
         )
         self._origin: int | None = None
@@ -53,6 +57,11 @@ class Ruler(Linked):
         # 動かしている印と、その移動先
         self._mark: _Mark | None = None
         self._target = 0
+        # 動かしている範囲の端（0 が開始、1 が終了）、つかんだ位置とのずれ、動かす前の範囲
+        self._edge: int | None = None
+        self._offset = 0.0
+        self._before: tuple[int, int] | None = None
+        self.setMouseTracking(True)
 
     # ---- 描画 ----
 
@@ -70,7 +79,9 @@ class Ruler(Linked):
                 painter.drawLine(QPointF(x, 0), QPointF(x, self.height()))
                 if x - labeled >= _LABEL_GAP:
                     painter.setPen(text_color(self))
-                    self._text(painter, x + 4, 0, str(bar))
+                    # 範囲の開始のつまみに隠れないようにする
+                    hidden = state.span is not None and abs(view.x(state.span[0]) - x) < 4
+                    self._text(painter, x + (_HANDLE_WIDTH + 3 if hidden else 4), 0, str(bar))
                     labeled = x
             elif kind == "beat":
                 painter.setPen(text_color(self, 0.25))
@@ -78,6 +89,7 @@ class Ruler(Linked):
         painter.setPen(text_color(self, 0.2))
         painter.drawLine(QPointF(0, middle), QPointF(self.width(), middle))
         self._draw_marks(painter, middle)
+        self._draw_handles(painter, middle)
 
     def _draw_marks(self, painter: QPainter, middle: float) -> None:
         song, view = self._state.song, self._view
@@ -116,6 +128,33 @@ class Ruler(Linked):
             self._marks.append(_Mark(kind, tick, area))
             end = left + width
 
+    def _draw_handles(self, painter: QPainter, middle: float) -> None:
+        """範囲の両端に、内側へ張り出したつまみを描く。"""
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        color = accent_color(self)
+        for edge, area in enumerate(self._handles()):
+            x = area.left() if edge == 0 else area.right()
+            painter.setPen(QPen(color, 2))
+            painter.drawLine(QPointF(x, 0), QPointF(x, self.height()))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(color)
+            painter.drawRoundedRect(area.adjusted(0, 1, 0, -1), 2, 2)
+            painter.setPen(QPen(self.palette().highlightedText().color(), 1))
+            for shift in (-1.5, 1.5):
+                line = area.center().x() + shift
+                painter.drawLine(QPointF(line, middle * 0.3), QPointF(line, middle * 0.7))
+        painter.restore()
+
+    def _handles(self) -> tuple[QRectF, ...]:
+        """範囲の両端のつまみの場所を返す。狭い範囲では、重ならないように幅を縮める。"""
+        if not self._state.span:
+            return ()
+        left, right = (self._view.x(tick) for tick in self._state.span)
+        width = min(_HANDLE_WIDTH, (right - left) / 2)
+        height = self.height() / 2
+        return QRectF(left, 0, width, height), QRectF(right - width, 0, width, height)
+
     def paintEvent(self, event: QPaintEvent) -> None:
         super().paintEvent(event)
         if self._mark and self._dragged:
@@ -135,13 +174,19 @@ class Ruler(Linked):
             return
         self._start_x, self._dragged = event.position().x(), False
         self._mark = self._mark_at(event.position())
+        edge = None if self._mark else self._edge_at(event.position())
         if self._mark:
             self._target = self._mark.tick
         else:
             self._origin = self._snapped(event)
+        if edge is not None and self._state.span:
+            self._edge, self._before = edge, self._state.span
+            self._offset = self._view.x(self._before[edge]) - self._start_x
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         if self._origin is None and self._mark is None:
+            over = not self._mark_at(event.position()) and self._edge_at(event.position()) is not None
+            self.setCursor(Qt.CursorShape.SizeHorCursor if over else Qt.CursorShape.ArrowCursor)
             return
         if abs(event.position().x() - self._start_x) >= _DRAG_DISTANCE:
             self._dragged = True
@@ -150,6 +195,9 @@ class Ruler(Linked):
         if self._mark:
             self._target = self._destination(self._mark, event)
             self.update()
+            return
+        if self._edge is not None:
+            self._move_edge(event)
             return
         position = self._snapped(event)
         if position != self._origin:
@@ -168,7 +216,11 @@ class Ruler(Linked):
         if self._origin is None:
             return
         position, self._origin = self._origin, None
+        edge, self._edge = self._edge, None
         span = self._state.span
+        if edge == 1 and self._dragged and span and span[0] <= self._state.tick < span[1]:
+            # 終了位置だけを変えたときは、聴いている位置を保つ
+            return
         if self._dragged:
             position = span[0] if span else position
         elif span and not span[0] <= position < span[1]:
@@ -212,7 +264,9 @@ class Ruler(Linked):
 
     def cancel(self) -> bool:
         active = self._mark is not None or self._origin is not None
-        self._mark, self._origin = None, None
+        if self._edge is not None and self._dragged:
+            self._state.set_span(self._before)
+        self._mark, self._origin, self._edge = None, None, None
         self.update()
         return active
 
@@ -272,6 +326,47 @@ class Ruler(Linked):
         marks = reversed(self._marks)
         return next((mark for mark in marks if mark.area.contains(position)), None)
 
-    def _snapped(self, event: QMouseEvent) -> int:
-        free = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
-        return self._state.snapped(self._view.tick_at(event.position().x()), free)
+    def _edge_at(self, position: QPointF) -> int | None:
+        """つまみの上なら、範囲のどちらの端かを返す。"""
+        outside = (-_HANDLE_MARGIN, _HANDLE_MARGIN)
+        for edge, area in enumerate(self._handles()):
+            left, right = (outside[0], 0) if edge == 0 else (0, outside[1])
+            if area.adjusted(left, 0, right, 0).contains(position):
+                return edge
+        return None
+
+    def _move_edge(self, event: QMouseEvent) -> None:
+        """範囲の端を動かす。反対の端は越えず、吸着の単位の長さを残す。"""
+        state = self._state
+        if not state.span:
+            return
+        tick = self._snapped(event, self._offset)
+        start, end = state.span
+        length = 1 if self._free(event) else state.snap or 1
+        if self._edge == 0:
+            start = max(0, min(tick, end - length))
+        else:
+            end = min(state.end, max(tick, start + length))
+        state.set_span((start, end))
+
+    @staticmethod
+    def _free(event: QMouseEvent) -> bool:
+        return bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
+
+    def _snapped(self, event: QMouseEvent, offset: float = 0) -> int:
+        tick = self._view.tick_at(event.position().x() + offset)
+        return self._state.snapped(tick, self._free(event))
+
+
+class Corner(QWidget):
+    """目盛りの左の空き。クリックで、選んだ範囲を保ったまま再生位置を曲頭にする。"""
+
+    clicked = Signal()
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setToolTip("クリックで、再生位置を曲の始めに戻します")
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit()
