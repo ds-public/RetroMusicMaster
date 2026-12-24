@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "087_pcm_fifth_lead",
+	"version": 2,
+	"name": "5 度リード",
+	"memo": "5 度上を重ねた主旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

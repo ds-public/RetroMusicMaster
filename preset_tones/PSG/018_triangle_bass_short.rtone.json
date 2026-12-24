@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "018_triangle_bass_short",
+	"version": 2,
+	"name": "三角波ベース（短い）",
+	"memo": "歯切れよく刻む低音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "030_pcm_overdrive_guitar",
+	"version": 2,
+	"name": "オーバードライブギター",
+	"memo": "軽く歪んだギター",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

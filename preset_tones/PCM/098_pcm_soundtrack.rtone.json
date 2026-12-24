@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "098_pcm_soundtrack",
+	"version": 2,
+	"name": "サウンドトラック",
+	"memo": "5 度を重ねて広がる持続音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

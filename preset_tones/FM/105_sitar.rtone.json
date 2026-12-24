@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "105_sitar",
+	"version": 2,
+	"name": "シタール",
+	"memo": "うなりながら響く弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

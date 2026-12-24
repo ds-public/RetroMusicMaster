@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "124_pcm_bird_tweet",
+	"version": 2,
+	"name": "鳥の声",
+	"memo": "さえずる鳥。伸ばして使う",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

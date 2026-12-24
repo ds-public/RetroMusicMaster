@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "096_sweep_pad",
+	"version": 2,
+	"name": "スイープパッド",
+	"memo": "時間をかけて明るくなる持続音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

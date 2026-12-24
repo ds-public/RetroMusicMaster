@@ -6,7 +6,7 @@ import os
 import re
 import tempfile
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -16,15 +16,13 @@ import retro_synth
 from retro_music_master.issues import ContentError, FileError, Issue, IssueError, RevisionError
 from retro_music_master.json_text import format_json, parse
 from retro_music_master.song.document import Song, find, tone_file_name, validate
+from retro_music_master.song.presets import display_name
 from retro_music_master.song.tone import digest, normalize, parse_tone
 from retro_music_master.storage import file_error, read_bytes, save, try_lock, unlock
 
 SONG_EXTENSION = ".rmm.json"
-TONE_EXTENSION = ".rtone.json"
 TONE_FOLDER = "tones"
 
-# プリセット音色のファイル名に付く、並び順の番号
-_TONE_NUMBER = re.compile(r"^[0-9]+_(?=[a-z])")
 _TONE_FILE = re.compile(r"[a-z][a-z0-9_]{0,31}-[0-9a-f]{8}\.rtone\.json")
 # 他の保存を待つ時間の上限と、確かめる間隔（秒）
 _LOCK_TIMEOUT = 30
@@ -91,11 +89,6 @@ def import_tone(identifier: str, source: Path) -> Tone:
     value = digest(content)
     entry = {"id": identifier, "file": tone_file_name(identifier, value), "sha256": value}
     return Tone(entry, content, document)
-
-
-def tone_name(source: Path) -> str:
-    """音色のファイル名から、拡張子と先頭の番号を除いた名前を返す。"""
-    return _TONE_NUMBER.sub("", source.name.removesuffix(TONE_EXTENSION))
 
 
 def create_song(path: Path, song: Song, tones: tuple[Tone, ...], dry_run: bool) -> Song:
@@ -180,10 +173,41 @@ def engine_warnings(song: Song) -> list[Issue]:
 
 def with_tone(song: Song, tone: Tone) -> Song:
     """音色を登録した曲を返す。登録済みの ID なら、割り当てを保って差し替える。"""
-    entries = [tone.entry if item["id"] == tone.entry["id"] else item for item in song["tones"]]
+    entries = [
+        _replaced(item, tone.entry) if item["id"] == tone.entry["id"] else item
+        for item in song["tones"]
+    ]
     if find(song["tones"], tone.entry["id"]) is None:
         entries.append(tone.entry)
     return validate({**song, "tones": entries})
+
+
+def _replaced(before: dict[str, str], after: dict[str, str]) -> dict[str, str]:
+    """差し替えた音色の登録内容を返す。利用者が付けた表示名は残す。"""
+    named = {"name": before["name"]} if "name" in before else {}
+    return {"id": after["id"], **named, **after}
+
+
+def same_sound(entry: dict[str, str], registered: Tone | None, tone: Tone) -> bool:
+    """登録した音色が、同じ音かを返す。名前と説明だけの違いは区別しない。"""
+    if entry["sha256"] == tone.entry["sha256"]:
+        return True
+    return registered is not None and registered.document["tone"] == tone.document["tone"]
+
+
+def tone_names(song: Song, tones: Mapping[str, Tone]) -> dict[str, str]:
+    """音色 ID ごとの表示名を返す。同じ名前には番号を付けて、見分けられるようにする。"""
+    result: dict[str, str] = {}
+    used: set[str] = set()
+    for entry in song["tones"]:
+        tone = tones.get(entry["id"])
+        base = entry.get("name") or (display_name(tone.document) if tone else entry["id"])
+        name, number = base, 2
+        while name in used:
+            name, number = f"{base} {number}", number + 1
+        used.add(name)
+        result[entry["id"]] = name
+    return result
 
 
 def _tone_path(path: Path, entry: dict[str, str]) -> Path:

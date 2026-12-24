@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "032_pcm_guitar_harmonics",
+	"version": 2,
+	"name": "ギターハーモニクス",
+	"memo": "倍音だけが鳴る澄んだ弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "003_pulse_lead_12",
+	"version": 2,
+	"name": "矩形波リード 12.5%",
+	"memo": "細く鋭い主旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

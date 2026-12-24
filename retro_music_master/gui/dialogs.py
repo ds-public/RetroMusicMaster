@@ -315,7 +315,8 @@ class FolderDialog(QDialog):
 class KeysDialog(QDialog):
     """ドラムの鍵の割り当て。"""
 
-    def __init__(self, parent: QWidget, track: Track, tones: list[str]) -> None:
+    def __init__(self, parent: QWidget, track: Track, tones: dict[str, str]) -> None:
+        """tones は、音色 ID ごとの表示名とする。"""
         super().__init__(parent)
         self.setWindowTitle(f"鍵の割り当て - {track['name']}")
         self.resize(520, 420)
@@ -348,7 +349,7 @@ class KeysDialog(QDialog):
             rows.append(
                 {
                     "key": key.currentData(),
-                    "tone": tone.currentText(),
+                    "tone": tone.currentData(),
                     "pitch": pitch.currentData(),
                     "volume": round(volume.value(), 4),
                 }
@@ -361,15 +362,16 @@ class KeysDialog(QDialog):
         order = [*range(36, HIGHEST_NOTE + 1), *range(LOWEST_NOTE, 36)]
         free = next((key for key in order if key not in used), None)
         if free is not None and self._tones:
-            self._add({"key": free, "tone": self._tones[0], "pitch": 69, "volume": 1})
+            self._add({"key": free, "tone": next(iter(self._tones)), "pitch": 69, "volume": 1})
             self.table.selectRow(self.table.rowCount() - 1)
 
     def _add(self, key: dict[str, Any]) -> None:
         row = self.table.rowCount()
         self.table.insertRow(row)
         tones = QComboBox()
-        tones.addItems(self._tones)
-        tones.setCurrentText(key["tone"])
+        for name, label in self._tones.items():
+            tones.addItem(label, name)
+        tones.setCurrentIndex(tones.findData(key["tone"]))
         volume = QDoubleSpinBox(minimum=0, maximum=1, singleStep=0.05, decimals=3)
         volume.setValue(key["volume"])
         cells = (pitch_box(key["key"]), tones, pitch_box(key["pitch"]), volume)

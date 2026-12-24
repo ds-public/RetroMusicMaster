@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "001_pcm_piano",
+	"version": 2,
+	"name": "ピアノ",
+	"memo": "短い素材を繰り返す、16 ビット機風のピアノ",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

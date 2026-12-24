@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "open_hat",
+	"version": 2,
+	"name": "オープンハイハット",
+	"memo": "ドラム用の開いたハイハット。音高なし",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

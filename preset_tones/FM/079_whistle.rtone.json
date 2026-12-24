@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "079_whistle",
+	"version": 2,
+	"name": "口笛",
+	"memo": "純粋な音が揺れる口笛",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "107_shamisen",
+	"version": 2,
+	"name": "三味線",
+	"memo": "撥で打つ、乾いた和の弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

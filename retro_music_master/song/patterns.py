@@ -9,10 +9,11 @@ from typing import Any
 from retro_music_master.issues import ContentError, Issue, IssueError
 from retro_music_master.json_text import parse
 from retro_music_master.song.document import Song, Track, find
-from retro_music_master.song.folder import TONE_EXTENSION, Tone, import_tone, tone_name
+from retro_music_master.song.folder import Tone, import_tone, same_sound
 from retro_music_master.song.pitch import HIGHEST_NOTE, LOWEST_NOTE, note_name
 from retro_music_master.song.presets import PRESET_FOLDER
 from retro_music_master.song.timing import Meters, bar_length
+from retro_music_master.song.tone import TONE_EXTENSION, tone_name
 from retro_music_master.storage import read_bytes
 
 PATTERN_FOLDER = PRESET_FOLDER.parent / "preset_patterns"
@@ -254,7 +255,7 @@ def place_pattern(
             "id": track,
             "type": "drum",
             "name": f"ドラム（{pattern.label}）",
-            "keys": [_assign(song, added, role, kit) for role, kit in pattern.kits.items()],
+            "keys": [_assign(song, tones, added, role, kit) for role, kit in pattern.kits.items()],
         }
         operations: list[dict[str, Any]] = [{"op": "add_track", "track": definition}]
     else:
@@ -309,7 +310,8 @@ def _use_track(
     for role, kit in pattern.kits.items():
         key, label = ROLES[role]
         if key not in assigned:
-            operations.append({"op": "set_key", "track": track["id"], **_assign(song, added, role, kit)})
+            assigned_key = _assign(song, tones, added, role, kit)
+            operations.append({"op": "set_key", "track": track["id"], **assigned_key})
             continue
         tone = tones.get(assigned[key])
         if tone and tone.document["tone"]["source"] not in source.engines:
@@ -321,12 +323,16 @@ def _use_track(
     return operations
 
 
-def _assign(song: Song, added: dict[str, Tone], role: str, kit: Kit) -> dict[str, Any]:
+def _assign(
+    song: Song, tones: Mapping[str, Tone], added: dict[str, Tone], role: str, kit: Kit
+) -> dict[str, Any]:
     """鍵の割り当てを返す。同じ内容の音色が登録済みなら、それを使う。"""
     tone = import_tone(tone_name(kit.path), kit.path)
-    used = {item["id"]: item["sha256"] for item in song["tones"]}
-    used |= {name: item.entry["sha256"] for name, item in added.items()}
-    name = next((name for name, value in used.items() if value == tone.entry["sha256"]), None)
+    known = {**tones, **added}
+    used = {item["id"]: item for item in (*song["tones"], *(item.entry for item in added.values()))}
+    name = next(
+        (name for name, entry in used.items() if same_sound(entry, known.get(name), tone)), None
+    )
     if name is None:
         name, number = tone.entry["id"], 2
         while name in used:

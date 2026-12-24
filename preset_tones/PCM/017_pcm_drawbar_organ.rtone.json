@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "017_pcm_drawbar_organ",
+	"version": 2,
+	"name": "ドローバーオルガン",
+	"memo": "倍音を重ねた丸いオルガン",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

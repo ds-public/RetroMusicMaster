@@ -63,7 +63,7 @@ from retro_music_master.gui.work_lock import WorkLock
 from retro_music_master.issues import ContentError, IssueError
 from retro_music_master.output.audio import DEFAULT_RATE, SAMPLE_RATES
 from retro_music_master.software import Software, load_software
-from retro_music_master.song.folder import SONG_EXTENSION, TONE_EXTENSION, Tone, with_tone
+from retro_music_master.song.folder import SONG_EXTENSION, Tone, with_tone
 from retro_music_master.song.operations import Edited, apply_operations
 from retro_music_master.song.pitch import note_name
 from retro_music_master.synthesis.mixer import decibels, safe_volume
@@ -321,6 +321,10 @@ class MainWindow(QMainWindow):
         self.tips_action.setChecked(on)
         self._tips_box.setChecked(on)
 
+    def _set_dual(self, dual: bool) -> None:
+        self._settings.dual = dual
+        self._state.set_dual(dual)
+
     def _set_theme(self, name: str) -> None:
         self._settings.theme = name
         apply_theme(name)
@@ -396,7 +400,8 @@ class MainWindow(QMainWindow):
         state.mix_changed.connect(lambda: self._engine.set_mask(state.muted, state.soloed))
         state.mix_changed.connect(self._roll.notes.refresh)
         state.span_changed.connect(lambda: self._engine.set_span(state.span))
-        state.track_changed.connect(self._roll.view.show_track)
+        state.track_picked.connect(self._roll.view.show_track)
+        self._tracks.mode_changed.connect(self._set_dual)
         state.tick_changed.connect(self._show_position)
         state.sounded.connect(self._sound)
         state.refused.connect(self.notify)
@@ -418,6 +423,7 @@ class MainWindow(QMainWindow):
         self._set_loop()
         self.sound_action.setChecked(settings.sound)
         self._set_tips(settings.tips)
+        self._tracks.set_mode(settings.dual)
         self.others_action.setChecked(settings.others)
         self._state.set_options(show_others=settings.others)
         index = self._snap.findData(settings.snap)
@@ -683,8 +689,9 @@ class MainWindow(QMainWindow):
         self._engine.set_loop(self.loop_action.isChecked())
 
     def _press_key(self, pitch: int) -> None:
-        if self._state.track_id and self._open_device():
-            self._engine.press(self._state.track_id, pitch)
+        track = self._state.input_track(pitch)
+        if track and self._open_device():
+            self._engine.press(track, pitch)
 
     def _press_tone(self, name: str) -> None:
         tone = self._state.content.tones.get(name)

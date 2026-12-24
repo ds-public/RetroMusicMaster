@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "015_pulse_harpsichord",
+	"version": 2,
+	"name": "ハープシコード風",
+	"memo": "細く鋭い、はじく鍵盤",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

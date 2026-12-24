@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "069_pcm_oboe",
+	"version": 2,
+	"name": "オーボエ",
+	"memo": "鼻にかかった哀愁のある木管",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

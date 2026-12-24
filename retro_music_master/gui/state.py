@@ -12,7 +12,7 @@ from retro_music_master.gui.disk import Content
 from retro_music_master.gui.phrase_marks import Mark, phrase_marks
 from retro_music_master.song.document import Note, Song, Track, find, new_song, song_end
 from retro_music_master.song.fields import MAXIMUM_TICK
-from retro_music_master.song.folder import Tone
+from retro_music_master.song.folder import Tone, tone_names
 from retro_music_master.song.operations import Edited
 from retro_music_master.song.pitch import HIGHEST_NOTE, LOWEST_NOTE
 from retro_music_master.song.timing import Meters, Tempos
@@ -115,6 +115,8 @@ class State(QObject):
 
     song_changed = Signal()
     track_changed = Signal()
+    # 一覧などでトラックを選んだとき。音符が見える位置へ、表示を動かす
+    track_picked = Signal()
     mix_changed = Signal()
     note_changed = Signal()
     tick_changed = Signal()
@@ -127,7 +129,12 @@ class State(QObject):
     def __init__(self) -> None:
         super().__init__()
         self.content = Content(new_song("新しい曲"), {})
+        # 操作の対象とするトラック
         self.track_id: str | None = None
+        # 音色とドラムを同時に編集するか。種類ごとに、最後に選んだトラックを覚えておく
+        self.dual = False
+        self.tone_id: str | None = None
+        self.drum_id: str | None = None
         # 選択中のトラックの中で選んだ音符と、変化曲線の点の番号
         self.selected: frozenset[str] = frozenset()
         self.point: int | None = None
@@ -160,17 +167,41 @@ class State(QObject):
         return find(self.song["tracks"], self.track_id) if self.track_id else None
 
     @property
+    def editable(self) -> tuple[str, ...]:
+        """編集できるトラックを、重ねる順に返す。2 つあるのは、音色とドラムの同時編集だけとする。"""
+        if self.dual and self.tone_id and self.drum_id:
+            return self.tone_id, self.drum_id
+        return (self.track_id,) if self.track_id else ()
+
+    @property
+    def drum_rows(self) -> dict[int, str]:
+        """同時編集で、ドラムへの入力とする鍵と音色 ID を返す。"""
+        if len(self.editable) < 2:
+            return {}
+        drum = find(self.song["tracks"], self.drum_id)
+        return {key["key"]: key["tone"] for key in drum["keys"]}
+
+    def input_track(self, pitch: int) -> str | None:
+        """この高さに加える音符の、入力先のトラックを返す。"""
+        if len(self.editable) < 2:
+            return self.track_id
+        return self.drum_id if pitch in self.drum_rows else self.tone_id
+
+    @property
     def tone(self) -> Tone | None:
         """選択中のトラックの音色を返す。ドラムと、使えない音色では None とする。"""
-        track = self.track
+        return self._tone_of(self.track)
+
+    def _tone_of(self, track: Track | None) -> Tone | None:
         return self.content.tones.get(track.get("tone", "")) if track else None
 
     @property
     def marks(self) -> dict[str, Mark]:
-        """選択中のトラックの、滑りとレガートの印を返す。"""
-        track, tone, loop = self.track, self.tone, self.song["loop_start"]
+        """編集中のトラックの、滑りとレガートの印を返す。同時編集では、音色のトラックの印とする。"""
+        track = find(self.song["tracks"], self.editable[0]) if self.editable else None
         if track is None:
             return {}
+        tone, loop = self._tone_of(track), self.song["loop_start"]
         # 選択が変わるたびに調べ直さずに済むよう、元の値が同じなら使い回す
         before = self._marks
         if not (before and before[0] is track and before[1] is tone and before[2] == loop):
@@ -195,6 +226,8 @@ class State(QObject):
         self.content = content
         tracks = content.song["tracks"]
         self.track_id = tracks[0]["id"] if tracks else None
+        self.tone_id = self.drum_id = None
+        self._settle()
         self.selected, self.point = frozenset(), None
         self.muted = self.soloed = self.highlighted = frozenset()
         self.tick, self.span = 0.0, None
@@ -213,8 +246,7 @@ class State(QObject):
         self.content = content
         names = [track["id"] for track in content.song["tracks"]]
         switched = self.track_id not in names
-        if switched:
-            self.track_id = names[0] if names else None
+        self._settle()
         track = self.track
         if self.selected:
             self.selected &= frozenset(note["id"] for note in track["notes"]) if track else frozenset()
@@ -228,10 +260,33 @@ class State(QObject):
         self._notify(switched)
 
     def select_track(self, identifier: str) -> None:
-        if identifier != self.track_id:
-            self.track_id, self.selected, self.point = identifier, frozenset(), None
+        if self.activate(identifier):
+            self.track_picked.emit()
+
+    def activate(self, identifier: str) -> bool:
+        """表示の位置を変えずに、操作の対象にする。変わったかを返す。"""
+        if identifier == self.track_id:
+            return False
+        self.track_id, self.selected, self.point = identifier, frozenset(), None
+        self._settle()
+        self.track_changed.emit()
+        self.note_changed.emit()
+        return True
+
+    def set_dual(self, dual: bool) -> None:
+        """音色とドラムの同時編集を切り替える。覚えているトラックは、そのまま残す。"""
+        if dual != self.dual:
+            self.dual = dual
+            self._settle()
             self.track_changed.emit()
-            self.note_changed.emit()
+
+    def release_drum(self) -> None:
+        """同時編集で、ドラムを選択から外す。音色のトラックがなければ、外さない。"""
+        if not self.dual or not self.tone_id or not self.drum_id:
+            return
+        active, self.drum_id = self.track_id == self.drum_id, None
+        if not active or not self.activate(self.tone_id):
+            self.track_changed.emit()
 
     def select(self, identifiers: Iterable[str], point: int | None = None) -> None:
         """音符、または変化曲線の点を選ぶ。"""
@@ -284,9 +339,27 @@ class State(QObject):
             return identifier in self.soloed
         return identifier not in self.muted
 
+    def _settle(self) -> None:
+        """なくなったトラックを選択から外し、選択中のものを種類ごとに覚える。"""
+        kinds = {track["id"]: track["type"] for track in self.song["tracks"]}
+        tones = [name for name, kind in kinds.items() if kind != "drum"]
+        if self.tone_id not in tones:
+            self.tone_id = tones[0] if self.dual and tones else None
+        if kinds.get(self.drum_id) != "drum":
+            self.drum_id = None
+        if self.track_id not in kinds:
+            remaining = (self.tone_id or self.drum_id) if self.dual else None
+            self.track_id = remaining or next(iter(kinds), None)
+        if self.track_id in tones:
+            self.tone_id = self.track_id
+        elif self.track_id:
+            self.drum_id = self.track_id
+
     def _update(self) -> None:
         song = self.song
         self.end = song_end(song)
+        # 音色 ID ごとの、画面に示す名前
+        self.tone_names = tone_names(song, self.content.tones)
         self.meters = Meters(song["meters"])
         self.tempos = Tempos(song["tempos"])
         old = getattr(self, "tables", {})
@@ -300,7 +373,7 @@ class State(QObject):
         for signal in (
             self.song_changed,
             # 同じトラックのままなら、見ている位置を動かさない
-            *((self.track_changed,) if switched else ()),
+            *((self.track_changed, self.track_picked) if switched else ()),
             self.mix_changed,
             self.note_changed,
             self.span_changed,

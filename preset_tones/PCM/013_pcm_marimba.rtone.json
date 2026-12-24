@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "013_pcm_marimba",
+	"version": 2,
+	"name": "マリンバ",
+	"memo": "丸く短い木琴",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

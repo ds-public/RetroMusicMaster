@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "030_noise_metal",
+	"version": 2,
+	"name": "金属ノイズ",
+	"memo": "短い周期のノイズによる金属音。音高なし",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "104_pcm_sci_fi",
+	"version": 2,
+	"name": "SF",
+	"memo": "整数でない倍音が揺れる電子音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

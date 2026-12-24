@@ -33,7 +33,9 @@ from retro_music_master.gui.painting import (
     BLACK_KEYS,
     NoteLayers,
     accent_color,
+    base_color,
     begin,
+    drum_color,
     shade_color,
     text_color,
     track_color,
@@ -80,8 +82,10 @@ class PianoKeys(QWidget):
         font.setPixelSize(min(12, max(8, round(height * 0.8))))
         painter.setFont(font)
         first, last = self._view.pitch_at(self.height()), self._view.pitch_at(0)
-        if not drum:
+        if not drum or self._state.drum_rows:
             self._draw_piano(painter, first, last)
+            if self._state.drum_rows:
+                self._draw_drum_rows(painter)
             return
         for pitch in range(first, last + 1):
             area = QRectF(0, self._view.y(pitch), self.width(), height)
@@ -96,7 +100,7 @@ class PianoKeys(QWidget):
             painter.drawLine(area.bottomLeft(), area.bottomRight())
             if pitch in assigned and height >= 8:
                 painter.setPen(text_color(self))
-                label = f"{note_name(pitch)} {assigned[pitch]}"
+                label = f"{note_name(pitch)} {self._state.tone_names[assigned[pitch]]}"
                 self._label(painter, area, label, Qt.AlignmentFlag.AlignLeft)
 
     def _draw_piano(self, painter: QPainter, first: int, last: int) -> None:
@@ -107,11 +111,31 @@ class PianoKeys(QWidget):
             pressed = pitch == self._pitch
             black = pitch % 12 in BLACK_KEYS
             self._draw_key(painter, area, _BLACK if black else _WHITE, pressed)
-            if pitch % 12 == 0 and self._view.key_height >= 5:
+            named = pitch % 12 == 0 and pitch not in self._state.drum_rows
+            if named and self._view.key_height >= 5:
                 painter.setPen(QColor("#333333"))
                 # 押した鍵の文字は、面と一緒に沈んで見えるようにずらす
                 moved = area.translated(1, 1) if pressed else area
                 self._label(painter, moved, note_name(pitch), Qt.AlignmentFlag.AlignRight)
+
+    def _draw_drum_rows(self, painter: QPainter) -> None:
+        """同時編集で、ドラムへの入力とする行に、鍵盤の代わりに音色名を示す。"""
+        height = self._view.key_height
+        rows = self._state.drum_rows
+        color = drum_color(self._state)
+        for pitch, tone in rows.items():
+            area = QRectF(0, self._view.y(pitch), self.width(), height)
+            if area.bottom() < 0 or area.top() > self.height():
+                continue
+            pressed = pitch == self._pitch
+            face = accent_color(self) if pressed else _mixed(base_color(self), color, 0.35)
+            painter.fillRect(area, face)
+            painter.setPen(text_color(self, 0.3))
+            painter.drawLine(area.bottomLeft(), area.bottomRight())
+            if height >= 8:
+                painter.setPen(text_color(self))
+                label = f"{note_name(pitch)} {self._state.tone_names[tone]}"
+                self._label(painter, area, label, Qt.AlignmentFlag.AlignLeft)
 
     def _key_area(self, pitch: int) -> QRectF:
         """鍵の範囲を返す。白鍵は、黒鍵のある行の中央まで広げる。"""
@@ -154,8 +178,8 @@ class PianoKeys(QWidget):
     def _key_at(self, position: QPointF) -> int:
         """見えている鍵の高さを返す。黒鍵の右側では、広がっている白鍵とする。"""
         pitch = self._view.pitch_at(position.y())
-        track = self._state.track
-        drum = track is not None and track["type"] == "drum"
+        track, rows = self._state.track, self._state.drum_rows
+        drum = pitch in rows if rows else track is not None and track["type"] == "drum"
         if drum or pitch % 12 not in BLACK_KEYS or position.x() < self.width() * _BLACK_LENGTH:
             return pitch
         middle = self._view.y(pitch) + self._view.key_height / 2
@@ -165,7 +189,11 @@ class PianoKeys(QWidget):
         self, painter: QPainter, area: QRectF, text: str, side: Qt.AlignmentFlag
     ) -> None:
         # 行より文字が高い場合も読めるよう、上下に広げる
-        area = area.adjusted(6, -4, -6, 4)
+        area = area.adjusted(6, -4, -2, 4)
+        # 幅に収まらない音色名は、途中を省いて示す
+        text = painter.fontMetrics().elidedText(
+            text, Qt.TextElideMode.ElideRight, int(area.width())
+        )
         painter.drawText(area, side | Qt.AlignmentFlag.AlignVCenter, text)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
@@ -280,11 +308,12 @@ class Overview(QWidget):
         rows[top:] = HIGHEST_NOTE - high + np.arange(height - top) * count // max(1, height - top)
         scale = width / self._state.end
         tracks = [track["id"] for track in self._state.song["tracks"]]
-        order = sorted(range(len(tracks)), key=lambda n: tracks[n] == self._state.track_id)
+        editable = self._state.editable
+        order = sorted(range(len(tracks)), key=lambda n: tracks[n] in editable)
         for index in order:
             table = self._state.tables[tracks[index]]
             color = track_color(index)
-            if tracks[index] != self._state.track_id:
+            if tracks[index] not in editable:
                 color.setAlphaF(0.4)
             layers.add(table.starts * scale, table.ends * scale, table.pitches, color)
         return layers.image(rows, ratio)

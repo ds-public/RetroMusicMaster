@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "012_pcm_vibraphone",
+	"version": 2,
+	"name": "ビブラフォン",
+	"memo": "音量が揺れる柔らかい鉄琴",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

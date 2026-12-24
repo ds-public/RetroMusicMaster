@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"duration": 2,
 	"memo": "PCM のプリセット音色の編集元。s1 の音色を選び替えて試聴する。音色は preset_tones/PCM/ へ書き出して使う",
 	"tones": {
@@ -18,12 +18,13 @@
 				"release": 0.18
 			},
 			"root_pitch": 261.626,
-			"memo": "001 ピアノ。短い素材を繰り返す、16 ビット機風のピアノ",
+			"memo": "短い素材を繰り返す、16 ビット機風のピアノ",
 			"loop": {
 				"start": 0.301,
 				"end": 0.5456
 			},
-			"volume": 0.991
+			"volume": 0.991,
+			"name": "ピアノ"
 		},
 		"002_pcm_bright_piano": {
 			"source": "pcm",
@@ -39,12 +40,13 @@
 				"release": 0.18
 			},
 			"root_pitch": 261.626,
-			"memo": "002 明るいピアノ。硬い打鍵で、混ざっても埋もれないピアノ",
+			"memo": "硬い打鍵で、混ざっても埋もれないピアノ",
 			"loop": {
 				"start": 0.301,
 				"end": 0.5456
 			},
-			"volume": 0.986
+			"volume": 0.986,
+			"name": "明るいピアノ"
 		},
 		"003_pcm_electric_grand": {
 			"source": "pcm",
@@ -60,12 +62,13 @@
 				"release": 0.15
 			},
 			"root_pitch": 261.626,
-			"memo": "003 エレクトリックグランド。硬い打鍵の電気ピアノ",
+			"memo": "硬い打鍵の電気ピアノ",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 0.909
+			"volume": 0.909,
+			"name": "エレクトリックグランド"
 		},
 		"004_pcm_honky_tonk": {
 			"source": "pcm",
@@ -81,12 +84,13 @@
 				"release": 0.15
 			},
 			"root_pitch": 261.626,
-			"memo": "004 ホンキートンク。調律のずれた酒場のピアノ",
+			"memo": "調律のずれた酒場のピアノ",
 			"loop": {
 				"start": 0.301,
 				"end": 0.5456
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ホンキートンク"
 		},
 		"005_pcm_epiano_1": {
 			"source": "pcm",
@@ -102,7 +106,7 @@
 				"release": 0.15
 			},
 			"root_pitch": 261.626,
-			"memo": "005 エレクトリックピアノ 1。柔らかい電気ピアノ。和音向き",
+			"memo": "柔らかい電気ピアノ。和音向き",
 			"tremolo": {
 				"rate": 5,
 				"depth": 0.2,
@@ -113,7 +117,8 @@
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.868
+			"volume": 0.868,
+			"name": "エレクトリックピアノ 1"
 		},
 		"006_pcm_epiano_2": {
 			"source": "pcm",
@@ -129,12 +134,13 @@
 				"release": 0.18
 			},
 			"root_pitch": 261.626,
-			"memo": "006 エレクトリックピアノ 2。きらびやかな打鍵の電子ピアノ",
+			"memo": "きらびやかな打鍵の電子ピアノ",
 			"loop": {
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.884
+			"volume": 0.884,
+			"name": "エレクトリックピアノ 2"
 		},
 		"007_pcm_harpsichord": {
 			"source": "pcm",
@@ -150,12 +156,13 @@
 				"release": 0.08
 			},
 			"root_pitch": 261.626,
-			"memo": "007 ハープシコード。鋭く細い、弦をはじく鍵盤",
+			"memo": "鋭く細い、弦をはじく鍵盤",
 			"loop": {
 				"start": 0.301,
 				"end": 0.5456
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ハープシコード"
 		},
 		"008_pcm_clavinet": {
 			"source": "pcm",
@@ -171,12 +178,13 @@
 				"release": 0.05
 			},
 			"root_pitch": 261.626,
-			"memo": "008 クラビネット。歯切れのよい、うなる鍵盤",
+			"memo": "歯切れのよい、うなる鍵盤",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "クラビネット"
 		},
 		"009_pcm_celesta": {
 			"source": "pcm",
@@ -192,12 +200,13 @@
 				"release": 0.25
 			},
 			"root_pitch": 523.251,
-			"memo": "009 チェレスタ。小さく澄んだ鍵盤の鐘",
+			"memo": "小さく澄んだ鍵盤の鐘",
 			"loop": {
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.839
+			"volume": 0.839,
+			"name": "チェレスタ"
 		},
 		"010_pcm_glockenspiel": {
 			"source": "pcm",
@@ -213,12 +222,13 @@
 				"release": 0.35
 			},
 			"root_pitch": 1046.502,
-			"memo": "010 グロッケン。硬く輝く鉄琴",
+			"memo": "硬く輝く鉄琴",
 			"loop": {
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.873
+			"volume": 0.873,
+			"name": "グロッケン"
 		},
 		"011_pcm_music_box": {
 			"source": "pcm",
@@ -234,12 +244,13 @@
 				"release": 0.4
 			},
 			"root_pitch": 523.251,
-			"memo": "011 オルゴール。金属の歯をはじく、余韻のある音",
+			"memo": "金属の歯をはじく、余韻のある音",
 			"loop": {
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.829
+			"volume": 0.829,
+			"name": "オルゴール"
 		},
 		"012_pcm_vibraphone": {
 			"source": "pcm",
@@ -255,7 +266,7 @@
 				"release": 0.3
 			},
 			"root_pitch": 261.626,
-			"memo": "012 ビブラフォン。音量が揺れる柔らかい鉄琴",
+			"memo": "音量が揺れる柔らかい鉄琴",
 			"tremolo": {
 				"rate": 5.5,
 				"depth": 0.35,
@@ -266,7 +277,8 @@
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.873
+			"volume": 0.873,
+			"name": "ビブラフォン"
 		},
 		"013_pcm_marimba": {
 			"source": "pcm",
@@ -282,12 +294,13 @@
 				"release": 0.12
 			},
 			"root_pitch": 261.626,
-			"memo": "013 マリンバ。丸く短い木琴",
+			"memo": "丸く短い木琴",
 			"loop": {
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.98
+			"volume": 0.98,
+			"name": "マリンバ"
 		},
 		"014_pcm_xylophone": {
 			"source": "pcm",
@@ -303,12 +316,13 @@
 				"release": 0.08
 			},
 			"root_pitch": 523.251,
-			"memo": "014 シロフォン。硬く乾いた木琴",
+			"memo": "硬く乾いた木琴",
 			"loop": {
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "シロフォン"
 		},
 		"015_pcm_tubular_bells": {
 			"source": "pcm",
@@ -324,12 +338,13 @@
 				"release": 0.8
 			},
 			"root_pitch": 261.626,
-			"memo": "015 チューブラーベル。教会の鐘のような、長い余韻",
+			"memo": "教会の鐘のような、長い余韻",
 			"loop": {
 				"start": 0.2532,
 				"end": 0.7425
 			},
-			"volume": 0.92
+			"volume": 0.92,
+			"name": "チューブラーベル"
 		},
 		"016_pcm_dulcimer": {
 			"source": "pcm",
@@ -345,12 +360,13 @@
 				"release": 0.35
 			},
 			"root_pitch": 261.626,
-			"memo": "016 ダルシマー。弦を打つ、響きの多い音",
+			"memo": "弦を打つ、響きの多い音",
 			"loop": {
 				"start": 0.301,
 				"end": 0.5456
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ダルシマー"
 		},
 		"017_pcm_drawbar_organ": {
 			"source": "pcm",
@@ -366,12 +382,13 @@
 				"release": 0.05
 			},
 			"root_pitch": 261.626,
-			"memo": "017 ドローバーオルガン。倍音を重ねた丸いオルガン",
+			"memo": "倍音を重ねた丸いオルガン",
 			"loop": {
 				"start": 0.0822,
 				"end": 0.0898
 			},
-			"volume": 0.706
+			"volume": 0.706,
+			"name": "ドローバーオルガン"
 		},
 		"018_pcm_percussive_organ": {
 			"source": "pcm",
@@ -387,12 +404,13 @@
 				"release": 0.05
 			},
 			"root_pitch": 261.626,
-			"memo": "018 パーカッシブオルガン。出だしに打つ音が付くオルガン",
+			"memo": "出だしに打つ音が付くオルガン",
 			"loop": {
 				"start": 0.2026,
 				"end": 0.2102
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "パーカッシブオルガン"
 		},
 		"019_pcm_rock_organ": {
 			"source": "pcm",
@@ -408,7 +426,7 @@
 				"release": 0.05
 			},
 			"root_pitch": 261.626,
-			"memo": "019 ロックオルガン。歪みのある力強いオルガン",
+			"memo": "歪みのある力強いオルガン",
 			"tremolo": {
 				"rate": 6.5,
 				"depth": 0.15,
@@ -419,7 +437,8 @@
 				"start": 0.0822,
 				"end": 0.3268
 			},
-			"volume": 0.727
+			"volume": 0.727,
+			"name": "ロックオルガン"
 		},
 		"020_pcm_church_organ": {
 			"source": "pcm",
@@ -435,12 +454,13 @@
 				"release": 0.25
 			},
 			"root_pitch": 261.626,
-			"memo": "020 パイプオルガン。重ねた管の荘厳な響き",
+			"memo": "重ねた管の荘厳な響き",
 			"loop": {
 				"start": 0.0822,
 				"end": 0.3268
 			},
-			"volume": 0.77
+			"volume": 0.77,
+			"name": "パイプオルガン"
 		},
 		"021_pcm_reed_organ": {
 			"source": "pcm",
@@ -456,12 +476,13 @@
 				"release": 0.08
 			},
 			"root_pitch": 261.626,
-			"memo": "021 リードオルガン。素朴な足踏みオルガン",
+			"memo": "素朴な足踏みオルガン",
 			"loop": {
 				"start": 0.1242,
 				"end": 0.6135
 			},
-			"volume": 0.963
+			"volume": 0.963,
+			"name": "リードオルガン"
 		},
 		"022_pcm_accordion": {
 			"source": "pcm",
@@ -477,12 +498,13 @@
 				"release": 0.07
 			},
 			"root_pitch": 261.626,
-			"memo": "022 アコーディオン。2 枚のリードがうねる音",
+			"memo": "2 枚のリードがうねる音",
 			"loop": {
 				"start": 0.1242,
 				"end": 0.6135
 			},
-			"volume": 0.899
+			"volume": 0.899,
+			"name": "アコーディオン"
 		},
 		"023_pcm_harmonica": {
 			"source": "pcm",
@@ -498,7 +520,7 @@
 				"release": 0.07
 			},
 			"root_pitch": 523.251,
-			"memo": "023 ハーモニカ。息づかいで揺れる細いリード",
+			"memo": "息づかいで揺れる細いリード",
 			"vibrato": {
 				"rate": 5.2,
 				"depth": 0.1,
@@ -515,7 +537,8 @@
 				"start": 0.1204,
 				"end": 0.365
 			},
-			"volume": 0.859
+			"volume": 0.859,
+			"name": "ハーモニカ"
 		},
 		"024_pcm_bandoneon": {
 			"source": "pcm",
@@ -531,12 +554,13 @@
 				"release": 0.08
 			},
 			"root_pitch": 261.626,
-			"memo": "024 バンドネオン。暗く厚みのあるリード",
+			"memo": "暗く厚みのあるリード",
 			"loop": {
 				"start": 0.1242,
 				"end": 0.6135
 			},
-			"volume": 0.92
+			"volume": 0.92,
+			"name": "バンドネオン"
 		},
 		"025_pcm_nylon_guitar": {
 			"source": "pcm",
@@ -552,12 +576,13 @@
 				"release": 0.12
 			},
 			"root_pitch": 261.626,
-			"memo": "025 ナイロンギター。柔らかい指弾きのギター",
+			"memo": "柔らかい指弾きのギター",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 0.849
+			"volume": 0.849,
+			"name": "ナイロンギター"
 		},
 		"026_pcm_steel_guitar": {
 			"source": "pcm",
@@ -573,12 +598,13 @@
 				"release": 0.12
 			},
 			"root_pitch": 261.626,
-			"memo": "026 スチールギター。明るく張りのある弦",
+			"memo": "明るく張りのある弦",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 0.909
+			"volume": 0.909,
+			"name": "スチールギター"
 		},
 		"027_pcm_jazz_guitar": {
 			"source": "pcm",
@@ -594,12 +620,13 @@
 				"release": 0.09
 			},
 			"root_pitch": 261.626,
-			"memo": "027 ジャズギター。丸くこもったギター",
+			"memo": "丸くこもったギター",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 0.825
+			"volume": 0.825,
+			"name": "ジャズギター"
 		},
 		"028_pcm_clean_guitar": {
 			"source": "pcm",
@@ -615,12 +642,13 @@
 				"release": 0.1
 			},
 			"root_pitch": 261.626,
-			"memo": "028 クリーンギター。澄んだ電気ギター。分散和音向き",
+			"memo": "澄んだ電気ギター。分散和音向き",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 0.889
+			"volume": 0.889,
+			"name": "クリーンギター"
 		},
 		"029_pcm_muted_guitar": {
 			"source": "pcm",
@@ -636,12 +664,13 @@
 				"release": 0.04
 			},
 			"root_pitch": 261.626,
-			"memo": "029 ミュートギター。弦を押さえて刻む短い音",
+			"memo": "弦を押さえて刻む短い音",
 			"loop": {
 				"start": 0.151,
 				"end": 0.1548
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ミュートギター"
 		},
 		"030_pcm_overdrive_guitar": {
 			"source": "pcm",
@@ -657,12 +686,13 @@
 				"release": 0.08
 			},
 			"root_pitch": 261.626,
-			"memo": "030 オーバードライブギター。軽く歪んだギター",
+			"memo": "軽く歪んだギター",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 0.682
+			"volume": 0.682,
+			"name": "オーバードライブギター"
 		},
 		"031_pcm_distortion_guitar": {
 			"source": "pcm",
@@ -678,12 +708,13 @@
 				"release": 0.08
 			},
 			"root_pitch": 261.626,
-			"memo": "031 ディストーションギター。激しく歪んだギター。単音か 5 度で使う",
+			"memo": "激しく歪んだギター。単音か 5 度で使う",
 			"loop": {
 				"start": 0.301,
 				"end": 0.5456
 			},
-			"volume": 0.686
+			"volume": 0.686,
+			"name": "ディストーションギター"
 		},
 		"032_pcm_guitar_harmonics": {
 			"source": "pcm",
@@ -699,12 +730,13 @@
 				"release": 0.25
 			},
 			"root_pitch": 523.251,
-			"memo": "032 ギターハーモニクス。倍音だけが鳴る澄んだ弦",
+			"memo": "倍音だけが鳴る澄んだ弦",
 			"loop": {
 				"start": 0.2513,
 				"end": 0.3125
 			},
-			"volume": 0.81
+			"volume": 0.81,
+			"name": "ギターハーモニクス"
 		},
 		"033_pcm_acoustic_bass": {
 			"source": "pcm",
@@ -720,12 +752,13 @@
 				"release": 0.07
 			},
 			"root_pitch": 65.406,
-			"memo": "033 アコースティックベース。指ではじく丸い低音",
+			"memo": "指ではじく丸い低音",
 			"loop": {
 				"start": 0.3,
 				"end": 0.3153
 			},
-			"volume": 0.849
+			"volume": 0.849,
+			"name": "アコースティックベース"
 		},
 		"034_pcm_finger_bass": {
 			"source": "pcm",
@@ -741,12 +774,13 @@
 				"release": 0.06
 			},
 			"root_pitch": 65.406,
-			"memo": "034 フィンガーベース。標準の電気ベース",
+			"memo": "標準の電気ベース",
 			"loop": {
 				"start": 0.3,
 				"end": 0.3153
 			},
-			"volume": 0.879
+			"volume": 0.879,
+			"name": "フィンガーベース"
 		},
 		"035_pcm_pick_bass": {
 			"source": "pcm",
@@ -762,12 +796,13 @@
 				"release": 0.05
 			},
 			"root_pitch": 65.406,
-			"memo": "035 ピックベース。輪郭のはっきりした低音",
+			"memo": "輪郭のはっきりした低音",
 			"loop": {
 				"start": 0.3,
 				"end": 0.3153
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ピックベース"
 		},
 		"036_pcm_fretless_bass": {
 			"source": "pcm",
@@ -783,7 +818,7 @@
 				"release": 0.08
 			},
 			"root_pitch": 65.406,
-			"memo": "036 フレットレスベース。滑らかに伸びる低音",
+			"memo": "滑らかに伸びる低音",
 			"vibrato": {
 				"rate": 5,
 				"depth": 0.12,
@@ -794,7 +829,8 @@
 				"start": 0.2504,
 				"end": 0.2656
 			},
-			"volume": 0.806
+			"volume": 0.806,
+			"name": "フレットレスベース"
 		},
 		"037_pcm_slap_bass_1": {
 			"source": "pcm",
@@ -810,12 +846,13 @@
 				"release": 0.05
 			},
 			"root_pitch": 65.406,
-			"memo": "037 スラップベース 1。親指でたたく、弾む低音",
+			"memo": "親指でたたく、弾む低音",
 			"loop": {
 				"start": 0.3,
 				"end": 0.3153
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "スラップベース 1"
 		},
 		"038_pcm_slap_bass_2": {
 			"source": "pcm",
@@ -831,12 +868,13 @@
 				"release": 0.04
 			},
 			"root_pitch": 65.406,
-			"memo": "038 スラップベース 2。弦を引っぱる、鋭い低音",
+			"memo": "弦を引っぱる、鋭い低音",
 			"loop": {
 				"start": 0.3,
 				"end": 0.3153
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "スラップベース 2"
 		},
 		"039_pcm_synth_bass_1": {
 			"source": "pcm",
@@ -852,12 +890,13 @@
 				"release": 0.05
 			},
 			"root_pitch": 65.406,
-			"memo": "039 シンセベース 1。明るさが素早く閉じる低音",
+			"memo": "明るさが素早く閉じる低音",
 			"loop": {
 				"start": 0.3,
 				"end": 0.3153
 			},
-			"volume": 0.825
+			"volume": 0.825,
+			"name": "シンセベース 1"
 		},
 		"040_pcm_synth_bass_2": {
 			"source": "pcm",
@@ -873,12 +912,13 @@
 				"release": 0.06
 			},
 			"root_pitch": 65.406,
-			"memo": "040 シンセベース 2。太く持続する低音",
+			"memo": "太く持続する低音",
 			"loop": {
 				"start": 0.1013,
 				"end": 2.0583
 			},
-			"volume": 0.854
+			"volume": 0.854,
+			"name": "シンセベース 2"
 		},
 		"041_pcm_violin": {
 			"source": "pcm",
@@ -894,7 +934,7 @@
 				"release": 0.1
 			},
 			"root_pitch": 440,
-			"memo": "041 バイオリン。歌う高い弦。主旋律向き",
+			"memo": "歌う高い弦。主旋律向き",
 			"vibrato": {
 				"rate": 5.8,
 				"depth": 0.18,
@@ -905,7 +945,8 @@
 				"start": 0.2018,
 				"end": 0.3473
 			},
-			"volume": 0.783
+			"volume": 0.783,
+			"name": "バイオリン"
 		},
 		"042_pcm_viola": {
 			"source": "pcm",
@@ -921,7 +962,7 @@
 				"release": 0.1
 			},
 			"root_pitch": 261.626,
-			"memo": "042 ビオラ。落ち着いた中域の弦",
+			"memo": "落ち着いた中域の弦",
 			"vibrato": {
 				"rate": 5.4,
 				"depth": 0.16,
@@ -932,7 +973,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.756
+			"volume": 0.756,
+			"name": "ビオラ"
 		},
 		"043_pcm_cello": {
 			"source": "pcm",
@@ -948,7 +990,7 @@
 				"release": 0.12
 			},
 			"root_pitch": 130.813,
-			"memo": "043 チェロ。深く豊かな低い弦",
+			"memo": "深く豊かな低い弦",
 			"vibrato": {
 				"rate": 5.2,
 				"depth": 0.15,
@@ -959,7 +1001,8 @@
 				"start": 0.2,
 				"end": 0.6893
 			},
-			"volume": 0.77
+			"volume": 0.77,
+			"name": "チェロ"
 		},
 		"044_pcm_contrabass": {
 			"source": "pcm",
@@ -975,12 +1018,13 @@
 				"release": 0.12
 			},
 			"root_pitch": 65.406,
-			"memo": "044 コントラバス。弓で弾く最も低い弦",
+			"memo": "弓で弾く最も低い弦",
 			"loop": {
 				"start": 0.2007,
 				"end": 1.1792
 			},
-			"volume": 0.752
+			"volume": 0.752,
+			"name": "コントラバス"
 		},
 		"045_pcm_tremolo_strings": {
 			"source": "pcm",
@@ -996,7 +1040,7 @@
 				"release": 0.1
 			},
 			"root_pitch": 261.626,
-			"memo": "045 トレモロストリングス。弓を細かく往復させる弦の合奏",
+			"memo": "弓を細かく往復させる弦の合奏",
 			"tremolo": {
 				"rate": 13,
 				"depth": 0.55,
@@ -1007,7 +1051,8 @@
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "トレモロストリングス"
 		},
 		"046_pcm_pizzicato": {
 			"source": "pcm",
@@ -1023,12 +1068,13 @@
 				"release": 0.09
 			},
 			"root_pitch": 261.626,
-			"memo": "046 ピチカート。弦を指ではじく短い音",
+			"memo": "弦を指ではじく短い音",
 			"loop": {
 				"start": 0.1806,
 				"end": 0.1844
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ピチカート"
 		},
 		"047_pcm_harp": {
 			"source": "pcm",
@@ -1044,12 +1090,13 @@
 				"release": 0.5
 			},
 			"root_pitch": 261.626,
-			"memo": "047 ハープ。余韻の長い澄んだ撥弦",
+			"memo": "余韻の長い澄んだ撥弦",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 0.765
+			"volume": 0.765,
+			"name": "ハープ"
 		},
 		"048_pcm_timpani": {
 			"source": "pcm",
@@ -1065,12 +1112,13 @@
 				"release": 0.35
 			},
 			"root_pitch": 130.813,
-			"memo": "048 ティンパニ。音階のある大太鼓。A2 前後で鳴らす",
+			"memo": "音階のある大太鼓。A2 前後で鳴らす",
 			"loop": {
 				"start": 0.2507,
 				"end": 0.74
 			},
-			"volume": 0.969
+			"volume": 0.969,
+			"name": "ティンパニ"
 		},
 		"049_pcm_strings": {
 			"source": "pcm",
@@ -1086,12 +1134,13 @@
 				"release": 0.2
 			},
 			"root_pitch": 261.626,
-			"memo": "049 ストリングス。厚みのある弦の合奏。16 ビット機の定番",
+			"memo": "厚みのある弦の合奏。16 ビット機の定番",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 0.963
+			"volume": 0.963,
+			"name": "ストリングス"
 		},
 		"050_pcm_slow_strings": {
 			"source": "pcm",
@@ -1107,12 +1156,13 @@
 				"release": 0.4
 			},
 			"root_pitch": 261.626,
-			"memo": "050 ゆるやかなストリングス。ゆっくり立ち上がる弦の合奏",
+			"memo": "ゆっくり立ち上がる弦の合奏",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ゆるやかなストリングス"
 		},
 		"051_pcm_synth_strings_1": {
 			"source": "pcm",
@@ -1128,12 +1178,13 @@
 				"release": 0.2
 			},
 			"root_pitch": 261.626,
-			"memo": "051 シンセストリングス 1。電子的で明るい弦",
+			"memo": "電子的で明るい弦",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 0.952
+			"volume": 0.952,
+			"name": "シンセストリングス 1"
 		},
 		"052_pcm_synth_strings_2": {
 			"source": "pcm",
@@ -1149,12 +1200,13 @@
 				"release": 0.3
 			},
 			"root_pitch": 261.626,
-			"memo": "052 シンセストリングス 2。電子的で柔らかい弦",
+			"memo": "電子的で柔らかい弦",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "シンセストリングス 2"
 		},
 		"053_pcm_choir_aahs": {
 			"source": "pcm",
@@ -1170,7 +1222,7 @@
 				"release": 0.25
 			},
 			"root_pitch": 261.626,
-			"memo": "053 合唱「アー」。口を開いた声の合唱",
+			"memo": "口を開いた声の合唱",
 			"vibrato": {
 				"rate": 5,
 				"depth": 0.1,
@@ -1181,7 +1233,8 @@
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 0.997
+			"volume": 0.997,
+			"name": "合唱「アー」"
 		},
 		"054_pcm_voice_oohs": {
 			"source": "pcm",
@@ -1197,7 +1250,7 @@
 				"release": 0.25
 			},
 			"root_pitch": 261.626,
-			"memo": "054 合唱「ウー」。口をすぼめた柔らかい声の合唱",
+			"memo": "口をすぼめた柔らかい声の合唱",
 			"vibrato": {
 				"rate": 5,
 				"depth": 0.1,
@@ -1208,7 +1261,8 @@
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 0.854
+			"volume": 0.854,
+			"name": "合唱「ウー」"
 		},
 		"055_pcm_synth_voice": {
 			"source": "pcm",
@@ -1224,12 +1278,13 @@
 				"release": 0.25
 			},
 			"root_pitch": 261.626,
-			"memo": "055 シンセボイス。人の声を思わせる柔らかい電子音",
+			"memo": "人の声を思わせる柔らかい電子音",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 0.974
+			"volume": 0.974,
+			"name": "シンセボイス"
 		},
 		"056_pcm_orchestra_hit": {
 			"source": "pcm",
@@ -1245,8 +1300,9 @@
 				"release": 0.12
 			},
 			"root_pitch": 261.63,
-			"memo": "056 オーケストラヒット。合奏が一斉に鳴る、短く強い一撃",
-			"volume": 1
+			"memo": "合奏が一斉に鳴る、短く強い一撃",
+			"volume": 1,
+			"name": "オーケストラヒット"
 		},
 		"057_pcm_trumpet": {
 			"source": "pcm",
@@ -1262,7 +1318,7 @@
 				"release": 0.06
 			},
 			"root_pitch": 523.251,
-			"memo": "057 トランペット。輝く金管。主旋律、ファンファーレ",
+			"memo": "輝く金管。主旋律、ファンファーレ",
 			"vibrato": {
 				"rate": 5.4,
 				"depth": 0.08,
@@ -1273,7 +1329,8 @@
 				"start": 0.2513,
 				"end": 0.3736
 			},
-			"volume": 0.879
+			"volume": 0.879,
+			"name": "トランペット"
 		},
 		"058_pcm_trombone": {
 			"source": "pcm",
@@ -1289,12 +1346,13 @@
 				"release": 0.07
 			},
 			"root_pitch": 261.626,
-			"memo": "058 トロンボーン。太く力強い中低音の金管",
+			"memo": "太く力強い中低音の金管",
 			"loop": {
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.863
+			"volume": 0.863,
+			"name": "トロンボーン"
 		},
 		"059_pcm_tuba": {
 			"source": "pcm",
@@ -1310,12 +1368,13 @@
 				"release": 0.07
 			},
 			"root_pitch": 65.406,
-			"memo": "059 チューバ。丸く重い低音の金管",
+			"memo": "丸く重い低音の金管",
 			"loop": {
 				"start": 0.2504,
 				"end": 1.2289
 			},
-			"volume": 0.839
+			"volume": 0.839,
+			"name": "チューバ"
 		},
 		"060_pcm_muted_trumpet": {
 			"source": "pcm",
@@ -1331,12 +1390,13 @@
 				"release": 0.06
 			},
 			"root_pitch": 523.251,
-			"memo": "060 ミュートトランペット。弱音器で細くなった金管",
+			"memo": "弱音器で細くなった金管",
 			"loop": {
 				"start": 0.2513,
 				"end": 0.3736
 			},
-			"volume": 0.884
+			"volume": 0.884,
+			"name": "ミュートトランペット"
 		},
 		"061_pcm_french_horn": {
 			"source": "pcm",
@@ -1352,12 +1412,13 @@
 				"release": 0.12
 			},
 			"root_pitch": 261.626,
-			"memo": "061 ホルン。柔らかく遠くに響く金管",
+			"memo": "柔らかく遠くに響く金管",
 			"loop": {
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.77
+			"volume": 0.77,
+			"name": "ホルン"
 		},
 		"062_pcm_brass_section": {
 			"source": "pcm",
@@ -1373,12 +1434,13 @@
 				"release": 0.08
 			},
 			"root_pitch": 261.626,
-			"memo": "062 ブラスセクション。厚い金管の合奏",
+			"memo": "厚い金管の合奏",
 			"loop": {
 				"start": 0.2532,
 				"end": 0.7425
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ブラスセクション"
 		},
 		"063_pcm_synth_brass_1": {
 			"source": "pcm",
@@ -1394,12 +1456,13 @@
 				"release": 0.09
 			},
 			"root_pitch": 261.626,
-			"memo": "063 シンセブラス 1。明るく開く電子的な金管",
+			"memo": "明るく開く電子的な金管",
 			"loop": {
 				"start": 0.2532,
 				"end": 0.7425
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "シンセブラス 1"
 		},
 		"064_pcm_synth_brass_2": {
 			"source": "pcm",
@@ -1415,12 +1478,13 @@
 				"release": 0.14
 			},
 			"root_pitch": 261.626,
-			"memo": "064 シンセブラス 2。ゆっくり開く柔らかい電子の金管",
+			"memo": "ゆっくり開く柔らかい電子の金管",
 			"loop": {
 				"start": 0.2532,
 				"end": 0.7425
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "シンセブラス 2"
 		},
 		"065_pcm_soprano_sax": {
 			"source": "pcm",
@@ -1436,7 +1500,7 @@
 				"release": 0.07
 			},
 			"root_pitch": 523.251,
-			"memo": "065 ソプラノサックス。細く伸びるサックス",
+			"memo": "細く伸びるサックス",
 			"vibrato": {
 				"rate": 5.2,
 				"depth": 0.12,
@@ -1447,7 +1511,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.774
+			"volume": 0.774,
+			"name": "ソプラノサックス"
 		},
 		"066_pcm_alto_sax": {
 			"source": "pcm",
@@ -1463,7 +1528,7 @@
 				"release": 0.07
 			},
 			"root_pitch": 261.626,
-			"memo": "066 アルトサックス。張りのあるサックス",
+			"memo": "張りのあるサックス",
 			"vibrato": {
 				"rate": 5.2,
 				"depth": 0.12,
@@ -1474,7 +1539,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.82
+			"volume": 0.82,
+			"name": "アルトサックス"
 		},
 		"067_pcm_tenor_sax": {
 			"source": "pcm",
@@ -1490,7 +1556,7 @@
 				"release": 0.07
 			},
 			"root_pitch": 261.626,
-			"memo": "067 テナーサックス。太く息の混じるサックス",
+			"memo": "太く息の混じるサックス",
 			"vibrato": {
 				"rate": 5.2,
 				"depth": 0.12,
@@ -1501,7 +1567,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.815
+			"volume": 0.815,
+			"name": "テナーサックス"
 		},
 		"068_pcm_baritone_sax": {
 			"source": "pcm",
@@ -1517,12 +1584,13 @@
 				"release": 0.07
 			},
 			"root_pitch": 130.813,
-			"memo": "068 バリトンサックス。低くざらついたサックス",
+			"memo": "低くざらついたサックス",
 			"loop": {
 				"start": 0.2,
 				"end": 0.6893
 			},
-			"volume": 0.834
+			"volume": 0.834,
+			"name": "バリトンサックス"
 		},
 		"069_pcm_oboe": {
 			"source": "pcm",
@@ -1538,7 +1606,7 @@
 				"release": 0.06
 			},
 			"root_pitch": 523.251,
-			"memo": "069 オーボエ。鼻にかかった哀愁のある木管",
+			"memo": "鼻にかかった哀愁のある木管",
 			"vibrato": {
 				"rate": 5.4,
 				"depth": 0.09,
@@ -1549,7 +1617,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.825
+			"volume": 0.825,
+			"name": "オーボエ"
 		},
 		"070_pcm_english_horn": {
 			"source": "pcm",
@@ -1565,7 +1634,7 @@
 				"release": 0.07
 			},
 			"root_pitch": 261.626,
-			"memo": "070 イングリッシュホルン。オーボエより低く柔らかい木管",
+			"memo": "オーボエより低く柔らかい木管",
 			"vibrato": {
 				"rate": 5.2,
 				"depth": 0.09,
@@ -1576,7 +1645,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.756
+			"volume": 0.756,
+			"name": "イングリッシュホルン"
 		},
 		"071_pcm_bassoon": {
 			"source": "pcm",
@@ -1592,12 +1662,13 @@
 				"release": 0.06
 			},
 			"root_pitch": 130.813,
-			"memo": "071 ファゴット。おどけた低音の木管",
+			"memo": "おどけた低音の木管",
 			"loop": {
 				"start": 0.2,
 				"end": 0.6893
 			},
-			"volume": 0.77
+			"volume": 0.77,
+			"name": "ファゴット"
 		},
 		"072_pcm_clarinet": {
 			"source": "pcm",
@@ -1613,12 +1684,13 @@
 				"release": 0.07
 			},
 			"root_pitch": 261.626,
-			"memo": "072 クラリネット。丸く空洞のある木管",
+			"memo": "丸く空洞のある木管",
 			"loop": {
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.722
+			"volume": 0.722,
+			"name": "クラリネット"
 		},
 		"073_pcm_piccolo": {
 			"source": "pcm",
@@ -1634,7 +1706,7 @@
 				"release": 0.06
 			},
 			"root_pitch": 1046.502,
-			"memo": "073 ピッコロ。高く鋭い笛",
+			"memo": "高く鋭い笛",
 			"vibrato": {
 				"rate": 5.5,
 				"depth": 0.1,
@@ -1645,7 +1717,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.752
+			"volume": 0.752,
+			"name": "ピッコロ"
 		},
 		"074_pcm_flute": {
 			"source": "pcm",
@@ -1661,7 +1734,7 @@
 				"release": 0.09
 			},
 			"root_pitch": 523.251,
-			"memo": "074 フルート。柔らかく澄んだ笛",
+			"memo": "柔らかく澄んだ笛",
 			"vibrato": {
 				"rate": 5.2,
 				"depth": 0.1,
@@ -1672,7 +1745,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.765
+			"volume": 0.765,
+			"name": "フルート"
 		},
 		"075_pcm_recorder": {
 			"source": "pcm",
@@ -1688,12 +1762,13 @@
 				"release": 0.06
 			},
 			"root_pitch": 523.251,
-			"memo": "075 リコーダー。素朴でまっすぐな笛",
+			"memo": "素朴でまっすぐな笛",
 			"loop": {
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.694
+			"volume": 0.694,
+			"name": "リコーダー"
 		},
 		"076_pcm_pan_flute": {
 			"source": "pcm",
@@ -1709,12 +1784,13 @@
 				"release": 0.12
 			},
 			"root_pitch": 523.251,
-			"memo": "076 パンフルート。息の出だしが目立つ民族の笛",
+			"memo": "息の出だしが目立つ民族の笛",
 			"loop": {
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.82
+			"volume": 0.82,
+			"name": "パンフルート"
 		},
 		"077_pcm_blown_bottle": {
 			"source": "pcm",
@@ -1730,12 +1806,13 @@
 				"release": 0.12
 			},
 			"root_pitch": 261.626,
-			"memo": "077 ボトルブロー。瓶の口を吹く、息の多い音",
+			"memo": "瓶の口を吹く、息の多い音",
 			"loop": {
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.859
+			"volume": 0.859,
+			"name": "ボトルブロー"
 		},
 		"078_pcm_shakuhachi": {
 			"source": "pcm",
@@ -1751,7 +1828,7 @@
 				"release": 0.12
 			},
 			"root_pitch": 523.251,
-			"memo": "078 尺八。強い息の出だしと揺れのある和の笛",
+			"memo": "強い息の出だしと揺れのある和の笛",
 			"vibrato": {
 				"rate": 4.6,
 				"depth": 0.25,
@@ -1762,7 +1839,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.849
+			"volume": 0.849,
+			"name": "尺八"
 		},
 		"079_pcm_whistle": {
 			"source": "pcm",
@@ -1778,7 +1856,7 @@
 				"release": 0.07
 			},
 			"root_pitch": 1046.502,
-			"memo": "079 口笛。純粋な音が揺れる口笛",
+			"memo": "純粋な音が揺れる口笛",
 			"vibrato": {
 				"rate": 5.5,
 				"depth": 0.2,
@@ -1789,7 +1867,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.71
+			"volume": 0.71,
+			"name": "口笛"
 		},
 		"080_pcm_ocarina": {
 			"source": "pcm",
@@ -1805,7 +1884,7 @@
 				"release": 0.08
 			},
 			"root_pitch": 523.251,
-			"memo": "080 オカリナ。丸く温かい土笛",
+			"memo": "丸く温かい土笛",
 			"vibrato": {
 				"rate": 5,
 				"depth": 0.08,
@@ -1816,7 +1895,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.682
+			"volume": 0.682,
+			"name": "オカリナ"
 		},
 		"081_pcm_square_lead": {
 			"source": "pcm",
@@ -1832,12 +1912,13 @@
 				"release": 0.05
 			},
 			"root_pitch": 261.626,
-			"memo": "081 矩形波リード。素材として録った矩形波の主旋律",
+			"memo": "素材として録った矩形波の主旋律",
 			"loop": {
 				"start": 0.1013,
 				"end": 0.1051
 			},
-			"volume": 0.564
+			"volume": 0.564,
+			"name": "矩形波リード"
 		},
 		"082_pcm_saw_lead": {
 			"source": "pcm",
@@ -1853,12 +1934,13 @@
 				"release": 0.05
 			},
 			"root_pitch": 261.626,
-			"memo": "082 のこぎり波リード。鋭く抜ける電子的な主旋律",
+			"memo": "鋭く抜ける電子的な主旋律",
 			"loop": {
 				"start": 0.107,
 				"end": 0.5963
 			},
-			"volume": 0.98
+			"volume": 0.98,
+			"name": "のこぎり波リード"
 		},
 		"083_pcm_calliope_lead": {
 			"source": "pcm",
@@ -1874,12 +1956,13 @@
 				"release": 0.07
 			},
 			"root_pitch": 523.251,
-			"memo": "083 カリオペリード。蒸気オルガン風の笛の主旋律",
+			"memo": "蒸気オルガン風の笛の主旋律",
 			"loop": {
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.727
+			"volume": 0.727,
+			"name": "カリオペリード"
 		},
 		"084_pcm_chiff_lead": {
 			"source": "pcm",
@@ -1895,12 +1978,13 @@
 				"release": 0.06
 			},
 			"root_pitch": 261.626,
-			"memo": "084 チフリード。出だしに息の音が付く主旋律",
+			"memo": "出だしに息の音が付く主旋律",
 			"loop": {
 				"start": 0.1013,
 				"end": 0.1051
 			},
-			"volume": 0.868
+			"volume": 0.868,
+			"name": "チフリード"
 		},
 		"085_pcm_charang_lead": {
 			"source": "pcm",
@@ -1916,12 +2000,13 @@
 				"release": 0.07
 			},
 			"root_pitch": 261.626,
-			"memo": "085 チャランリード。歪んだ弦のような主旋律",
+			"memo": "歪んだ弦のような主旋律",
 			"loop": {
 				"start": 0.301,
 				"end": 0.5456
 			},
-			"volume": 0.718
+			"volume": 0.718,
+			"name": "チャランリード"
 		},
 		"086_pcm_voice_lead": {
 			"source": "pcm",
@@ -1937,7 +2022,7 @@
 				"release": 0.1
 			},
 			"root_pitch": 261.626,
-			"memo": "086 ボイスリード。独唱のような主旋律",
+			"memo": "独唱のような主旋律",
 			"vibrato": {
 				"rate": 5.3,
 				"depth": 0.15,
@@ -1948,7 +2033,8 @@
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 0.873
+			"volume": 0.873,
+			"name": "ボイスリード"
 		},
 		"087_pcm_fifth_lead": {
 			"source": "pcm",
@@ -1964,12 +2050,13 @@
 				"release": 0.06
 			},
 			"root_pitch": 261.626,
-			"memo": "087 5 度リード。5 度上を重ねた主旋律",
+			"memo": "5 度上を重ねた主旋律",
 			"loop": {
 				"start": 0.107,
 				"end": 0.5963
 			},
-			"volume": 0.991
+			"volume": 0.991,
+			"name": "5 度リード"
 		},
 		"088_pcm_bass_lead": {
 			"source": "pcm",
@@ -1985,12 +2072,13 @@
 				"release": 0.06
 			},
 			"root_pitch": 130.813,
-			"memo": "088 ベースリード。低音を重ねた太い主旋律",
+			"memo": "低音を重ねた太い主旋律",
 			"loop": {
 				"start": 0.1019,
 				"end": 1.0804
 			},
-			"volume": 0.834
+			"volume": 0.834,
+			"name": "ベースリード"
 		},
 		"089_pcm_new_age_pad": {
 			"source": "pcm",
@@ -2006,12 +2094,13 @@
 				"release": 0.5
 			},
 			"root_pitch": 261.626,
-			"memo": "089 ニューエイジパッド。鐘の出だしと柔らかい持続音",
+			"memo": "鐘の出だしと柔らかい持続音",
 			"loop": {
 				"start": 0.3555,
 				"end": 0.8447
 			},
-			"volume": 0.941
+			"volume": 0.941,
+			"name": "ニューエイジパッド"
 		},
 		"090_pcm_warm_pad": {
 			"source": "pcm",
@@ -2027,12 +2116,13 @@
 				"release": 0.45
 			},
 			"root_pitch": 261.626,
-			"memo": "090 ウォームパッド。丸く温かい持続音",
+			"memo": "丸く温かい持続音",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 0.868
+			"volume": 0.868,
+			"name": "ウォームパッド"
 		},
 		"091_pcm_polysynth_pad": {
 			"source": "pcm",
@@ -2048,12 +2138,13 @@
 				"release": 0.25
 			},
 			"root_pitch": 261.626,
-			"memo": "091 ポリシンセ。明るく厚い電子の和音",
+			"memo": "明るく厚い電子の和音",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 0.931
+			"volume": 0.931,
+			"name": "ポリシンセ"
 		},
 		"092_pcm_choir_pad": {
 			"source": "pcm",
@@ -2069,12 +2160,13 @@
 				"release": 0.5
 			},
 			"root_pitch": 261.626,
-			"memo": "092 合唱パッド。ゆっくり立ち上がる、息の混じる合唱",
+			"memo": "ゆっくり立ち上がる、息の混じる合唱",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "合唱パッド"
 		},
 		"093_pcm_bowed_pad": {
 			"source": "pcm",
@@ -2090,12 +2182,13 @@
 				"release": 0.5
 			},
 			"root_pitch": 261.626,
-			"memo": "093 ボウパッド。ガラスをこするような持続音",
+			"memo": "ガラスをこするような持続音",
 			"loop": {
 				"start": 0.3555,
 				"end": 0.8447
 			},
-			"volume": 0.974
+			"volume": 0.974,
+			"name": "ボウパッド"
 		},
 		"094_pcm_metallic_pad": {
 			"source": "pcm",
@@ -2111,12 +2204,13 @@
 				"release": 0.4
 			},
 			"root_pitch": 261.626,
-			"memo": "094 メタリックパッド。金属的に響く持続音",
+			"memo": "金属的に響く持続音",
 			"loop": {
 				"start": 0.3555,
 				"end": 0.8447
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "メタリックパッド"
 		},
 		"095_pcm_halo_pad": {
 			"source": "pcm",
@@ -2132,12 +2226,13 @@
 				"release": 0.5
 			},
 			"root_pitch": 261.626,
-			"memo": "095 ハローパッド。ぼんやりと輝く持続音",
+			"memo": "ぼんやりと輝く持続音",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 0.969
+			"volume": 0.969,
+			"name": "ハローパッド"
 		},
 		"096_pcm_sweep_pad": {
 			"source": "pcm",
@@ -2153,7 +2248,7 @@
 				"release": 0.4
 			},
 			"root_pitch": 261.626,
-			"memo": "096 スイープパッド。出だしで時間をかけて明るくなる持続音",
+			"memo": "出だしで時間をかけて明るくなる持続音",
 			"tremolo": {
 				"rate": 0.8,
 				"depth": 0.25,
@@ -2164,7 +2259,8 @@
 				"start": 0.9049,
 				"end": 1.3942
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "スイープパッド"
 		},
 		"097_pcm_rain": {
 			"source": "pcm",
@@ -2180,12 +2276,13 @@
 				"release": 0.6
 			},
 			"root_pitch": 523.251,
-			"memo": "097 レイン。雨粒のような出だしと、消えていく余韻",
+			"memo": "雨粒のような出だしと、消えていく余韻",
 			"loop": {
 				"start": 0.3555,
 				"end": 0.8447
 			},
-			"volume": 0.952
+			"volume": 0.952,
+			"name": "レイン"
 		},
 		"098_pcm_soundtrack": {
 			"source": "pcm",
@@ -2201,12 +2298,13 @@
 				"release": 0.5
 			},
 			"root_pitch": 261.626,
-			"memo": "098 サウンドトラック。5 度を重ねて広がる持続音",
+			"memo": "5 度を重ねて広がる持続音",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 0.997
+			"volume": 0.997,
+			"name": "サウンドトラック"
 		},
 		"099_pcm_crystal": {
 			"source": "pcm",
@@ -2222,12 +2320,13 @@
 				"release": 0.5
 			},
 			"root_pitch": 523.251,
-			"memo": "099 クリスタル。きらめく硬い鐘",
+			"memo": "きらめく硬い鐘",
 			"loop": {
 				"start": 0.2532,
 				"end": 0.7425
 			},
-			"volume": 0.941
+			"volume": 0.941,
+			"name": "クリスタル"
 		},
 		"100_pcm_atmosphere": {
 			"source": "pcm",
@@ -2243,12 +2342,13 @@
 				"release": 0.4
 			},
 			"root_pitch": 261.626,
-			"memo": "100 アトモスフィア。弦をはじく音と、後に残る持続音",
+			"memo": "弦をはじく音と、後に残る持続音",
 			"loop": {
 				"start": 0.3555,
 				"end": 0.8447
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "アトモスフィア"
 		},
 		"101_pcm_brightness": {
 			"source": "pcm",
@@ -2264,12 +2364,13 @@
 				"release": 0.35
 			},
 			"root_pitch": 261.626,
-			"memo": "101 ブライトネス。明るく輝く鐘と持続音",
+			"memo": "明るく輝く鐘と持続音",
 			"loop": {
 				"start": 0.3048,
 				"end": 0.7941
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ブライトネス"
 		},
 		"102_pcm_goblins": {
 			"source": "pcm",
@@ -2285,7 +2386,7 @@
 				"release": 0.6
 			},
 			"root_pitch": 261.626,
-			"memo": "102 ゴブリン。低くうねる不気味な持続音",
+			"memo": "低くうねる不気味な持続音",
 			"vibrato": {
 				"rate": 3.2,
 				"depth": 0.35,
@@ -2296,7 +2397,8 @@
 				"start": 0.7081,
 				"end": 1.1973
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ゴブリン"
 		},
 		"103_pcm_echoes": {
 			"source": "pcm",
@@ -2312,8 +2414,9 @@
 				"release": 0.5
 			},
 			"root_pitch": 261.63,
-			"memo": "103 エコー。素材の中で 5 回繰り返して消える音",
-			"volume": 1
+			"memo": "素材の中で 5 回繰り返して消える音",
+			"volume": 1,
+			"name": "エコー"
 		},
 		"104_pcm_sci_fi": {
 			"source": "pcm",
@@ -2329,7 +2432,7 @@
 				"release": 0.3
 			},
 			"root_pitch": 261.626,
-			"memo": "104 SF。整数でない倍音が揺れる電子音",
+			"memo": "整数でない倍音が揺れる電子音",
 			"vibrato": {
 				"rate": 6.5,
 				"depth": 0.2,
@@ -2340,7 +2443,8 @@
 				"start": 0.3555,
 				"end": 0.8447
 			},
-			"volume": 0.915
+			"volume": 0.915,
+			"name": "SF"
 		},
 		"105_pcm_sitar": {
 			"source": "pcm",
@@ -2356,12 +2460,13 @@
 				"release": 0.2
 			},
 			"root_pitch": 261.626,
-			"memo": "105 シタール。うなりながら響く弦",
+			"memo": "うなりながら響く弦",
 			"loop": {
 				"start": 0.3507,
 				"end": 0.5953
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "シタール"
 		},
 		"106_pcm_banjo": {
 			"source": "pcm",
@@ -2377,12 +2482,13 @@
 				"release": 0.06
 			},
 			"root_pitch": 261.626,
-			"memo": "106 バンジョー。乾いて短い弦",
+			"memo": "乾いて短い弦",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "バンジョー"
 		},
 		"107_pcm_shamisen": {
 			"source": "pcm",
@@ -2398,12 +2504,13 @@
 				"release": 0.06
 			},
 			"root_pitch": 261.626,
-			"memo": "107 三味線。撥で打つ、乾いた和の弦",
+			"memo": "撥で打つ、乾いた和の弦",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "三味線"
 		},
 		"108_pcm_koto": {
 			"source": "pcm",
@@ -2419,12 +2526,13 @@
 				"release": 0.25
 			},
 			"root_pitch": 261.626,
-			"memo": "108 琴。澄んで伸びる和の弦",
+			"memo": "澄んで伸びる和の弦",
 			"loop": {
 				"start": 0.301,
 				"end": 0.3048
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "琴"
 		},
 		"109_pcm_kalimba": {
 			"source": "pcm",
@@ -2440,12 +2548,13 @@
 				"release": 0.18
 			},
 			"root_pitch": 261.626,
-			"memo": "109 カリンバ。親指ではじく金属の板",
+			"memo": "親指ではじく金属の板",
 			"loop": {
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.969
+			"volume": 0.969,
+			"name": "カリンバ"
 		},
 		"110_pcm_bagpipe": {
 			"source": "pcm",
@@ -2461,12 +2570,13 @@
 				"release": 0.04
 			},
 			"root_pitch": 261.626,
-			"memo": "110 バグパイプ。途切れず鳴る鋭いリード",
+			"memo": "途切れず鳴る鋭いリード",
 			"loop": {
 				"start": 0.1204,
 				"end": 0.1242
 			},
-			"volume": 0.863
+			"volume": 0.863,
+			"name": "バグパイプ"
 		},
 		"111_pcm_fiddle": {
 			"source": "pcm",
@@ -2482,7 +2592,7 @@
 				"release": 0.08
 			},
 			"root_pitch": 440,
-			"memo": "111 フィドル。明るくざらついた民族のバイオリン",
+			"memo": "明るくざらついた民族のバイオリン",
 			"vibrato": {
 				"rate": 6.2,
 				"depth": 0.16,
@@ -2493,7 +2603,8 @@
 				"start": 0.2018,
 				"end": 0.3473
 			},
-			"volume": 0.774
+			"volume": 0.774,
+			"name": "フィドル"
 		},
 		"112_pcm_shanai": {
 			"source": "pcm",
@@ -2509,7 +2620,7 @@
 				"release": 0.05
 			},
 			"root_pitch": 523.251,
-			"memo": "112 シャナイ。鼻にかかった東洋の笛",
+			"memo": "鼻にかかった東洋の笛",
 			"vibrato": {
 				"rate": 6,
 				"depth": 0.22,
@@ -2520,7 +2631,8 @@
 				"start": 0.2026,
 				"end": 0.4472
 			},
-			"volume": 0.844
+			"volume": 0.844,
+			"name": "シャナイ"
 		},
 		"113_pcm_tinkle_bell": {
 			"source": "pcm",
@@ -2536,12 +2648,13 @@
 				"release": 0.4
 			},
 			"root_pitch": 1046.502,
-			"memo": "113 ティンクルベル。小さな鈴",
+			"memo": "小さな鈴",
 			"loop": {
 				"start": 0.2532,
 				"end": 0.7425
 			},
-			"volume": 0.991
+			"volume": 0.991,
+			"name": "ティンクルベル"
 		},
 		"114_pcm_agogo": {
 			"source": "pcm",
@@ -2557,12 +2670,13 @@
 				"release": 0.12
 			},
 			"root_pitch": 440,
-			"memo": "114 アゴゴ。高低 2 つの金属の鐘。C5 前後で鳴らす",
+			"memo": "高低 2 つの金属の鐘。C5 前後で鳴らす",
 			"loop": {
 				"start": 0.25,
 				"end": 0.5409
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "アゴゴ"
 		},
 		"115_pcm_steel_drum": {
 			"source": "pcm",
@@ -2578,12 +2692,13 @@
 				"release": 0.2
 			},
 			"root_pitch": 261.626,
-			"memo": "115 スチールドラム。南国の音階のある金属打楽器",
+			"memo": "南国の音階のある金属打楽器",
 			"loop": {
 				"start": 0.2542,
 				"end": 0.4988
 			},
-			"volume": 0.997
+			"volume": 0.997,
+			"name": "スチールドラム"
 		},
 		"116_pcm_woodblock": {
 			"source": "pcm",
@@ -2599,8 +2714,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "116 ウッドブロック。短く乾いた木の音。A4 で素材のままの高さ",
-			"volume": 1
+			"memo": "短く乾いた木の音。A4 で素材のままの高さ",
+			"volume": 1,
+			"name": "ウッドブロック"
 		},
 		"117_pcm_taiko": {
 			"source": "pcm",
@@ -2616,8 +2732,9 @@
 				"release": 1
 			},
 			"root_pitch": 440,
-			"memo": "117 太鼓。腹に響く和太鼓。A4 で素材のままの高さ",
-			"volume": 0.986
+			"memo": "腹に響く和太鼓。A4 で素材のままの高さ",
+			"volume": 0.986,
+			"name": "太鼓"
 		},
 		"118_pcm_melodic_tom": {
 			"source": "pcm",
@@ -2633,8 +2750,9 @@
 				"release": 1
 			},
 			"root_pitch": 440,
-			"memo": "118 メロディックタム。音階を付けて並べるタム。A4 で素材のままの高さ",
-			"volume": 1
+			"memo": "音階を付けて並べるタム。A4 で素材のままの高さ",
+			"volume": 1,
+			"name": "メロディックタム"
 		},
 		"119_pcm_synth_drum": {
 			"source": "pcm",
@@ -2650,8 +2768,9 @@
 				"release": 1
 			},
 			"root_pitch": 440,
-			"memo": "119 シンセドラム。電子的なタム。A4 で素材のままの高さ",
-			"volume": 0.894
+			"memo": "電子的なタム。A4 で素材のままの高さ",
+			"volume": 0.894,
+			"name": "シンセドラム"
 		},
 		"120_pcm_reverse_cymbal": {
 			"source": "pcm",
@@ -2667,8 +2786,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "120 リバースシンバル。だんだん大きくなる逆回しのシンバル",
-			"volume": 1
+			"memo": "だんだん大きくなる逆回しのシンバル",
+			"volume": 1,
+			"name": "リバースシンバル"
 		},
 		"121_pcm_fret_noise": {
 			"source": "pcm",
@@ -2684,8 +2804,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "121 フレットノイズ。指が弦を擦る音",
-			"volume": 1
+			"memo": "指が弦を擦る音",
+			"volume": 1,
+			"name": "フレットノイズ"
 		},
 		"122_pcm_breath_noise": {
 			"source": "pcm",
@@ -2701,8 +2822,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "122 ブレスノイズ。息を吹く音",
-			"volume": 1
+			"memo": "息を吹く音",
+			"volume": 1,
+			"name": "ブレスノイズ"
 		},
 		"123_pcm_seashore": {
 			"source": "pcm",
@@ -2718,12 +2840,13 @@
 				"release": 0.8
 			},
 			"root_pitch": 440,
-			"memo": "123 波の音。寄せては返す波。伸ばして使う",
+			"memo": "寄せては返す波。伸ばして使う",
 			"loop": {
 				"start": 0.008,
 				"end": 2.568
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "波の音"
 		},
 		"124_pcm_bird_tweet": {
 			"source": "pcm",
@@ -2739,12 +2862,13 @@
 				"release": 0.05
 			},
 			"root_pitch": 440,
-			"memo": "124 鳥の声。さえずる鳥。伸ばして使う",
+			"memo": "さえずる鳥。伸ばして使う",
 			"loop": {
 				"start": 0.005,
 				"end": 0.965
 			},
-			"volume": 0.834
+			"volume": 0.834,
+			"name": "鳥の声"
 		},
 		"125_pcm_telephone_ring": {
 			"source": "pcm",
@@ -2760,12 +2884,13 @@
 				"release": 0.08
 			},
 			"root_pitch": 440,
-			"memo": "125 電話のベル。昔の電話のベル。伸ばして使う",
+			"memo": "昔の電話のベル。伸ばして使う",
 			"loop": {
 				"start": 0.005,
 				"end": 0.805
 			},
-			"volume": 0.92
+			"volume": 0.92,
+			"name": "電話のベル"
 		},
 		"126_pcm_helicopter": {
 			"source": "pcm",
@@ -2781,12 +2906,13 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "126 ヘリコプター。回転翼の音。伸ばして使う",
+			"memo": "回転翼の音。伸ばして使う",
 			"loop": {
 				"start": 0.008,
 				"end": 0.648
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "ヘリコプター"
 		},
 		"127_pcm_applause": {
 			"source": "pcm",
@@ -2802,12 +2928,13 @@
 				"release": 0.4
 			},
 			"root_pitch": 440,
-			"memo": "127 拍手。大勢の拍手。伸ばして使う",
+			"memo": "大勢の拍手。伸ばして使う",
 			"loop": {
 				"start": 0.0053,
 				"end": 1.2
 			},
-			"volume": 1
+			"volume": 1,
+			"name": "拍手"
 		},
 		"128_pcm_gunshot": {
 			"source": "pcm",
@@ -2823,8 +2950,9 @@
 				"release": 1
 			},
 			"root_pitch": 440,
-			"memo": "128 銃声。1 発の銃声",
-			"volume": 0.727
+			"memo": "1 発の銃声",
+			"volume": 0.727,
+			"name": "銃声"
 		},
 		"129_pcm_kick": {
 			"source": "pcm",
@@ -2840,8 +2968,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "129 バスドラム。ドラムセットの低い太鼓",
-			"volume": 1
+			"memo": "ドラムセットの低い太鼓",
+			"volume": 1,
+			"name": "バスドラム"
 		},
 		"130_pcm_snare": {
 			"source": "pcm",
@@ -2857,8 +2986,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "130 スネアドラム。響き線の鳴る小太鼓",
-			"volume": 1
+			"memo": "響き線の鳴る小太鼓",
+			"volume": 1,
+			"name": "スネアドラム"
 		},
 		"131_pcm_rim": {
 			"source": "pcm",
@@ -2874,8 +3004,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "131 リムショット。小太鼓の縁を打つ短い音",
-			"volume": 1
+			"memo": "小太鼓の縁を打つ短い音",
+			"volume": 1,
+			"name": "リムショット"
 		},
 		"132_pcm_closed_hat": {
 			"source": "pcm",
@@ -2891,8 +3022,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "132 クローズハイハット。閉じたハイハット",
-			"volume": 1
+			"memo": "閉じたハイハット",
+			"volume": 1,
+			"name": "クローズハイハット"
 		},
 		"133_pcm_pedal_hat": {
 			"source": "pcm",
@@ -2908,8 +3040,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "133 ペダルハイハット。足で閉じるハイハット",
-			"volume": 1
+			"memo": "足で閉じるハイハット",
+			"volume": 1,
+			"name": "ペダルハイハット"
 		},
 		"134_pcm_open_hat": {
 			"source": "pcm",
@@ -2925,8 +3058,9 @@
 				"release": 0.06
 			},
 			"root_pitch": 440,
-			"memo": "134 オープンハイハット。開いたハイハット",
-			"volume": 1
+			"memo": "開いたハイハット",
+			"volume": 1,
+			"name": "オープンハイハット"
 		},
 		"135_pcm_crash": {
 			"source": "pcm",
@@ -2942,8 +3076,9 @@
 				"release": 1
 			},
 			"root_pitch": 440,
-			"memo": "135 クラッシュシンバル。区切りに鳴らす大きなシンバル",
-			"volume": 1
+			"memo": "区切りに鳴らす大きなシンバル",
+			"volume": 1,
+			"name": "クラッシュシンバル"
 		},
 		"136_pcm_ride": {
 			"source": "pcm",
@@ -2959,8 +3094,9 @@
 				"release": 1
 			},
 			"root_pitch": 440,
-			"memo": "136 ライドシンバル。刻みに使うシンバル",
-			"volume": 1
+			"memo": "刻みに使うシンバル",
+			"volume": 1,
+			"name": "ライドシンバル"
 		},
 		"137_pcm_tom": {
 			"source": "pcm",
@@ -2976,8 +3112,9 @@
 				"release": 1
 			},
 			"root_pitch": 440,
-			"memo": "137 タム。ドラムセットのタム。高さを変えて並べる",
-			"volume": 1
+			"memo": "ドラムセットのタム。高さを変えて並べる",
+			"volume": 1,
+			"name": "タム"
 		},
 		"138_pcm_concert_drum": {
 			"source": "pcm",
@@ -2993,8 +3130,9 @@
 				"release": 1
 			},
 			"root_pitch": 440,
-			"memo": "138 コンサートバスドラム。吹奏楽や管弦楽の大太鼓",
-			"volume": 0.997
+			"memo": "吹奏楽や管弦楽の大太鼓",
+			"volume": 0.997,
+			"name": "コンサートバスドラム"
 		},
 		"139_pcm_cowbell": {
 			"source": "pcm",
@@ -3010,8 +3148,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "139 カウベル。鈍い金属の鐘",
-			"volume": 1
+			"memo": "鈍い金属の鐘",
+			"volume": 1,
+			"name": "カウベル"
 		},
 		"140_pcm_shaker": {
 			"source": "pcm",
@@ -3027,8 +3166,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "140 シェイカー。粒を振る短い音",
-			"volume": 1
+			"memo": "粒を振る短い音",
+			"volume": 1,
+			"name": "シェイカー"
 		},
 		"141_pcm_conga": {
 			"source": "pcm",
@@ -3044,8 +3184,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "141 コンガ。手で打つ太鼓。高さを変えて並べる",
-			"volume": 1
+			"memo": "手で打つ太鼓。高さを変えて並べる",
+			"volume": 1,
+			"name": "コンガ"
 		},
 		"142_pcm_claves": {
 			"source": "pcm",
@@ -3061,8 +3202,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "142 クラベス。硬い木の棒を打つ音",
-			"volume": 1
+			"memo": "硬い木の棒を打つ音",
+			"volume": 1,
+			"name": "クラベス"
 		},
 		"143_pcm_clap": {
 			"source": "pcm",
@@ -3078,8 +3220,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "143 ハンドクラップ。手拍子",
-			"volume": 1
+			"memo": "手拍子",
+			"volume": 1,
+			"name": "ハンドクラップ"
 		},
 		"144_pcm_tambourine": {
 			"source": "pcm",
@@ -3095,8 +3238,9 @@
 				"release": 0.3
 			},
 			"root_pitch": 440,
-			"memo": "144 タンバリン。細かい鈴の付いた輪",
-			"volume": 1
+			"memo": "細かい鈴の付いた輪",
+			"volume": 1,
+			"name": "タンバリン"
 		}
 	},
 	"channels": [

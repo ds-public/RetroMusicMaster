@@ -1,11 +1,13 @@
 """preset_tones に置いたプリセット音色の索引。"""
 
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
+from typing import Any
 
 from retro_music_master.issues import IssueError
 from retro_music_master.json_text import parse
-from retro_music_master.song.folder import tone_name
+from retro_music_master.song.tone import TONE_EXTENSION, parse_tone, tone_name
 from retro_music_master.storage import read_bytes
 
 PRESET_FOLDER = Path(__file__).resolve().parents[2] / "preset_tones"
@@ -52,3 +54,31 @@ def load_presets(group: str) -> list[Preset]:
     except (IssueError, KeyError, TypeError, ValueError, AttributeError):
         return []
     return sorted(presets, key=lambda preset: preset.number)
+
+
+def display_name(document: dict[str, Any]) -> str:
+    """音色 JSON の内容から、表示名を返す。"""
+    if document["version"] == 1:
+        # 版 1 のプリセット音色の name は、ファイル名と同じだった
+        preset = _preset_files().get(document["name"])
+        current = _read(preset) if preset else None
+        if current and current["tone"] == document["tone"]:
+            return current["name"]
+    return document["name"]
+
+
+@cache
+def _preset_files() -> dict[str, Path]:
+    return {
+        preset.path.name.removesuffix(TONE_EXTENSION): preset.path
+        for group in PRESET_GROUPS
+        for preset in load_presets(group)
+    }
+
+
+@cache
+def _read(path: Path) -> dict[str, Any] | None:
+    try:
+        return parse_tone(read_bytes(path))
+    except IssueError:
+        return None

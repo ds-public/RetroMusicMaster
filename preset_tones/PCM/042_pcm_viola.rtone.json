@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "042_pcm_viola",
+	"version": 2,
+	"name": "ビオラ",
+	"memo": "落ち着いた中域の弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

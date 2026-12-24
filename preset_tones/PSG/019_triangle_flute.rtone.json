@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "019_triangle_flute",
+	"version": 2,
+	"name": "三角波の笛",
+	"memo": "丸く柔らかい笛風の主旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

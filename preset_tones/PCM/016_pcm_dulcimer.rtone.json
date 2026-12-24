@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "016_pcm_dulcimer",
+	"version": 2,
+	"name": "ダルシマー",
+	"memo": "弦を打つ、響きの多い音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

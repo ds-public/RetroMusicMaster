@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "143_pcm_clap",
+	"version": 2,
+	"name": "ハンドクラップ",
+	"memo": "手拍子",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

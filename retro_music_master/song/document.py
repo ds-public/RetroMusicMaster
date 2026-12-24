@@ -32,6 +32,7 @@ from retro_music_master.song.fields import (
     REQUIRED,
     SONG_FIELDS,
     SONG_NAMES,
+    TONE_NAME,
     TRACK_FIELDS,
     UNITS,
     VERSION,
@@ -415,7 +416,7 @@ class Checker:
     def _tone(self, value: Any, number: int) -> dict[str, str]:
         path = f"tones.{number}"
         names = ("id", "file", "sha256")
-        if not self.keys(names, value, path):
+        if not self.keys((*names, "name", "label"), value, path):
             return {}
         missing = [name for name in names if name not in value]
         for name in missing:
@@ -431,7 +432,11 @@ class Checker:
             expected = tone_file_name(value["id"], digest)
             message = f"「{path}.file」は「{expected}」にしてください。"
             self.report("out_of_range", f"{path}.file", message, allowed=expected)
-        return {name: value[name] for name in names}
+        # label は、表示名の項目を name に揃える前に保存した曲に残っている
+        shown = value.get("name", value.get("label"))
+        name = self.value(TONE_NAME, shown, f"{path}.name")
+        named = {} if name is None else {"name": name}
+        return {"id": value["id"], **named, "file": value["file"], "sha256": digest}
 
     def track(self, value: Any, path: str) -> Track:
         """トラックを調べる。ID が正しければ、以後の場所は ID で示す。"""

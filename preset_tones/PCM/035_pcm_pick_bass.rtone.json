@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "035_pcm_pick_bass",
+	"version": 2,
+	"name": "ピックベース",
+	"memo": "輪郭のはっきりした低音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

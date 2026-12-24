@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "054_pcm_voice_oohs",
+	"version": 2,
+	"name": "合唱「ウー」",
+	"memo": "口をすぼめた柔らかい声の合唱",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

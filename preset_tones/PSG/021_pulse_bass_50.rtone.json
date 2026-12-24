@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "021_pulse_bass_50",
+	"version": 2,
+	"name": "矩形波ベース 50%",
+	"memo": "太く重い低音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

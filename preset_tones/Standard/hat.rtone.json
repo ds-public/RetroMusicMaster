@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "hat",
+	"version": 2,
+	"name": "クローズハイハット",
+	"memo": "ドラム用の閉じたハイハット。音高なし",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

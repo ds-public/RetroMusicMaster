@@ -103,7 +103,8 @@ def make():
         values = {
             "envelope": dict(zip(("attack", "decay", "sustain", "release"), envelope, strict=True)),
             "root_pitch": round(root, 3),
-            "memo": f"{number:03d} {entries[number][1]}。{entries[number][3]}",
+            "name": entries[number][1],
+            "memo": entries[number][3],
             **options,
         }
         if loop:

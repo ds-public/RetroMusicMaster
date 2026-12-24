@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "109_pcm_kalimba",
+	"version": 2,
+	"name": "カリンバ",
+	"memo": "親指ではじく金属の板",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

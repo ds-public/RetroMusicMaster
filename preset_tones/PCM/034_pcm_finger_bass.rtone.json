@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "034_pcm_finger_bass",
+	"version": 2,
+	"name": "フィンガーベース",
+	"memo": "標準の電気ベース",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

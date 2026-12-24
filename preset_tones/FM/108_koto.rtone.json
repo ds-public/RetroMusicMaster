@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "108_koto",
+	"version": 2,
+	"name": "琴",
+	"memo": "澄んで伸びる和の弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

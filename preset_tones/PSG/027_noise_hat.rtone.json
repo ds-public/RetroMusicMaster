@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "027_noise_hat",
+	"version": 2,
+	"name": "クローズハイハット",
+	"memo": "閉じたハイハット。音高なし",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

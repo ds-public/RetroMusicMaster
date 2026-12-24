@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "075_recorder",
+	"version": 2,
+	"name": "リコーダー",
+	"memo": "素朴でまっすぐな笛",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

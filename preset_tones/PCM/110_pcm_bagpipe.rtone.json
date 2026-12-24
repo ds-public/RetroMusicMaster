@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "110_pcm_bagpipe",
+	"version": 2,
+	"name": "バグパイプ",
+	"memo": "途切れず鳴る鋭いリード",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

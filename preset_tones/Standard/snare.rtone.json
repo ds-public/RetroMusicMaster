@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "snare",
+	"version": 2,
+	"name": "スネア",
+	"memo": "ドラム用。pitch は G3 前後",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

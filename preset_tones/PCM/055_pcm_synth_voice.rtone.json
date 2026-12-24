@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "055_pcm_synth_voice",
+	"version": 2,
+	"name": "シンセボイス",
+	"memo": "人の声を思わせる柔らかい電子音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

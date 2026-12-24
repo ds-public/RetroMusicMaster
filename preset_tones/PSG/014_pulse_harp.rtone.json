@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "014_pulse_harp",
+	"version": 2,
+	"name": "ハープ風",
+	"memo": "はじいて長く消える",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

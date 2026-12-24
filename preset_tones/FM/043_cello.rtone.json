@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "043_cello",
+	"version": 2,
+	"name": "チェロ",
+	"memo": "深く豊かな低い弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

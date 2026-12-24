@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "010_glockenspiel",
+	"version": 2,
+	"name": "グロッケン",
+	"memo": "硬く輝く鉄琴",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

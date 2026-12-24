@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "011_pcm_music_box",
+	"version": 2,
+	"name": "オルゴール",
+	"memo": "金属の歯をはじく、余韻のある音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

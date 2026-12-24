@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "039_pcm_synth_bass_1",
+	"version": 2,
+	"name": "シンセベース 1",
+	"memo": "明るさが素早く閉じる低音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

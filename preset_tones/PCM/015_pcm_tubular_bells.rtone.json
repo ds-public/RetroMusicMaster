@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "015_pcm_tubular_bells",
+	"version": 2,
+	"name": "チューブラーベル",
+	"memo": "教会の鐘のような、長い余韻",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

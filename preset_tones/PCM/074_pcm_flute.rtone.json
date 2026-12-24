@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "074_pcm_flute",
+	"version": 2,
+	"name": "フルート",
+	"memo": "柔らかく澄んだ笛",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

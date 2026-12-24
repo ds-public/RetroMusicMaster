@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "028_pcm_clean_guitar",
+	"version": 2,
+	"name": "クリーンギター",
+	"memo": "澄んだ電気ギター。分散和音向き",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

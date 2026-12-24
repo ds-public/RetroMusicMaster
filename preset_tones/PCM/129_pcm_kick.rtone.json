@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "129_pcm_kick",
+	"version": 2,
+	"name": "バスドラム",
+	"memo": "ドラムセットの低い太鼓",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

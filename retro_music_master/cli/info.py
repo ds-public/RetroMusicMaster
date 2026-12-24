@@ -103,6 +103,8 @@ def _overview() -> dict[str, Any]:
             "このツールでは音色を作らない。",
             "level_db": "音色ごとに元の音量が違う。import-tone の結果の level_db（C4 を最大の強さで"
             "鳴らした音量）を比べ、小さい音色のトラックは volume を上げる。",
+            "name": "画面に示す名前。音色 JSON の name を使い、edit の set_tone_name で曲ごとに変えられる。"
+            "memo は音色 JSON の説明。割り当てには、いつも音色 ID を使う",
             "presets": {
                 "index": str(PRESET_INDEX),
                 "groups": PRESET_GROUPS,

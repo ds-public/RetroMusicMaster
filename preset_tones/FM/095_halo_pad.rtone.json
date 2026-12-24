@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "095_halo_pad",
+	"version": 2,
+	"name": "ハローパッド",
+	"memo": "ぼんやりと輝く持続音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

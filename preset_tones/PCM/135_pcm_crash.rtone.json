@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "135_pcm_crash",
+	"version": 2,
+	"name": "クラッシュシンバル",
+	"memo": "区切りに鳴らす大きなシンバル",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

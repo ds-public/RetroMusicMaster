@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "066_pcm_alto_sax",
+	"version": 2,
+	"name": "アルトサックス",
+	"memo": "張りのあるサックス",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

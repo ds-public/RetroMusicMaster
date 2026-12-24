@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "040_synth_bass_2",
+	"version": 2,
+	"name": "シンセベース 2",
+	"memo": "太く持続する低音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

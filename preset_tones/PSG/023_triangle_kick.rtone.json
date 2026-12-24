@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "023_triangle_kick",
+	"version": 2,
+	"name": "バスドラム",
+	"memo": "三角波の短い低音。A1 前後で鳴らす",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

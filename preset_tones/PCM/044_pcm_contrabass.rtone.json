@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "044_pcm_contrabass",
+	"version": 2,
+	"name": "コントラバス",
+	"memo": "弓で弾く最も低い弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

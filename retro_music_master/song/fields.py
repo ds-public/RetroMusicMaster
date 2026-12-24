@@ -234,6 +234,9 @@ TRACK_FIELDS: dict[str, dict[str, Field]] = {
     },
 }
 
+# 登録した音色の表示名。付けていない場合は、曲に書かない
+TONE_NAME = Text(None, "音色の表示名。null は、音色 JSON の name", name=True, optional=True)
+
 # ツールが管理する楽曲の項目
 MANAGED_FIELDS: dict[str, Field] = {
     "revision": Number(1, _MAXIMUM_COUNTER, REQUIRED, "更新番号", integer=True),

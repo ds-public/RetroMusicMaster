@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "063_pcm_synth_brass_1",
+	"version": 2,
+	"name": "シンセブラス 1",
+	"memo": "明るく開く電子的な金管",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

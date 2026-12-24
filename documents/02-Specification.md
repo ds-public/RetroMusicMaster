@@ -84,7 +84,7 @@ stage1/
 
 参照元は別リポジトリ RetroSoundMaster の `documents/08-ToneFormat.md`、`packages/retro_synth/src/retro_synth/schema/retro_tone.schema.json` と、音源別の定義を含む `documents/02-Specification.md`、`documents/04-EditFormat.md`。以下は版 1 の要点。実行時に隣接リポジトリの存在を前提としない。
 
-- 1 音色につき 1 個の `.rtone.json`。UTF-8（BOM なし）、LF。必須項目は `format`（`retro_tone`）、`version`（1）、`name`、`reference`、`pitch_mode`、`tone`。未知の項目や未対応の版はエラーとする。
+- 1 音色につき 1 個の `.rtone.json`。UTF-8（BOM なし）、LF。必須項目は `format`（`retro_tone`）、`version`（1 か 2）、`name`、`memo`（版 2 だけ）、`reference`、`pitch_mode`、`tone`。未知の項目や未対応の版はエラーとする。
 - スキーマ検証に加え、再生範囲とループの開始・終了、サンプル長とビット深度の整合、10 秒の上限、音源設定と音高区分の一致を検証する。
 - A4 を 440 Hz とする十二平均律を使う。ノイズの細かさと FM の固定周波数は鍵盤に追従させない。
 - 音色内の音量とエンベロープは値の 2 乗を振幅とする。加算合成の倍音比は例外。単一音色の振幅超過は音色ごとの固定倍率で抑える。鍵を離した時点から release（dx7 では第 4 段階）に入る。

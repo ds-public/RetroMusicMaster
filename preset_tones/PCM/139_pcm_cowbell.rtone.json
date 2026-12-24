@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "139_pcm_cowbell",
+	"version": 2,
+	"name": "カウベル",
+	"memo": "鈍い金属の鐘",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

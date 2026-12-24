@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "002_bright_piano",
+	"version": 2,
+	"name": "明るいピアノ",
+	"memo": "倍音が多く、混ざっても埋もれない",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

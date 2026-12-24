@@ -5,7 +5,7 @@ from numpy.typing import NDArray
 from PySide6.QtGui import QColor, QImage, QPainter, QPalette
 from PySide6.QtWidgets import QWidget
 
-from retro_music_master.gui.state import KEYS
+from retro_music_master.gui.state import KEYS, State
 from retro_music_master.song.pitch import HIGHEST_NOTE
 
 # 色の見え方の違いがあっても区別しやすいよう、明るさも変えて並べる
@@ -19,6 +19,12 @@ BLACK_KEYS = (1, 3, 6, 8, 10)
 def track_color(index: int) -> QColor:
     """トラックごとの色を返す。"""
     return QColor.fromHsl(*_HUES[index % len(_HUES)])
+
+
+def drum_color(state: State) -> QColor:
+    """同時編集のドラムのトラックの色を返す。"""
+    names = [track["id"] for track in state.song["tracks"]]
+    return track_color(names.index(state.drum_id))
 
 
 def base_color(widget: QWidget) -> QColor:

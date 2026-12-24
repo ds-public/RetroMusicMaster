@@ -97,7 +97,7 @@ class Editor:
         tones.update({tone.entry["id"]: tone for tone in draft.tones})
         # 控えの後で差し替えられた音色は、登録の内容と合わないため使わない
         entries = {tone["id"]: tone for tone in draft.song["tones"]}
-        tones = {name: tone for name, tone in tones.items() if entries.get(name) == tone.entry}
+        tones = {name: tone for name, tone in tones.items() if entries.get(name, {}).get("file") == tone.entry["file"]}
         problems = {
             name: Issue(
                 "tone_unavailable",

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "005_pcm_epiano_1",
+	"version": 2,
+	"name": "エレクトリックピアノ 1",
+	"memo": "柔らかい電気ピアノ。和音向き",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

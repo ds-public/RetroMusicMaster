@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "130_pcm_snare",
+	"version": 2,
+	"name": "スネアドラム",
+	"memo": "響き線の鳴る小太鼓",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

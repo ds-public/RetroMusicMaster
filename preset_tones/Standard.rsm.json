@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"memo": "例の曲に使う音色",
 	"tones": {
 		"lead": {
@@ -16,7 +16,9 @@
 				"rate": 5.5,
 				"depth": 0.12,
 				"delay": 0.25
-			}
+			},
+			"name": "リード",
+			"memo": "矩形波の主旋律"
 		},
 		"echo": {
 			"source": "psg",
@@ -26,7 +28,9 @@
 				"decay": 0.2,
 				"sustain": 0.4,
 				"release": 0.15
-			}
+			},
+			"name": "エコー",
+			"memo": "細い矩形波。分散和音や副旋律"
 		},
 		"pad": {
 			"source": "wavetable",
@@ -35,7 +39,9 @@
 				"decay": 0.3,
 				"sustain": 0.7,
 				"release": 0.35
-			}
+			},
+			"name": "パッド",
+			"memo": "柔らかい持続音。和音"
 		},
 		"bass": {
 			"source": "opn",
@@ -82,7 +88,9 @@
 						"sustain_decay": 0.8
 					}
 				}
-			]
+			],
+			"name": "ベース",
+			"memo": "FM の低音"
 		},
 		"bell": {
 			"source": "dx7",
@@ -138,7 +146,9 @@
 						"levels": [ 1, 0.5, 0, 0 ]
 					}
 				}
-			]
+			],
+			"name": "ベル",
+			"memo": "FM の鐘。余韻が長い"
 		},
 		"kick": {
 			"source": "opl2",
@@ -161,7 +171,9 @@
 						"release": 0.05
 					}
 				}
-			]
+			],
+			"name": "バスドラム",
+			"memo": "ドラム用。pitch は A1 前後"
 		},
 		"snare": {
 			"source": "psg",
@@ -173,7 +185,9 @@
 				"decay": 0.16,
 				"sustain": 0,
 				"release": 0.08
-			}
+			},
+			"name": "スネア",
+			"memo": "ドラム用。pitch は G3 前後"
 		},
 		"hat": {
 			"source": "psg",
@@ -185,7 +199,9 @@
 				"decay": 0.05,
 				"sustain": 0,
 				"release": 0.02
-			}
+			},
+			"name": "クローズハイハット",
+			"memo": "ドラム用の閉じたハイハット。音高なし"
 		},
 		"open_hat": {
 			"source": "psg",
@@ -197,7 +213,9 @@
 				"decay": 0.3,
 				"sustain": 0,
 				"release": 0.2
-			}
+			},
+			"name": "オープンハイハット",
+			"memo": "ドラム用の開いたハイハット。音高なし"
 		}
 	},
 	"channels": []

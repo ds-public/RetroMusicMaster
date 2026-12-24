@@ -80,7 +80,7 @@ def test_dialogs(window):
     dialogs = [
         SongDialog(window, state),
         *(ExpressionDialog(window, state, track) for track in tracks),
-        KeysDialog(window, drum, [tone["id"] for tone in state.song["tones"]]),
+        KeysDialog(window, drum, state.tone_names),
         FolderDialog(window, "保存", "曲", window._session.folder),
         PatternDialog(window, state, PatternChoice()),
         ExportDialog(window, state.content, window._session.path, window._settings),

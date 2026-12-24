@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "077_pcm_blown_bottle",
+	"version": 2,
+	"name": "ボトルブロー",
+	"memo": "瓶の口を吹く、息の多い音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

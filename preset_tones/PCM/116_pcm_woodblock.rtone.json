@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "116_pcm_woodblock",
+	"version": 2,
+	"name": "ウッドブロック",
+	"memo": "短く乾いた木の音。A4 で素材のままの高さ",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

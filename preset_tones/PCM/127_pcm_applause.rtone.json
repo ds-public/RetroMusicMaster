@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "127_pcm_applause",
+	"version": 2,
+	"name": "拍手",
+	"memo": "大勢の拍手。伸ばして使う",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

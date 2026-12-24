@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "103_pcm_echoes",
+	"version": 2,
+	"name": "エコー",
+	"memo": "素材の中で 5 回繰り返して消える音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

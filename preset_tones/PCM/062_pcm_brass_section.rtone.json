@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "062_pcm_brass_section",
+	"version": 2,
+	"name": "ブラスセクション",
+	"memo": "厚い金管の合奏",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

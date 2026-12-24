@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "088_bass_lead",
+	"version": 2,
+	"name": "ベースリード",
+	"memo": "低音を重ねた太い主旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

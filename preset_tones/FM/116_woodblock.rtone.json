@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "116_woodblock",
+	"version": 2,
+	"name": "ウッドブロック",
+	"memo": "短く乾いた木の音。C5 前後で鳴らす",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

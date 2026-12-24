@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "056_pcm_orchestra_hit",
+	"version": 2,
+	"name": "オーケストラヒット",
+	"memo": "合奏が一斉に鳴る、短く強い一撃",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

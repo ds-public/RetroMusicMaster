@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "119_pcm_synth_drum",
+	"version": 2,
+	"name": "シンセドラム",
+	"memo": "電子的なタム。A4 で素材のままの高さ",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "031_distortion_guitar",
+	"version": 2,
+	"name": "ディストーションギター",
+	"memo": "激しく歪んだギター。単音か 5 度で使う",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

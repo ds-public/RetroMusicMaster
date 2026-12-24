@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "025_noise_snare",
+	"version": 2,
+	"name": "スネア",
+	"memo": "胴の鳴りを混ぜたスネア。G3 前後で鳴らす",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

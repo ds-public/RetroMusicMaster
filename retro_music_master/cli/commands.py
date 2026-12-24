@@ -53,13 +53,14 @@ from retro_music_master.song.folder import (
     import_tone,
     load_song,
     load_tones,
-    tone_name,
+    tone_names,
     update_song,
     with_tone,
 )
 from retro_music_master.song.operations import Edited, apply_operations
 from retro_music_master.song.paths import locate
 from retro_music_master.song.patterns import Placed, load_patterns, place_pattern
+from retro_music_master.song.tone import tone_name
 from retro_music_master.song.pitch import note_name
 from retro_music_master.song.timing import Meters, Tempos
 from retro_music_master.storage import check_destination, read_bytes
@@ -148,10 +149,15 @@ def import_tone_file(options: argparse.Namespace) -> Outcome:
         return Change(song, tuple(tones))
 
     song = update_song(path, options.revision, change, options.dry_run)
+    names = tone_names(song, {tone.entry["id"]: tone for tone in tones})
     result = {
         **_saved(path, song, options),
         "tones": [
-            {**_tone_summary(tone.entry, tone), "level_db": tone_level(tone)} for tone in tones
+            {
+                **_tone_summary(tone.entry, tone, names[tone.entry["id"]]),
+                "level_db": tone_level(tone),
+            }
+            for tone in tones
         ],
         "replaced": options.replace,
     }
@@ -584,18 +590,21 @@ def _duration(song: Song) -> float:
 
 
 def _tone_list(song: Song, tones: dict[str, Tone]) -> list[dict[str, Any]]:
-    return [_tone_summary(entry, tones.get(entry["id"])) for entry in song["tones"]]
+    names = tone_names(song, tones)
+    return [
+        _tone_summary(entry, tones.get(entry["id"]), names[entry["id"]]) for entry in song["tones"]
+    ]
 
 
-def _tone_summary(entry: dict[str, str], tone: Tone | None) -> dict[str, Any]:
-    summary: dict[str, Any] = {"id": entry["id"], "file": entry["file"]}
+def _tone_summary(entry: dict[str, str], tone: Tone | None, name: str) -> dict[str, Any]:
+    summary: dict[str, Any] = {"id": entry["id"], "name": name, "file": entry["file"]}
     if tone is None:
         return {**summary, "available": False}
     document = tone.document
     return {
         **summary,
         "available": True,
-        "name": document["name"],
+        "memo": document.get("memo", ""),
         "source": document["tone"]["source"],
         "pitch_mode": document["pitch_mode"],
         # 使える音色の曲線と、その元の値

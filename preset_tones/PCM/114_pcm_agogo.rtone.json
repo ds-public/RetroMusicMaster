@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "114_pcm_agogo",
+	"version": 2,
+	"name": "アゴゴ",
+	"memo": "高低 2 つの金属の鐘。C5 前後で鳴らす",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

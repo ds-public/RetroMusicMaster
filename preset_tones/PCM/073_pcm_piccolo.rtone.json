@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "073_pcm_piccolo",
+	"version": 2,
+	"name": "ピッコロ",
+	"memo": "高く鋭い笛",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

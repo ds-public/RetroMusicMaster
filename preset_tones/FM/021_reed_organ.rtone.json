@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "021_reed_organ",
+	"version": 2,
+	"name": "リードオルガン",
+	"memo": "素朴な足踏みオルガン",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

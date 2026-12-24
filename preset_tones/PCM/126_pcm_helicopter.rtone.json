@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "126_pcm_helicopter",
+	"version": 2,
+	"name": "ヘリコプター",
+	"memo": "回転翼の音。伸ばして使う",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

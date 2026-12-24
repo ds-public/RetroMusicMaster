@@ -4,9 +4,10 @@ from pathlib import Path
 
 from retro_music_master.issues import IssueError
 from retro_music_master.song.document import Song, new_song
-from retro_music_master.song.folder import TONE_EXTENSION, Tone, import_tone
+from retro_music_master.song.folder import Tone, import_tone
 from retro_music_master.song.operations import apply_operations
 from retro_music_master.song.presets import PRESET_FOLDER
+from retro_music_master.song.tone import TONE_EXTENSION
 
 # ドラムのトラックを加えたときの、鍵の割り当て
 DRUM_KEYS = (

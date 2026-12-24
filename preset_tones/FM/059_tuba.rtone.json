@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "059_tuba",
+	"version": 2,
+	"name": "チューバ",
+	"memo": "丸く重い低音の金管",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

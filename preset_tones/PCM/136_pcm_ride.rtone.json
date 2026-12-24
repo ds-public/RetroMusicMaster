@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "136_pcm_ride",
+	"version": 2,
+	"name": "ライドシンバル",
+	"memo": "刻みに使うシンバル",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

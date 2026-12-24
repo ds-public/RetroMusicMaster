@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "123_pcm_seashore",
+	"version": 2,
+	"name": "波の音",
+	"memo": "寄せては返す波。伸ばして使う",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

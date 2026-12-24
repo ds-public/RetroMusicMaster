@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "036_pcm_fretless_bass",
+	"version": 2,
+	"name": "フレットレスベース",
+	"memo": "滑らかに伸びる低音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

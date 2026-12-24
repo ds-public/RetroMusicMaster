@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "051_pcm_synth_strings_1",
+	"version": 2,
+	"name": "シンセストリングス 1",
+	"memo": "電子的で明るい弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

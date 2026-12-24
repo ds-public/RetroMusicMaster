@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "118_pcm_melodic_tom",
+	"version": 2,
+	"name": "メロディックタム",
+	"memo": "音階を付けて並べるタム。A4 で素材のままの高さ",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

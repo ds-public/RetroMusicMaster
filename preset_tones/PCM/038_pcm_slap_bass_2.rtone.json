@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "038_pcm_slap_bass_2",
+	"version": 2,
+	"name": "スラップベース 2",
+	"memo": "弦を引っぱる、鋭い低音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

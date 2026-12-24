@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "bell",
+	"version": 2,
+	"name": "ベル",
+	"memo": "FM の鐘。余韻が長い",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

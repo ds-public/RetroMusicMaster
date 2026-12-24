@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "echo",
+	"version": 2,
+	"name": "エコー",
+	"memo": "細い矩形波。分散和音や副旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

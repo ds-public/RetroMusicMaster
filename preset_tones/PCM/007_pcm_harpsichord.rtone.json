@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "007_pcm_harpsichord",
+	"version": 2,
+	"name": "ハープシコード",
+	"memo": "鋭く細い、弦をはじく鍵盤",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

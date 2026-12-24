@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "045_tremolo_strings",
+	"version": 2,
+	"name": "トレモロストリングス",
+	"memo": "弓を細かく往復させる弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

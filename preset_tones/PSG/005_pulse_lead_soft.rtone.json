@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "005_pulse_lead_soft",
+	"version": 2,
+	"name": "やわらかいリード",
+	"memo": "ゆるやかに立ち上がる主旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

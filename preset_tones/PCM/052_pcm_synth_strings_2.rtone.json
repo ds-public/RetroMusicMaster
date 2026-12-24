@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "052_pcm_synth_strings_2",
+	"version": 2,
+	"name": "シンセストリングス 2",
+	"memo": "電子的で柔らかい弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

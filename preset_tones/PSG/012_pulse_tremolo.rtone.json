@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "012_pulse_tremolo",
+	"version": 2,
+	"name": "トレモロ",
+	"memo": "音量が細かく揺れる持続音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

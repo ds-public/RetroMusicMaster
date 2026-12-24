@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "003_electric_grand",
+	"version": 2,
+	"name": "エレクトリックグランド",
+	"memo": "硬い打鍵の電気ピアノ",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "009_pcm_celesta",
+	"version": 2,
+	"name": "チェレスタ",
+	"memo": "小さく澄んだ鍵盤の鐘",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

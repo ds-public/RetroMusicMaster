@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "100_pcm_atmosphere",
+	"version": 2,
+	"name": "アトモスフィア",
+	"memo": "弦をはじく音と、後に残る持続音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

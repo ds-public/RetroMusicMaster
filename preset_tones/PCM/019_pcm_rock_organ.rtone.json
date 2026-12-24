@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "019_pcm_rock_organ",
+	"version": 2,
+	"name": "ロックオルガン",
+	"memo": "歪みのある力強いオルガン",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "120_pcm_reverse_cymbal",
+	"version": 2,
+	"name": "リバースシンバル",
+	"memo": "だんだん大きくなる逆回しのシンバル",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

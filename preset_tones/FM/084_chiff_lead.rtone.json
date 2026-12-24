@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "084_chiff_lead",
+	"version": 2,
+	"name": "チフリード",
+	"memo": "出だしに息の音が付く主旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

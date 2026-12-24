@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "029_noise_cymbal",
+	"version": 2,
+	"name": "シンバル",
+	"memo": "長く消えるシンバル。音高なし",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

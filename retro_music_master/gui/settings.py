@@ -26,6 +26,8 @@ class Settings:
     left: str = ""
     loop: bool = True
     others: bool = True
+    # 音色とドラムのトラックを、1 つずつ同時に編集するか
+    dual: bool = False
     # 配色。light か dark とし、空なら Windows の設定に従う
     theme: str = ""
     snap: int = 120

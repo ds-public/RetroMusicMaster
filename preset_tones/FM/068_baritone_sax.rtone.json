@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "068_baritone_sax",
+	"version": 2,
+	"name": "バリトンサックス",
+	"memo": "低くざらついたサックス",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

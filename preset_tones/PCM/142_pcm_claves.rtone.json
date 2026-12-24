@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "142_pcm_claves",
+	"version": 2,
+	"name": "クラベス",
+	"memo": "硬い木の棒を打つ音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

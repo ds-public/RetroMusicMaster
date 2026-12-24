@@ -27,6 +27,7 @@
 - `show` と `analyze` で範囲を絞った場合は、範囲を tick（`range`）と小節・拍（`range_at`）で示す。
 - `import-tone` は、`--input` を繰り返すと、複数の音色を 1 回で登録する。`--id` は `--input` と同じ順に同じ数だけ並べ、すべて省くとファイル名から `.rtone.json` と先頭の番号（`049_` など）を除いたものを使う。1 つでも誤りがあれば何も登録しない。結果は、1 つの場合も `tones` に配列で返す。
 - `import-tone` は、登録済みの ID ならエラーとする。`--replace` を指定すると、指定した音色をすべて差し替え、割り当ては維持する。結果の `level_db` には、C4 を最大の強さで 0.5 秒鳴らした実効値を示し、音色ごとの音量の差を比べられるようにする。`timbre` には、その音色で使える音色の曲線と、点がないときの値を示す。`show` の `tones` も同じとする。
+- `import-tone` と `show` の `tones` の `name` には画面に示す音色の表示名、`memo` には音色 JSON の説明を返す。決め方は[曲 JSON の形式](04-SongFormat.md#音色)に示す。
 - `gui` は起動するだけとし、画面を表示できた時点で結果を返す。
 - `rmm --help` と `rmm --version` も結果を JSON で返す。対話入力は待たない。
 - Git Bash では、`rmm.bat` のパスと引数の両方に空白があると、Windows 側の制約で起動できない。`rmm info` で、空白のない相対パスで呼ぶよう案内する。
@@ -127,6 +128,7 @@ rmm edit stage1\stage1.rmm.json --revision 3 --set melody.volume=0.8 --set n2.pi
 | `edit_curve` | 変化曲線の範囲の中だけを置き換える | `path`、`from`、`to`、`points` |
 | `add_vibrato` | 音程の曲線に、揺れを足す | `track`、`from`、`to`、`depth`（初期値 0.3 半音）、`period`（初期値 160 tick） |
 | `add_slide` | 音程の曲線に、滑り上がりや滑り落ちを足す | `track`、`from`、`to`、`from_semitones`、`to_semitones`（初期値 0） |
+| `set_tone_name` | 音色の表示名を変える。割り当てに使う音色 ID は変わらない。`null` は、音色 JSON の `name` に戻す | `id`、`name` |
 | `remove_tone` | 音色の登録を削除する。使用中ならエラーとする | `id` |
 
 - 「対象」は、`ids`、または `track` と `from`、`to` で指定する。範囲には、`from` 以上 `to` 未満で始まる音符を含める。該当する音符がない場合はエラーとする。

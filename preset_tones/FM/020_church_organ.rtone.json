@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "020_church_organ",
+	"version": 2,
+	"name": "パイプオルガン",
+	"memo": "重ねた管の荘厳な響き",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

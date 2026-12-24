@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "078_pcm_shakuhachi",
+	"version": 2,
+	"name": "尺八",
+	"memo": "強い息の出だしと揺れのある和の笛",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

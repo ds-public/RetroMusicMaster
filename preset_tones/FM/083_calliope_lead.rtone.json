@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "083_calliope_lead",
+	"version": 2,
+	"name": "カリオペリード",
+	"memo": "蒸気オルガン風の笛の主旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

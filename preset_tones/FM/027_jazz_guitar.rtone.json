@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "027_jazz_guitar",
+	"version": 2,
+	"name": "ジャズギター",
+	"memo": "丸くこもったギター",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

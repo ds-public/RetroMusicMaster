@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "081_square_lead",
+	"version": 2,
+	"name": "矩形波リード",
+	"memo": "空洞のある電子的な主旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

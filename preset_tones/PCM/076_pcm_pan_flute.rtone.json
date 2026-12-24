@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "076_pcm_pan_flute",
+	"version": 2,
+	"name": "パンフルート",
+	"memo": "息の出だしが目立つ民族の笛",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

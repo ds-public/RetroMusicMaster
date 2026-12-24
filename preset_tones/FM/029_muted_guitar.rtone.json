@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "029_muted_guitar",
+	"version": 2,
+	"name": "ミュートギター",
+	"memo": "弦を押さえて刻む短い音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

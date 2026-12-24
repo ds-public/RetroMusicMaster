@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "101_pcm_brightness",
+	"version": 2,
+	"name": "ブライトネス",
+	"memo": "明るく輝く鐘と持続音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

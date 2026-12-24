@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "006_pulse_lead_short",
+	"version": 2,
+	"name": "歯切れのよいリード",
+	"memo": "短く減衰する、跳ねる主旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

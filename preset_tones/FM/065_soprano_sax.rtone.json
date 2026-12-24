@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "065_soprano_sax",
+	"version": 2,
+	"name": "ソプラノサックス",
+	"memo": "細く伸びるサックス",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

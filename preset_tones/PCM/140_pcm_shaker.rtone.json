@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "140_pcm_shaker",
+	"version": 2,
+	"name": "シェイカー",
+	"memo": "粒を振る短い音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "137_pcm_tom",
+	"version": 2,
+	"name": "タム",
+	"memo": "ドラムセットのタム。高さを変えて並べる",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

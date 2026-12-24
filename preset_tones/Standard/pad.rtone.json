@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "pad",
+	"version": 2,
+	"name": "パッド",
+	"memo": "柔らかい持続音。和音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

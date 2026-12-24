@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "048_pcm_timpani",
+	"version": 2,
+	"name": "ティンパニ",
+	"memo": "音階のある大太鼓。A2 前後で鳴らす",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "113_tinkle_bell",
+	"version": 2,
+	"name": "ティンクルベル",
+	"memo": "小さな鈴",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "024_pcm_bandoneon",
+	"version": 2,
+	"name": "バンドネオン",
+	"memo": "暗く厚みのあるリード",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

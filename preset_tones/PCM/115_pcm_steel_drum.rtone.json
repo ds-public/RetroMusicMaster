@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "115_pcm_steel_drum",
+	"version": 2,
+	"name": "スチールドラム",
+	"memo": "南国の音階のある金属打楽器",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

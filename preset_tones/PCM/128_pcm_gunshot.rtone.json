@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "128_pcm_gunshot",
+	"version": 2,
+	"name": "銃声",
+	"memo": "1 発の銃声",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

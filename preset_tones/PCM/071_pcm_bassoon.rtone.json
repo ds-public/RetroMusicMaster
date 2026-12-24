@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "071_pcm_bassoon",
+	"version": 2,
+	"name": "ファゴット",
+	"memo": "おどけた低音の木管",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

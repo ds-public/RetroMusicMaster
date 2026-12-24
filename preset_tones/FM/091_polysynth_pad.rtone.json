@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "091_polysynth_pad",
+	"version": 2,
+	"name": "ポリシンセ",
+	"memo": "明るく厚い電子の和音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

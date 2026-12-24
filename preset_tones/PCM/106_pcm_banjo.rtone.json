@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "106_pcm_banjo",
+	"version": 2,
+	"name": "バンジョー",
+	"memo": "乾いて短い弦",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

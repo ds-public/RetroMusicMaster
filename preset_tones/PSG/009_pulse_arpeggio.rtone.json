@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "009_pulse_arpeggio",
+	"version": 2,
+	"name": "分散和音",
+	"memo": "細く短い、速い分散和音向き",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

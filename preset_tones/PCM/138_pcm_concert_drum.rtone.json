@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "138_pcm_concert_drum",
+	"version": 2,
+	"name": "コンサートバスドラム",
+	"memo": "吹奏楽や管弦楽の大太鼓",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

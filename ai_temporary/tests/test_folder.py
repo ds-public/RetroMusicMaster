@@ -318,7 +318,7 @@ def _broken_tones():
     yield "format", {**lead, "format": "x"}
     yield "version", {**lead, "version": 2}
     yield "extra", {**lead, "extra": 1}
-    yield "name", {**lead, "name": "a.b"}
+    yield "name", {**lead, "name": "a\nb"}
     yield "reference", {**lead, "reference": {"note": "A4", "frequency": 442}}
     yield "pitch_mode", {**lead, "pitch_mode": "unpitched"}
     yield "mode_type", {**lead, "pitch_mode": []}

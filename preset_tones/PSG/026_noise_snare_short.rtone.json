@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "026_noise_snare_short",
+	"version": 2,
+	"name": "スネア（短い）",
+	"memo": "ノイズだけの乾いたスネア。音高なし",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

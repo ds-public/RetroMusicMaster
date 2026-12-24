@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "097_pcm_rain",
+	"version": 2,
+	"name": "レイン",
+	"memo": "雨粒のような出だしと、消えていく余韻",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

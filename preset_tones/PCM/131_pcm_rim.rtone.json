@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "131_pcm_rim",
+	"version": 2,
+	"name": "リムショット",
+	"memo": "小太鼓の縁を打つ短い音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

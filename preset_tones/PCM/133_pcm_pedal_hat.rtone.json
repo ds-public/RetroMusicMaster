@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "133_pcm_pedal_hat",
+	"version": 2,
+	"name": "ペダルハイハット",
+	"memo": "足で閉じるハイハット",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

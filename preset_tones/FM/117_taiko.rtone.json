@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "117_taiko",
+	"version": 2,
+	"name": "太鼓",
+	"memo": "腹に響く和太鼓。A1 前後で鳴らす",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

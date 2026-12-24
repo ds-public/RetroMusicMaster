@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "018_pcm_percussive_organ",
+	"version": 2,
+	"name": "パーカッシブオルガン",
+	"memo": "出だしに打つ音が付くオルガン",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

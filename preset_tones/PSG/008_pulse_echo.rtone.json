@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "008_pulse_echo",
+	"version": 2,
+	"name": "エコー風",
+	"memo": "小さく余韻を残す、主旋律の影",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -43,7 +43,7 @@ RetroMusicMaster は、PSG、SSG、FM、PCM を使った 8～16 ビット風の�
 2. `rmm info`、`rmm info song`、`rmm info operations` で曲の書き方を確かめる。
 3. `rmm work begin "作業の内容"` で画面の操作を止める。既存の曲を直す場合も、直す前に行う。曲の雰囲気と編成を決め、`rmm create Output/{曲名}/{曲名}.rmm.json` で曲を作る。保存先は[曲と出力ファイルの保存先](#曲と出力ファイルの保存先)に従う。
 4. 次の順に索引（`preset_tones.json`）を検索し、使えるプリセット音色を `rmm import-tone` で登録する。登録すると、曲フォルダ内の `tones/` にコピーされる。
-   1. `preset_tones/`（このリポジトリ。`Standard`、`PSG`、`FM`、`PCM` の 4 つに分ける。索引の項目は [RetroSoundMaster のプリセット音色](../RetroSoundMaster/AGENTS.md#プリセット音色)と同じものに、画面で使う `number` と `label` を加える。管理の規則は [GUI 仕様](documents/06-GUI.md#プリセット音色)に示す）
+   1. `preset_tones/`（このリポジトリ。`Standard`、`PSG`、`FM`、`PCM` の 4 つに分ける。索引の項目は [RetroSoundMaster のプリセット音色](../RetroSoundMaster/AGENTS.md#プリセット音色)と同じものに、画面で使う `number` を加える。管理の規則は [GUI 仕様](documents/06-GUI.md#プリセット音色)に示す）
    2. `../RetroSoundMaster/preset_tones/`
 5. 合うものがない音色だけを、マニュアルの手順で作って登録する。音色の編集元は、曲のフォルダに `曲名.rsm.json` として残す。作り終えたら `rsm work end` で、RetroSoundMaster の画面の操作を戻す。
 6. 曲を作り、`rmm analyze` で確かめる。音色が曲に合わなければ、別のプリセット音色か、編集元を直した音色に `--replace` で差し替える。

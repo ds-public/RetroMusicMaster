@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "080_pcm_ocarina",
+	"version": 2,
+	"name": "オカリナ",
+	"memo": "丸く温かい土笛",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

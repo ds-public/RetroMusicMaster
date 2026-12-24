@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "049_pcm_strings",
+	"version": 2,
+	"name": "ストリングス",
+	"memo": "厚みのある弦の合奏。16 ビット機の定番",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

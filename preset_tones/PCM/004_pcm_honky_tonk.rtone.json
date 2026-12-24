@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "004_pcm_honky_tonk",
+	"version": 2,
+	"name": "ホンキートンク",
+	"memo": "調律のずれた酒場のピアノ",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

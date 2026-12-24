@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "089_new_age_pad",
+	"version": 2,
+	"name": "ニューエイジパッド",
+	"memo": "鐘の出だしと柔らかい持続音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

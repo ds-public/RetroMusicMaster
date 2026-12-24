@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "053_pcm_choir_aahs",
+	"version": 2,
+	"name": "合唱「アー」",
+	"memo": "口を開いた声の合唱",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

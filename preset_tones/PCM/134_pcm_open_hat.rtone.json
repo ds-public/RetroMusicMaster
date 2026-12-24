@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "134_pcm_open_hat",
+	"version": 2,
+	"name": "オープンハイハット",
+	"memo": "開いたハイハット",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -34,10 +34,16 @@ from retro_music_master.gui.session import Choice
 from retro_music_master.gui.settings import settings_folder
 from retro_music_master.song.folder import load_song
 from retro_music_master.song.operations import apply_operations
+from retro_music_master.song.presets import load_presets
 
 CONTROL = Qt.KeyboardModifier.ControlModifier
 SHIFT = Qt.KeyboardModifier.ShiftModifier
 ACCEPTED = QDialog.DialogCode.Accepted
+
+
+def standard(name):
+    """標準の音色を、ID で選ぶ。"""
+    return next(preset for preset in load_presets("Standard") if preset.name == name)
 
 
 def spot(window, tick, pitch):
@@ -581,9 +587,9 @@ def test_compose_right_after_starting(unsaved, monkeypatch):
     window._session.undo()
     assert len(state.song["tracks"]) == 2 and len(state.song["tones"]) == 1
     window._session.redo()
-    window._tones.register_sample("pad")
+    window._tones.register_sample(standard("pad"))
     assert "pad" in state.content.tones and len(state.song["tones"]) == 6
-    window._tones.register_sample("pad")
+    window._tones.register_sample(standard("pad"))
     assert len(state.song["tones"]) == 6 and "登録済み" in window._notice.text()
     window.toggle_play()
     assert window._engine.status().playing
@@ -647,7 +653,7 @@ def test_recover_an_unsaved_song(unsaved, monkeypatch):
     """保存していない曲も、登録した音色ごと復旧できる。同時に開いた画面の控えとは混ざらない。"""
     folder = settings_folder() / "recovery"
     unsaved._volume.setValue(0.7)
-    unsaved._tones.register_sample("pad")
+    unsaved._tones.register_sample(standard("pad"))
     unsaved._session._write_backup()
     wait(lambda: list(folder.glob("*.recovery.json")))
     unsaved._session._recovery._writer.join()
@@ -1087,8 +1093,10 @@ def test_presets_are_chosen_from_list(unsaved, monkeypatch):
     monkeypatch.setattr(window, "_open_device", lambda: True)
     monkeypatch.setattr(window._engine, "preview", lambda tone: heard.append(tone.entry["id"]))
     menu = [action.text() for action in window._tones._add.menu().actions()]
-    names = ["lead", "echo", "pad", "bass", "bell", "kick", "snare", "hat", "open_hat"]
-    assert [text.partition("　")[0] for text in menu[:9]] == names
+    assert [text.partition("　")[0] for text in menu[:9]] == [
+        "リード", "エコー", "パッド", "ベース", "ベル",
+        "バスドラム", "スネア", "クローズハイハット", "オープンハイハット",
+    ]  # fmt: skip
     assert menu[9:] == ["", "PSG・SSG", "OPN・OPM 風 FM", "PCM", "ファイルから選ぶ…"]
 
     popup = window._tones.open_presets("FM")

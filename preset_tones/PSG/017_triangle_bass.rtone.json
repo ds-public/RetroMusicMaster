@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "017_triangle_bass",
+	"version": 2,
+	"name": "三角波ベース",
+	"memo": "家庭用ゲーム機の標準の低音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

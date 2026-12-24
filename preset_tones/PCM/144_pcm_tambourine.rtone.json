@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "144_pcm_tambourine",
+	"version": 2,
+	"name": "タンバリン",
+	"memo": "細かい鈴の付いた輪",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

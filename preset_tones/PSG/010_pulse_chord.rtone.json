@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "010_pulse_chord",
+	"version": 2,
+	"name": "和音の刻み",
+	"memo": "短く刻む伴奏",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

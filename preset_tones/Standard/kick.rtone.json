@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "kick",
+	"version": 2,
+	"name": "バスドラム",
+	"memo": "ドラム用。pitch は A1 前後",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

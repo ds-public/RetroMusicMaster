@@ -20,6 +20,7 @@ from retro_music_master.gui.painting import (
     BLACK_KEYS,
     NoteLayers,
     accent_color,
+    drum_color,
     shade_color,
     text_color,
     track_color,
@@ -34,6 +35,8 @@ _DRAG_DISTANCE = 4
 _MAXIMUM_OUTLINES = 1000
 # 滑りとレガートの印を描く、見えている音符の数の上限。これより多いと、印は小さくて見分けられない
 _MAXIMUM_MARKS = 3000
+# 同時編集で、下の音色の音符が見えるよう、ドラムの音符の上下に空ける割合
+_DRUM_INSET = 0.2
 _CHANGED = QColor("#f5a524")
 _INVALID = QColor("#e5484d")
 # 反映されない滑りとレガートの色
@@ -61,7 +64,10 @@ class _Drag:
 
 
 class NoteView(Linked):
-    """選択中のトラックを濃く、ほかのトラックを淡く描く。編集できるのは選択中のトラックだけ。"""
+    """編集中のトラックを濃く、ほかのトラックを淡く描く。
+
+    編集できるのは選択中のトラックだけとし、音色とドラムの同時編集では、音色の上にドラムを重ねる。
+    """
 
     hovered = Signal(float, int)
     left = Signal()
@@ -81,7 +87,8 @@ class NoteView(Linked):
         width, height = self.width(), self.height()
         self._draw_rows(painter)
         draw_grid(self, painter, state, view, {"snap": 0.06, "beat": 0.14, "bar": 0.32})
-        painter.drawImage(0, 0, self._draw_notes())
+        for image in self._draw_notes():
+            painter.drawImage(0, 0, image)
         self._draw_marks(painter)
         self._draw_outlines(painter)
         if state.span:
@@ -110,11 +117,20 @@ class NoteView(Linked):
         painter.setPen(QPen(text_color(self), 1.5))
         painter.setBrush(color)
         for note in drag.placements:
-            painter.drawRect(self._area(note.start, note.length, note.pitch))
+            painter.drawRect(
+                self._area(note.start, note.length, note.pitch, self._thin(self._state.track_id))
+            )
 
-    def _area(self, start: int, length: int, pitch: int) -> QRectF:
+    def _area(self, start: int, length: int, pitch: int, thin: bool = False) -> QRectF:
         view = self._view
-        return QRectF(view.x(start), view.y(pitch), length * view.scale, view.key_height - 1)
+        inset = view.key_height * _DRUM_INSET if thin else 0
+        top, height = view.y(pitch) + inset, view.key_height - 1 - inset * 2
+        return QRectF(view.x(start), top, length * view.scale, max(height, 1))
+
+    def _thin(self, identifier: str | None) -> bool:
+        """同時編集のドラムとして、細く描くかを返す。"""
+        editable = self._state.editable
+        return len(editable) == 2 and identifier == editable[1]
 
     def _color(self) -> QColor:
         names = [track["id"] for track in self._state.song["tracks"]]
@@ -122,7 +138,11 @@ class NoteView(Linked):
 
     def _draw_rows(self, painter: QPainter) -> None:
         track, view = self._state.track, self._view
-        drum = track is not None and track["type"] == "drum"
+        rows = self._state.drum_rows
+        drum = track is not None and track["type"] == "drum" and not rows
+        if rows:
+            tint = drum_color(self._state)
+            tint.setAlphaF(0.2)
         assigned = {key["key"] for key in track["keys"]} if track and drum else set()
         for pitch in range(view.pitch_at(self.height()), view.pitch_at(0) + 1):
             area = QRectF(0, view.y(pitch), self.width(), view.key_height)
@@ -131,11 +151,14 @@ class NoteView(Linked):
                     painter.fillRect(area, shade_color(self, 0.16))
             elif pitch % 12 in BLACK_KEYS:
                 painter.fillRect(area, text_color(self, 0.06))
+            if pitch in rows:
+                painter.fillRect(area, tint)
             if pitch % 12 == 0:
                 painter.setPen(text_color(self, 0.2))
                 painter.drawLine(area.bottomLeft(), area.bottomRight())
 
-    def _draw_notes(self) -> QImage:
+    def _draw_notes(self) -> list[QImage]:
+        """音符の絵を、重ねる順に返す。"""
         state, view = self._state, self._view
         ratio = self.devicePixelRatio()
         width, height = round(self.width() * ratio), round(self.height() * ratio)
@@ -145,21 +168,29 @@ class NoteView(Linked):
         if view.key_height * ratio >= 4:
             rows[np.floor(edges[1:]).astype(np.int64) != rows] = -1
         rows[rows >= KEYS] = -1
-        layers = NoteLayers(width)
-        # 淡い音符に隠れないよう、選択中のトラックを最後に重ねる
-        tracks = enumerate(state.song["tracks"])
-        for index, track in sorted(tracks, key=lambda item: item[1]["id"] == state.track_id):
-            selected = track["id"] == state.track_id
-            if selected or state.show_others:
+        layers, upper = NoteLayers(width), NoteLayers(width)
+        # 淡い音符に隠れないよう、編集中のトラックを最後に重ねる
+        editable, tracks = state.editable, enumerate(state.song["tracks"])
+        for index, track in sorted(tracks, key=lambda item: item[1]["id"] in editable):
+            name = track["id"]
+            if name in editable or state.show_others:
                 color = track_color(index)
-                if not selected:
+                if name not in editable:
                     color.setAlphaF(0.3)
-                elif not state.audible(track["id"]):
+                elif not state.audible(name):
                     color.setAlphaF(0.55)
-                self._layer(layers, state.tables[track["id"]], color, selected)
-        return layers.image(rows, ratio)
+                target = upper if self._thin(name) else layers
+                self._layer(target, state.tables[name], color, name == state.track_id)
+        images = [layers.image(rows, ratio)]
+        if len(editable) == 2:
+            thin = rows.copy()
+            if view.key_height * ratio >= 6:
+                place = (edges[:-1] + edges[1:]) / 2 % 1
+                thin[(place < _DRUM_INSET) | (place > 1 - _DRUM_INSET)] = -1
+            images.append(upper.image(thin, ratio))
+        return images
 
-    def _layer(self, layers: NoteLayers, table: NoteTable, color: QColor, editable: bool) -> None:
+    def _layer(self, layers: NoteLayers, table: NoteTable, color: QColor, active: bool) -> None:
         view, ratio = self._view, self.devicePixelRatio()
         numbers = table.within(view.tick, view.tick + view.ticks)
 
@@ -168,7 +199,7 @@ class NoteView(Linked):
             ends = (table.ends[numbers] - view.tick) * view.scale * ratio
             layers.add(starts, ends, table.pitches[numbers], color)
 
-        if not editable or not self._state.selected:
+        if not active or not self._state.selected:
             add(numbers, color)
             return
         plain = table.others(self._state.selected)[numbers]
@@ -182,12 +213,12 @@ class NoteView(Linked):
         """滑りを音符の左端の斜めの線、レガートを前の音符とつなぐ線で示す。"""
         state, view = self._state, self._view
         marks = state.marks
-        if not marks or state.track_id is None:
+        if not marks:
             return
         moving = self._drag is not None and self._drag.moved and self._drag.kind != "band"
         # 反映される指定と、されない指定
         lines: tuple[list[QLineF], list[QLineF]] = ([], [])
-        table = state.tables[state.track_id]
+        table = state.tables[state.editable[0]]
         numbers = table.within(view.tick, view.tick + view.ticks)
         if len(numbers) > _MAXIMUM_MARKS:
             return
@@ -226,16 +257,17 @@ class NoteView(Linked):
         dragging = self._drag is not None and self._drag.moved
         areas: dict[str, list[QRectF]] = {"changed": [], "selected": []}
         for identifier, table in state.tables.items():
-            editable = identifier == state.track_id
-            if not editable and not state.show_others:
+            active = identifier == state.track_id
+            if identifier not in state.editable and not state.show_others:
                 continue
-            if not state.highlighted and not (editable and state.selected):
+            if not state.highlighted and not (active and state.selected):
                 continue
             for number in table.within(view.tick, view.tick + view.ticks):
                 note = table.notes[number]
-                selected = editable and note["id"] in state.selected
+                selected = active and note["id"] in state.selected
                 if selected or note["id"] in state.highlighted:
-                    area = self._area(note["start"], note["length"], note["pitch"])
+                    thin = self._thin(identifier)
+                    area = self._area(note["start"], note["length"], note["pitch"], thin)
                     areas["selected" if selected else "changed"].append(area)
         for name, color in (("changed", _CHANGED), ("selected", text_color(self))):
             if len(areas[name]) <= _MAXIMUM_OUTLINES and not (name == "selected" and dragging):
@@ -252,12 +284,14 @@ class NoteView(Linked):
         tick, pitch = self._view.tick_at(position.x()), self._view.pitch_at(position.y())
         control = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
         shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
-        note = self._note_at(position)
-        if note is None:
+        track, note = self._note_at(position)
+        if track is None or note is None:
             kept = state.selected if shift or control else frozenset()
             state.select(kept)
             self._drag = _Drag("band", position, tick, pitch, kept=kept)
             return
+        # 選べるのは片方のトラックだけのため、もう一方の音符に触れたら、選択を移す
+        state.activate(track)
         if shift:
             state.select(state.selected ^ {note["id"]})
             return
@@ -271,7 +305,7 @@ class NoteView(Linked):
         self.hovered.emit(self._view.tick_at(position.x()), self._view.pitch_at(position.y()))
         drag = self._drag
         if drag is None:
-            note = self._note_at(position)
+            _, note = self._note_at(position)
             on_edge = note is not None and self._on_edge(note, position)
             shape = Qt.CursorShape.SizeHorCursor if on_edge else Qt.CursorShape.ArrowCursor
             self.setCursor(shape)
@@ -305,18 +339,23 @@ class NoteView(Linked):
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
         """空いた場所に音符を加える。"""
-        if event.button() != Qt.MouseButton.LeftButton or self._note_at(event.position()):
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        state = self._state
+        pitch = self._view.pitch_at(event.position().y())
+        track = state.input_track(pitch)
+        # 同時編集では、音色の音符の上にも、ドラムの音符を重ねて置ける
+        if track and state.tables[track].at(self._view.tick_at(event.position().x()), pitch):
             return
         self._drag = None
-        state = self._state
-        if state.track is None:
+        if track is None:
             state.refused.emit("音符を加えるトラックがありません。先にトラックを追加してください。")
             return
         free = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
         unit = 1 if free or not state.snap else state.snap
         # 押した場所を含むマスに置く
         start = int(self._view.tick_at(event.position().x()) // unit * unit)
-        pitch = self._view.pitch_at(event.position().y())
+        state.activate(track)
         note = Placement(start, self._actions.length, pitch, self._actions.velocity)
         if self._actions.add([note]):
             state.sounded.emit(pitch)
@@ -335,10 +374,14 @@ class NoteView(Linked):
         self._view.resize(self.width(), self.height())
         super().resizeEvent(event)
 
-    def _note_at(self, position: QPointF) -> Note | None:
-        table = self._state.tables.get(self._state.track_id or "")
+    def _note_at(self, position: QPointF) -> tuple[str | None, Note | None]:
+        """編集できる音符と、そのトラックを返す。重なっていれば、上のドラムを優先する。"""
         tick, pitch = self._view.tick_at(position.x()), self._view.pitch_at(position.y())
-        return table.at(tick, pitch) if table else None
+        for name in reversed(self._state.editable):
+            note = self._state.tables[name].at(tick, pitch)
+            if note:
+                return name, note
+        return None, None
 
     def _on_edge(self, note: Note, position: QPointF) -> bool:
         right = self._view.x(note["start"] + note["length"])
@@ -386,13 +429,21 @@ class NoteView(Linked):
             self._actions.update(values)
 
     def _select_band(self, drag: _Drag, corner: QPointF) -> None:
-        table = self._state.tables.get(self._state.track_id or "")
-        if table is None:
-            return
+        """範囲の音符を選ぶ。同時編集ではドラムを優先し、選択に加える場合は同じトラックから選ぶ。"""
+        state = self._state
         area = QRectF(drag.origin, corner).normalized()
+        names = (state.track_id,) if drag.kept else reversed(state.editable)
+        for name in names:
+            inside = self._inside(state.tables[name], area)
+            if inside:
+                state.activate(name)
+                state.select(drag.kept | inside)
+                return
+
+    def _inside(self, table: NoteTable, area: QRectF) -> frozenset[str]:
         view = self._view
         numbers = table.within(view.tick_at(area.left()), view.tick_at(area.right()))
         low, high = view.pitch_at(area.bottom()), view.pitch_at(area.top())
         pitches = table.pitches[numbers]
         inside = numbers[(pitches >= low) & (pitches <= high)]
-        self._state.select(drag.kept | {table.notes[number]["id"] for number in inside})
+        return frozenset(table.notes[number]["id"] for number in inside)

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "122_pcm_breath_noise",
+	"version": 2,
+	"name": "ブレスノイズ",
+	"memo": "息を吹く音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "006_epiano_2",
+	"version": 2,
+	"name": "エレクトリックピアノ 2",
+	"memo": "きらびやかな FM 音源の電子ピアノ",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

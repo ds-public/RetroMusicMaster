@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "099_pcm_crystal",
+	"version": 2,
+	"name": "クリスタル",
+	"memo": "きらめく硬い鐘",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

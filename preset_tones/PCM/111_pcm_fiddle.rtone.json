@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "111_pcm_fiddle",
+	"version": 2,
+	"name": "フィドル",
+	"memo": "明るくざらついた民族のバイオリン",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

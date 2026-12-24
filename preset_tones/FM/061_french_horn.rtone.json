@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "061_french_horn",
+	"version": 2,
+	"name": "ホルン",
+	"memo": "柔らかく遠くに響く金管",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

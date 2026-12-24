@@ -5,7 +5,8 @@ import json
 import numpy as np
 import pytest
 
-from retro_music_master.song.folder import import_tone, tone_name
+from retro_music_master.song.folder import import_tone
+from retro_music_master.song.tone import tone_name
 from retro_music_master.song.presets import PRESET_FOLDER, PRESET_GROUPS, PRESET_INDEX, load_presets
 from retro_music_master.synthesis.analysis import tone_level
 from retro_music_master.synthesis.synthesizer import Synthesizer
@@ -37,7 +38,9 @@ def test_names_make_unique_identifiers():
 def test_tone_sounds(item):
     path = PRESET_FOLDER / item["file"]
     tone = import_tone(tone_name(path), path)
-    assert path.name == f"{item['name']}.rtone.json" == f"{tone.document['name']}.rtone.json"
+    assert path.name == f"{item['name']}.rtone.json"
+    # 音色 JSON の名前と説明は、索引に揃える
+    assert (tone.document["name"], tone.document["memo"]) == (item["label"], item["description"])
     if not item["file"].startswith("Standard/"):
         assert item["name"].startswith(f"{item['number']:03d}_")
         # 音量は、一覧から選ぶ音色どうしで揃える

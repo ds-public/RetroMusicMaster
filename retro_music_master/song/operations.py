@@ -41,6 +41,7 @@ from retro_music_master.song.fields import (
     NOTE_FIELDS,
     PHRASE_FIELDS,
     REQUIRED,
+    TONE_NAME,
     TRACK_FIELDS,
     Curve,
     Number,
@@ -494,13 +495,28 @@ class _Editor:
 
     # ---- 音色 ----
 
+    def _registered(self, identifier: Any) -> dict[str, str]:
+        entry = find(self.song["tones"], identifier)
+        if entry is None:
+            names = [tone["id"] for tone in self.song["tones"]]
+            message = f"音色「{str(identifier)[:100]}」は登録されていません。"
+            raise _error("unknown_reference", "id", message, **suggestion(identifier, names))
+        return entry
+
+    def _set_tone_name(self, arguments: dict[str, Any]) -> None:
+        entry = self._registered(arguments["id"])
+        checker = self._checker()
+        name = checker.value(TONE_NAME, arguments["name"], "name")
+        checker.finish()
+        path = f"tones.{entry['id']}.name"
+        change = {"operation": self._number, "path": path, "before": entry.get("name"), "after": name}
+        entry["name"] = name
+        self.result.changed.append(change)
+
     def _remove_tone(self, arguments: dict[str, Any]) -> None:
         identifier = arguments["id"]
         tones = self.song["tones"]
-        if find(tones, identifier) is None:
-            names = [tone["id"] for tone in tones]
-            message = f"音色「{str(identifier)[:100]}」は登録されていません。"
-            raise _error("unknown_reference", "id", message, **suggestion(identifier, names))
+        self._registered(identifier)
         users = [
             track["id"]
             for track in self.song["tracks"]
@@ -812,6 +828,11 @@ OPERATIONS = {
             "from_semitones": "開始での音程の差（半音）。-2 なら、2半音下から滑り上がる。初期値は 0",
             "to_semitones": "終了での音程の差（半音）。-2 なら、2半音下へ滑り落ちる。初期値は 0",
         },
+    ),
+    "set_tone_name": Operation(
+        _Editor._set_tone_name,
+        "音色の表示名を変える。割り当てに使う音色 ID は変わらない",
+        {"id": "音色 ID", "name": "表示名。日本語も使える。null は、音色 JSON の name に戻す"},
     ),
     "remove_tone": Operation(
         _Editor._remove_tone,

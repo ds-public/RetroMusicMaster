@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "002_pcm_bright_piano",
+	"version": 2,
+	"name": "明るいピアノ",
+	"memo": "硬い打鍵で、混ざっても埋もれないピアノ",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

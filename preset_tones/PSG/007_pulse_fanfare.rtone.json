@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "007_pulse_fanfare",
+	"version": 2,
+	"name": "ファンファーレ",
+	"memo": "金管風に少し遅れて膨らむ",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

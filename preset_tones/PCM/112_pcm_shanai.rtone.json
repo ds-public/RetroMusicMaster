@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "112_pcm_shanai",
+	"version": 2,
+	"name": "シャナイ",
+	"memo": "鼻にかかった東洋の笛",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

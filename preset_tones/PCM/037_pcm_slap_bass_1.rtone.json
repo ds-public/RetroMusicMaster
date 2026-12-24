@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "037_pcm_slap_bass_1",
+	"version": 2,
+	"name": "スラップベース 1",
+	"memo": "親指でたたく、弾む低音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440
