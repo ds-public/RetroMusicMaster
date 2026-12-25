@@ -273,8 +273,7 @@ def test_closing_while_working(window, monkeypatch):
 
 
 def test_window_opens_locked(application, tmp_path, monkeypatch):
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("RMM_SYSTEM", str(tmp_path / "RetroMusicMaster"))
     work.begin("x")
     window = MainWindow()
     window.show()

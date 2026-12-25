@@ -1,13 +1,16 @@
 """利用者ごとの設定。曲には含めない。"""
 
+import contextlib
 import json
 import os
+import shutil
 import sys
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 from retro_music_master.issues import FileError
-from retro_music_master.storage import save
+from retro_music_master.storage import save, try_lock, unlock
+from retro_music_master.system_folder import redirected, system_folder
 
 _MAXIMUM_RECENT = 10
 
@@ -52,11 +55,57 @@ class Settings:
 
 
 def settings_folder() -> Path:
+    """設定と控えの置き場所。以前の保存先に残っていれば、先に移す。"""
+    folder = system_folder()
+    if not redirected():
+        move_former(former_folder(), folder)
+    return folder
+
+
+def former_folder() -> Path:
+    """以前の保存先。利用者のフォルダの中にある。"""
     if sys.platform == "win32":
         base = os.environ.get("LOCALAPPDATA")
         return (Path(base) if base else Path.home() / "AppData/Local") / "RetroMusicMaster"
     base = os.environ.get("XDG_CONFIG_HOME")
     return (Path(base) if base else Path.home() / ".config") / "RetroMusicMaster"
+
+
+def move_former(old: Path, new: Path) -> None:
+    """設定と控えを移し、空になった以前のフォルダを消す。新しい側にあるものを優先する。"""
+    recovery = old / "recovery"
+    # 移せなければ残し、次の起動でやり直す
+    with contextlib.suppress(OSError):
+        if not old.is_dir():
+            return
+        settings = old / "settings.json"
+        if settings.exists():
+            if not (new / "settings.json").exists():
+                new.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(settings, new / "settings.json")
+            settings.unlink()
+        if recovery.is_dir():
+            for file in [path for path in recovery.iterdir() if path.suffix != ".lock"]:
+                _move_backup(file, new / "recovery")
+            for file in recovery.glob("*.lock"):
+                with contextlib.suppress(OSError):
+                    file.unlink()  # 使っている画面があれば消せない
+            recovery.rmdir()
+        old.rmdir()
+
+
+def _move_backup(file: Path, folder: Path) -> None:
+    """未保存の曲の控えを移す。別の画面が使っているものと、移す先に同じ名前があるものは残す。"""
+    lock = file.with_name(file.name + ".lock")
+    if (folder / file.name).exists():
+        return
+    if lock.exists():
+        with open(lock, "r+b") as stream:
+            if not try_lock(stream):
+                return
+            unlock(stream)
+    folder.mkdir(parents=True, exist_ok=True)
+    shutil.move(file, folder / file.name)
 
 
 def load_settings() -> tuple[Settings, str | None]:

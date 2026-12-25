@@ -15,12 +15,26 @@ from retro_music_master.cli.main import main
 FIELD = Path(__file__).resolve().parents[2] / "Samples" / "field"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def isolated_session(tmp_path_factory):
+    """試験の後始末で遅れて閉じる画面も、利用者の設定に書かないようにする。"""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("RMM_SYSTEM", str(tmp_path_factory.mktemp("session") / ".system"))
+        yield
+
+
 @pytest.fixture(autouse=True)
 def work_folder(tmp_path_factory, monkeypatch):
     """利用者が開いている画面を、試験のコマンドでロックしないようにする。"""
     folder = tmp_path_factory.mktemp("work")
     monkeypatch.setenv("RMM_WORK_FOLDER", str(folder))
     return folder
+
+
+@pytest.fixture(autouse=True)
+def isolated_system(tmp_path_factory, monkeypatch):
+    """利用者の設定を読み書きしない。"""
+    monkeypatch.setenv("RMM_SYSTEM", str(tmp_path_factory.mktemp("system") / ".system"))
 
 
 @pytest.fixture
@@ -65,8 +79,7 @@ def window(application, song, tmp_path, monkeypatch):
     from retro_music_master.gui.main_window import MainWindow
     from retro_music_master.gui.session import Session
 
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "settings"))
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "settings"))
+    monkeypatch.setenv("RMM_SYSTEM", str(tmp_path / "settings" / "RetroMusicMaster"))
     result = MainWindow()
     # 試験では音を鳴らさない
     monkeypatch.setattr(result._device, "open", lambda: None)

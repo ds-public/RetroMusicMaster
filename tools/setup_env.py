@@ -64,7 +64,9 @@ def _succeeds(code: str) -> bool:
 
 
 def _pip_install(*arguments: str | Path) -> bool:
-    command = [PYTHON, "-I", "-m", "pip", "install", "--disable-pip-version-check"]
+    # 利用者のフォルダに、キャッシュを残さない
+    options = ["--disable-pip-version-check", "--no-cache-dir"]
+    command = [PYTHON, "-I", "-m", "pip", "install", *options]
     return subprocess.run([*command, *arguments], cwd=ROOT).returncode == 0
 
 

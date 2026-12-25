@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDoubleSpinBox,
-    QFileDialog,
     QFrame,
     QHBoxLayout,
     QHeaderView,
@@ -35,6 +34,7 @@ from retro_music_master.gui.clipboard import free_track_id, new_tone, place_trac
 from retro_music_master.gui.dialogs import ExpressionDialog, KeysDialog, ask_memo, file_filter
 from retro_music_master.gui.painting import track_color
 from retro_music_master.gui.patterns import PatternChoice, PatternDialog
+from retro_music_master.gui.qt_dialogs import FileDialog
 from retro_music_master.gui.state import State
 from retro_music_master.gui.tips import MODE, TONES, TRACKS, describe
 from retro_music_master.issues import IssueError
@@ -735,7 +735,7 @@ class TonePanel(QWidget):
         self.imported.emit(self._free_name(name), path)
 
     def register(self) -> None:
-        names, _ = QFileDialog.getOpenFileNames(
+        names, _ = FileDialog.getOpenFileNames(
             self, "音色を登録", "", file_filter("音色", TONE_EXTENSION)
         )
         self.register_files([Path(name) for name in names])
@@ -772,7 +772,7 @@ class TonePanel(QWidget):
         name = self._selected()
         if name:
             title = f"「{self._state.tone_names[name]}」を差し替え"
-            path, _ = QFileDialog.getOpenFileName(self, title, "", file_filter("音色", TONE_EXTENSION))
+            path, _ = FileDialog.getOpenFileName(self, title, "", file_filter("音色", TONE_EXTENSION))
             if path:
                 self.imported.emit(name, Path(path))
 

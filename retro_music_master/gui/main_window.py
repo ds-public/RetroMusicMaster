@@ -23,7 +23,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDoubleSpinBox,
-    QFileDialog,
     QLabel,
     QLineEdit,
     QMainWindow,
@@ -45,6 +44,7 @@ from retro_music_master.gui.engine import Engine
 from retro_music_master.gui.export import ExportDialog
 from retro_music_master.gui.help import AboutDialog, open_folder, open_page
 from retro_music_master.gui.panels import TonePanel, TrackPanel
+from retro_music_master.gui.qt_dialogs import FileDialog
 from retro_music_master.gui.roll import RollPanel
 from retro_music_master.gui.session import TITLE, Session, Update
 from retro_music_master.gui.settings import load_settings, save_settings
@@ -486,7 +486,7 @@ class MainWindow(QMainWindow):
 
     def choose_song(self) -> None:
         folder = str(self._session.folder)
-        names, _ = QFileDialog.getOpenFileNames(self, "曲を開く", folder, file_filter("曲", SONG_EXTENSION))
+        names, _ = FileDialog.getOpenFileNames(self, "曲を開く", folder, file_filter("曲", SONG_EXTENSION))
         for name in names:
             self.open(Path(name))
 

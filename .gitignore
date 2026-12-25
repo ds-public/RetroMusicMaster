@@ -15,3 +15,6 @@ dist/
 !/ai_temporary/requirements-dev.txt
 # Claude Code の、利用者ごとの設定
 /.claude/settings.local.json
+
+# ツール全体の個人用の設定と、作業用のファイル
+/.system/

@@ -11,13 +11,14 @@ from gui_helpers import LEFT, NONE, change, wait
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QDialog, QFileDialog
+from PySide6.QtWidgets import QDialog
 
 from retro_music_master import work
 from retro_music_master.gui import main_window
 from retro_music_master.gui.dialogs import FolderDialog
 from retro_music_master.gui.main_window import MainWindow
 from retro_music_master.gui.session import Choice, Session
+from retro_music_master.gui.qt_dialogs import FileDialog
 from retro_music_master.gui.settings import settings_folder
 from retro_music_master.gui.song_tabs import MAXIMUM_SONGS
 from retro_music_master.song.folder import load_song, load_tones
@@ -157,7 +158,7 @@ def test_unreadable_song_adds_no_tab(window, tmp_path, song, monkeypatch):
 
 def test_choose_several_songs(window, song, other, monkeypatch):
     names = ([str(song), str(other)], "")
-    monkeypatch.setattr(QFileDialog, "getOpenFileNames", lambda *_: names)
+    monkeypatch.setattr(FileDialog, "getOpenFileNames", lambda *_: names)
     window.open_action.trigger()
     assert [item.path for item in window._tabs.sessions] == [song, other]
 

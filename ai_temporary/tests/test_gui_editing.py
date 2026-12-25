@@ -24,12 +24,14 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QToolBar,
 )
+from shiboken6 import delete
 
 from retro_music_master.gui import dialogs, main_window, panels, ruler
 from retro_music_master.gui import session as session_module
 from retro_music_master.gui.dialogs import FolderDialog, KeysDialog, SongDialog
 from retro_music_master.gui.export import ExportDialog
 from retro_music_master.gui.main_window import MainWindow
+from retro_music_master.gui.qt_dialogs import FileDialog, untouched
 from retro_music_master.gui.session import Choice
 from retro_music_master.gui.settings import settings_folder
 from retro_music_master.song.folder import load_song
@@ -547,8 +549,7 @@ def test_create_and_save_as(window, song, tmp_path, monkeypatch):
 @pytest.fixture
 def unsaved(application, tmp_path, monkeypatch):
     """起動した直後の、まだ保存していない曲を開いた画面。"""
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("RMM_SYSTEM", str(tmp_path / "RetroMusicMaster"))
     result = MainWindow()
     monkeypatch.setattr(result._device, "open", lambda: None)
     monkeypatch.setattr(result._device, "poll", lambda: True)
@@ -806,8 +807,7 @@ os._exit(9)
 @pytest.fixture
 def crashed(application, song, tmp_path, monkeypatch):
     """未保存の変更があるまま強制終了した状態を作り、控えのフォルダを返す。"""
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "settings"))
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "settings"))
+    monkeypatch.setenv("RMM_SYSTEM", str(tmp_path / "settings" / "RetroMusicMaster"))
     folder = settings_folder() / "recovery"
     command = [sys.executable, "-c", _CRASH, str(song), str(folder)]
     assert subprocess.run(command, timeout=60).returncode == 9
@@ -1075,10 +1075,12 @@ def test_file_dialogs_show_the_right_files(window, song, tmp_path, monkeypatch):
         chosen.setNameFilter(arguments[3])
         # Qt が読み取った種類を、一覧の絞り込みと同じ方法で調べる
         patterns.append(chosen.findChild(QFileSystemModel).nameFilters())
+        with untouched():
+            delete(chosen)
         return "", ""
 
     for name in ("getOpenFileName", "getOpenFileNames", "getSaveFileName"):
-        monkeypatch.setattr(QFileDialog, name, choose)
+        monkeypatch.setattr(FileDialog, name, choose)
     window.choose_song()
     window._tones._table.selectRow(0)
     window._tones.replace()

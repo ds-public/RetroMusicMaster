@@ -48,7 +48,7 @@ def install_command(*options: str) -> str:
         python = python.with_name("python.exe")
     # PowerShell の引用符の中で、特別な意味を持つ文字を打ち消す
     quoted = re.sub("([`$\"“”„])", r"`\1", str(python))
-    return " ".join([f'& "{quoted}"', "-m pip install", *options])
+    return " ".join([f'& "{quoted}"', "-m pip install --no-cache-dir", *options])
 
 
 def _missing() -> LibraryError:

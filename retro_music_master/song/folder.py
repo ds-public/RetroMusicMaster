@@ -4,12 +4,11 @@ import contextlib
 import hashlib
 import os
 import re
-import tempfile
 import time
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 import retro_synth
 
@@ -19,6 +18,7 @@ from retro_music_master.song.document import Song, find, tone_file_name, validat
 from retro_music_master.song.presets import display_name
 from retro_music_master.song.tone import digest, normalize, parse_tone
 from retro_music_master.storage import file_error, read_bytes, save, try_lock, unlock
+from retro_music_master.system_folder import system_folder
 
 SONG_EXTENSION = ".rmm.json"
 TONE_FOLDER = "tones"
@@ -27,6 +27,7 @@ _TONE_FILE = re.compile(r"[a-z][a-z0-9_]{0,31}-[0-9a-f]{8}\.rtone\.json")
 # 他の保存を待つ時間の上限と、確かめる間隔（秒）
 _LOCK_TIMEOUT = 30
 _LOCK_INTERVAL = 0.05
+_DELETE_TIMEOUT = 1
 
 
 @dataclass(frozen=True)
@@ -254,25 +255,52 @@ def _remove_unfinished(path: Path, tones: tuple[Tone, ...]) -> None:
 @contextlib.contextmanager
 def _locked(path: Path) -> Iterator[None]:
     """同じ曲フォルダへの保存を1つずつにする。異常終了した場合は OS が解除する。"""
-    # 曲フォルダに余分なファイルを残さないよう、一時フォルダに置く
-    folder = Path(tempfile.gettempdir()) / "RetroMusicMaster"
+    # 曲フォルダに余分なファイルを残さないよう、ツールのフォルダに置き、使い終えたら消す
+    folder = system_folder() / "locks"
     key = os.path.normcase(os.path.realpath(path.parent))
     name = hashlib.sha256(key.encode("utf-8", "surrogatepass")).hexdigest()[:32]
+    lock = folder / f"{name}.lock"
     try:
-        folder.mkdir(exist_ok=True)
-        file = open(folder / f"{name}.lock", "a+b")
+        folder.mkdir(parents=True, exist_ok=True)
+        file = _acquire(lock, path)
     except OSError as error:
         raise file_error("write_failed", folder, "保存の準備ができません", error) from error
-    with file:
-        limit = time.monotonic() + _LOCK_TIMEOUT
-        while not try_lock(file):
-            if time.monotonic() > limit:
-                raise _busy(path)
-            time.sleep(_LOCK_INTERVAL)
+    try:
+        yield
+    finally:
+        if os.name != "nt":
+            lock.unlink(missing_ok=True)
+        unlock(file)
+        file.close()
+        if os.name == "nt":
+            # 次の保存が開いていれば消せない。その保存が消す
+            with contextlib.suppress(OSError):
+                lock.unlink()
+
+
+def _acquire(lock: Path, path: Path) -> IO[bytes]:
+    start = time.monotonic()
+    while True:
+        waited = time.monotonic() - start
         try:
-            yield
-        finally:
-            unlock(file)
+            file = open(lock, "a+b")
+        except PermissionError:
+            # Windows では、前の保存がロックのファイルを消している途中だと開けない
+            if os.name != "nt" or waited > _DELETE_TIMEOUT:
+                raise
+        else:
+            # 開いてからロックするまでに消されていれば、作り直す（Windows では、開いている間は消せない）
+            if try_lock(file):
+                if os.name == "nt" or _same_file(file, lock):
+                    return file
+            file.close()
+            if waited > _LOCK_TIMEOUT:
+                raise _busy(path)
+        time.sleep(_LOCK_INTERVAL)
+
+
+def _same_file(file: IO[bytes], path: Path) -> bool:
+    return path.exists() and os.path.samestat(os.fstat(file.fileno()), path.stat())
 
 
 def _busy(path: Path) -> FileError:

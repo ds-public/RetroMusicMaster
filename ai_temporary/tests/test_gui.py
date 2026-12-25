@@ -67,8 +67,7 @@ def test_shows_the_song(window, song):
 
 
 def test_empty_window(application, tmp_path, monkeypatch):
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("RMM_SYSTEM", str(tmp_path / "RetroMusicMaster"))
     window = MainWindow()
     window.show()
     assert not window.grab().isNull()
@@ -429,8 +428,7 @@ def test_settings_are_restored(window, song):
 
 @pytest.mark.parametrize("content", ["{", "[]", '{"loop": 3, "recent": [1]}', "\xff"])
 def test_damaged_settings(application, tmp_path, monkeypatch, content):
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("RMM_SYSTEM", str(tmp_path / "RetroMusicMaster"))
     settings_folder().mkdir()
     (settings_folder() / "settings.json").write_text(content, encoding="latin-1")
     settings, problem = load_settings()
@@ -443,8 +441,7 @@ def test_damaged_settings(application, tmp_path, monkeypatch, content):
 def run_gui(*arguments, tmp_path):
     environment = os.environ | {
         "QT_QPA_PLATFORM": "offscreen",
-        "LOCALAPPDATA": str(tmp_path),
-        "XDG_CONFIG_HOME": str(tmp_path),
+        "RMM_SYSTEM": str(tmp_path / "RetroMusicMaster"),
     }
     command = [sys.executable, "-X", "utf8", "-m", "retro_music_master", "gui", *arguments]
     result = subprocess.run(
@@ -462,7 +459,7 @@ def test_command_rejects_a_broken_song(tmp_path):
 
 def test_start_reports_when_shown(song, tmp_path):
     """起動した画面は残るため、試験では直接起動して終わらせる。"""
-    environment = os.environ | {"QT_QPA_PLATFORM": "offscreen", "LOCALAPPDATA": str(tmp_path)}
+    environment = os.environ | {"QT_QPA_PLATFORM": "offscreen", "RMM_SYSTEM": str(tmp_path / "RetroMusicMaster")}
     command = [sys.executable, "-I", "-X", "utf8", "-m", "retro_music_master.gui", str(song)]
     process = subprocess.Popen(
         command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=environment
@@ -477,8 +474,7 @@ def test_start_reports_when_shown(song, tmp_path):
 
 
 def test_window_size_is_remembered(application, tmp_path, monkeypatch):
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("RMM_SYSTEM", str(tmp_path / "RetroMusicMaster"))
     area = QRect(0, 0, 2560, 1400)
     monkeypatch.setattr(QScreen, "availableGeometry", lambda _: QRect(area))
 

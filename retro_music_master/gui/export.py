@@ -9,7 +9,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDoubleSpinBox,
-    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -26,6 +25,7 @@ from PySide6.QtWidgets import (
 
 from retro_music_master.gui.dialogs import file_filter
 from retro_music_master.gui.disk import Content
+from retro_music_master.gui.qt_dialogs import FileDialog
 from retro_music_master.gui.settings import Settings
 from retro_music_master.gui.tips import (
     BROWSE,
@@ -293,8 +293,8 @@ class ExportDialog(QDialog):
 
     def _choose(self) -> None:
         kind = self.kind.currentData()
-        options = QFileDialog.Option.DontConfirmOverwrite
-        name, _ = QFileDialog.getSaveFileName(
+        options = FileDialog.Option.DontConfirmOverwrite
+        name, _ = FileDialog.getSaveFileName(
             self, "保存先", self.path.text(), file_filter(FORMATS[kind], f".{kind}"), options=options
         )
         if name:

@@ -12,7 +12,6 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
-    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QHeaderView,
@@ -27,6 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from retro_music_master.gui.qt_dialogs import FileDialog
 from retro_music_master.gui.state import State
 from retro_music_master.gui.tips import (
     BROWSE,
@@ -297,7 +297,7 @@ class FolderDialog(QDialog):
         return Path(self.parent_folder.text()) / name / f"{name}{SONG_EXTENSION}"
 
     def _browse(self) -> None:
-        folder = QFileDialog.getExistingDirectory(self, "保存先", self.parent_folder.text())
+        folder = FileDialog.getExistingDirectory(self, "保存先", self.parent_folder.text())
         if folder:
             self.parent_folder.setText(folder)
 
