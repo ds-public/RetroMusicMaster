@@ -5,7 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QByteArray, Qt, QTimer
+from PySide6.QtCore import QByteArray, QPoint, Qt, QTimer
 from PySide6.QtGui import (
     QAction,
     QActionGroup,
@@ -43,7 +43,7 @@ from retro_music_master.gui.dialogs import SongDialog, file_filter
 from retro_music_master.gui.editor import first_message, same_song
 from retro_music_master.gui.engine import Engine
 from retro_music_master.gui.export import ExportDialog
-from retro_music_master.gui.help import AboutDialog, open_page
+from retro_music_master.gui.help import AboutDialog, open_folder, open_page
 from retro_music_master.gui.panels import TonePanel, TrackPanel
 from retro_music_master.gui.roll import RollPanel
 from retro_music_master.gui.session import TITLE, Session, Update
@@ -417,6 +417,7 @@ class MainWindow(QMainWindow):
         self._tabs.switched.connect(self._show_session)
         self._tabs.updated.connect(self._show_update)
         self._tabs.noticed.connect(self._show_notice)
+        self._tabs.menu_requested.connect(self._show_tab_menu)
         hints = QApplication.styleHints()
         hints.colorSchemeChanged.connect(self._show_theme)
         # 部品の色が変わり終えてから行う
@@ -512,6 +513,32 @@ class MainWindow(QMainWindow):
         # 入力中の値を確定してから写す
         self._roll.notes.setFocus()
         self._tabs.duplicate()
+
+    def open_location(self) -> None:
+        """表示中の曲のフォルダを開く。"""
+        path = self._session.path
+        if path and not open_folder(path.parent):
+            self.notify(f"フォルダを開けません: {path.parent}")
+
+    def _show_tab_menu(self, position: QPoint) -> None:
+        self._tab_menu().popup(position)
+
+    def _tab_menu(self) -> QMenu:
+        """タブの右クリックのメニューを作る。どの項目も、表示中の曲を対象とする。"""
+        tabs, menu = self._tabs, QMenu(self)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        # 右側のキーは表示だけで、実際の割り当てはメニューバーの項目が持つ
+        menu.addAction("保存\tCtrl+S", lambda: self._session.save())
+        menu.addAction("別の曲フォルダに保存…\tCtrl+Shift+S", lambda: self._session.save_as())
+        menu.addAction("複製", self.duplicate_song).setEnabled(tabs.can_duplicate)
+        menu.addSeparator()
+        menu.addAction("閉じる\tCtrl+W", lambda: tabs.close_song(tabs.current))
+        others = menu.addAction("ほかのタブをすべて閉じる", tabs.close_others)
+        others.setEnabled(len(tabs.sessions) > 1)
+        menu.addSeparator()
+        place = menu.addAction("ファイルの場所を開く", self.open_location)
+        place.setEnabled(self._session.path is not None)
+        return menu
 
     def _unsaved_names(self) -> str:
         return "、".join(f"「{item.editor.song['name']}」" for item in self._tabs.unsaved)

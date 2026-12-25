@@ -4,7 +4,8 @@ import os
 import re
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QTabBar, QWidget
 
 from retro_music_master.gui.session import Session, Update
@@ -25,6 +26,8 @@ class SongTabs(QTabBar):
     updated = Signal(object, object)
     noticed = Signal(object, str, bool)
     closed = Signal()
+    # 右クリックした曲を示した後に、画面全体での位置を伝える
+    menu_requested = Signal(QPoint)
 
     def __init__(self, window: QWidget) -> None:
         super().__init__(window)
@@ -137,15 +140,26 @@ class SongTabs(QTabBar):
         if before is session:
             before = self.sessions[index + 1 if index + 1 < len(self.sessions) else index - 1]
         self.activate(before)
-        session.close()
-        self.blockSignals(True)
-        self.sessions.pop(index)
-        self.removeTab(index)
-        self.blockSignals(False)
-        self._select()
-        session.deleteLater()
-        self.closed.emit()
+        self._remove(session)
         return True
+
+    def close_others(self) -> bool:
+        """表示中の曲だけを残す。1 つでも取りやめたら、すべての曲を残す。"""
+        kept = self.current
+        others = [session for session in self.sessions if session is not kept]
+        if not all(session.confirm_leaving() for session in others):
+            return False
+        self.activate(kept)
+        for session in others:
+            self._remove(session)
+        return True
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        index = self.tabAt(event.pos())
+        if index >= 0:
+            # どの曲への操作か分かるよう、先にその曲を示す
+            self.activate(self.sessions[index])
+            self.menu_requested.emit(event.globalPos())
 
     # ---- すべての曲 ----
 
@@ -182,6 +196,18 @@ class SongTabs(QTabBar):
         )
         session.asking.connect(lambda: self.activate(session))
         return session
+
+    def _remove(self, session: Session) -> None:
+        """表示していない曲を、確かめ終えた後に取り除く。"""
+        index = self.sessions.index(session)
+        session.close()
+        self.blockSignals(True)
+        self.sessions.pop(index)
+        self.removeTab(index)
+        self.blockSignals(False)
+        self._select()
+        session.deleteLater()
+        self.closed.emit()
 
     def _has_room(self) -> bool:
         if len(self.sessions) < MAXIMUM_SONGS:

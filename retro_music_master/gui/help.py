@@ -29,6 +29,11 @@ def open_page(path: Path) -> bool:
     return path.is_file() and QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
 
+def open_folder(path: Path) -> bool:
+    """フォルダを、OS の標準の画面で開く。開けたかどうかを返す。"""
+    return path.is_dir() and QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+
+
 class AboutDialog(QDialog):
     """名称、版、制作者、ライセンスを示す。"""
 

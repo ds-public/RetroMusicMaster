@@ -8,11 +8,13 @@ import pytest
 pytest.importorskip("PySide6")
 
 from gui_helpers import LEFT, NONE, change, wait
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QDialog, QFileDialog
 
 from retro_music_master import work
+from retro_music_master.gui import main_window
 from retro_music_master.gui.dialogs import FolderDialog
 from retro_music_master.gui.main_window import MainWindow
 from retro_music_master.gui.session import Choice, Session
@@ -172,6 +174,77 @@ def test_close(two, song, other, monkeypatch):
     # 最後の曲を閉じると、新しい曲になる
     assert len(asked) == 1 and tabs.count() == 1 and two._session.untouched
     assert stored(other)["volume"] != 0.4
+
+
+def right_click(window, point):
+    """タブを右クリックし、出たメニューの項目を、名前で引けるようにして返す。"""
+    menus = []
+    make = type(window)._tab_menu
+
+    def keep():
+        menus.append(make(window))
+        return menus[-1]
+
+    window._tab_menu = keep
+    reason = QContextMenuEvent.Reason.Mouse
+    window._tabs.contextMenuEvent(QContextMenuEvent(reason, point, point))
+    if not menus:
+        return None
+    items = {item.text().split("\t")[0]: item for item in menus[0].actions() if item.text()}
+    menus[0].hide()
+    return items
+
+
+def tab_items(window, index):
+    return right_click(window, window._tabs.tabRect(index).center())
+
+
+def test_tab_menu(two, song, other, monkeypatch):
+    before = labels(two)
+    items = tab_items(two, 0)
+    # 先に、右クリックした曲を示す
+    assert two._session.path == song and all(item.isEnabled() for item in items.values())
+    assert list(items) == [
+        "保存", "別の曲フォルダに保存…", "複製", "閉じる", "ほかのタブをすべて閉じる",
+        "ファイルの場所を開く",
+    ]  # fmt: skip
+    assert right_click(two, QPoint(5000, 5)) is None
+    volume(two, 0.3)
+    tab_items(two, 0)["保存"].trigger()
+    assert labels(two) == before and stored(song)["volume"] == 0.3
+    opened = []
+    monkeypatch.setattr(main_window, "open_folder", lambda path: opened.append(path) or True)
+    tab_items(two, 1)["ファイルの場所を開く"].trigger()
+    assert opened == [other.parent]
+    tab_items(two, 0)["複製"].trigger()
+    assert labels(two)[2] == f"{before[0]}(1)*"
+    tab_items(two, 1)["閉じる"].trigger()
+    assert labels(two) == [before[0], f"{before[0]}(1)*"]
+
+
+def test_tab_menu_of_a_new_song(window):
+    window._tabs.current.start()
+    while len(window._tabs.sessions) > 1:
+        window._tabs.close_song(window._tabs.sessions[0])
+    items = tab_items(window, 0)
+    enabled = [name for name, item in items.items() if item.isEnabled()]
+    assert enabled == ["保存", "別の曲フォルダに保存…", "閉じる"]
+
+
+def test_close_others(two, song, monkeypatch):
+    for index in (0, 1):
+        two._tabs.setCurrentIndex(index)
+        volume(two, 0.3)
+    assert two._tabs.duplicate()
+    before = labels(two)
+    asked = answer(monkeypatch, Choice.DISCARD, Choice.LATER)
+    tab_items(two, 0)["ほかのタブをすべて閉じる"].trigger()
+    # 1 つでも取りやめたら、破棄と答えた曲も残す
+    assert len(asked) == 2 and labels(two) == before
+    answer(monkeypatch, Choice.DISCARD, Choice.DISCARD)
+    tab_items(two, 0)["ほかのタブをすべて閉じる"].trigger()
+    assert labels(two) == before[:1] and two._session.path == song
+    assert two._session.editor.dirty and stored(song)["volume"] != 0.3
 
 
 def test_duplicate(two, other, tmp_path, monkeypatch):
