@@ -40,6 +40,7 @@
 					</thead>
 					<tbody>
 						<tr><td>上</td><td>メニューと操作バー。新規、開く、保存、元に戻す、やり直し、再生、ループ、書き出し、吸着の単位、全体音量。右端は、編集中の曲名と未保存の印</td></tr>
+						<tr><td>操作バーの下</td><td>開いている曲の<a href="#songs">タブ</a>。「*」は、保存していない変更がある印</td></tr>
 						<tr><td>左上</td><td>トラックの一覧。消音、単独再生、音色、発音、音量、定位、MIDI の音色番号</td></tr>
 						<tr><td>左下</td><td>音色の一覧。登録、名前の変更、差し替え、削除、試聴</td></tr>
 						<tr><td>右上</td><td>曲全体の図。クリックした場所へ移動する</td></tr>
@@ -49,6 +50,36 @@
 					</tbody>
 				</table>
 			</div>
+			<h2 id="songs">複数の曲を開く</h2>
+			<p>16 曲まで開き、操作バーの下のタブで切り替えられます。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>したいこと</th><th>操作</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>曲を開く</td><td>「開く」。まとめて選べる。画面へのドラッグでも開ける</td></tr>
+						<tr><td>曲を切り替える</td><td>タブをクリック、または <kbd>Ctrl</kbd>＋<kbd>Tab</kbd></td></tr>
+						<tr><td>表示中の曲を保存する</td><td>「保存」、または <kbd>Ctrl</kbd>＋<kbd>S</kbd></td></tr>
+						<tr><td>変化のあった曲をすべて保存する</td><td>「ファイル」の「すべて保存」、または <kbd>Ctrl</kbd>＋<kbd>Alt</kbd>＋<kbd>S</kbd></td></tr>
+						<tr><td>曲の複製を作る</td><td>「ファイル」の「曲を複製」。「曲名(1)」という、まだ保存していない曲が、新しいタブに開く</td></tr>
+						<tr><td>曲を閉じる</td><td>タブの「×」、または <kbd>Ctrl</kbd>＋<kbd>W</kbd></td></tr>
+						<tr><td>タブを並べ替える</td><td>タブを左右にドラッグ</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="copy">別の曲へトラックや音色をコピーする</h3>
+			<ol>
+				<li>一覧のトラックか音色を右クリックして、「コピー」を選びます。</li>
+				<li>貼り付けたい曲のタブに切り替えます。</li>
+				<li>トラックか音色の一覧を右クリックして、「貼り付け」を選びます。</li>
+			</ol>
+			<ul>
+				<li>トラックが使う音色が貼り付け先にもあれば、それを使います。なければ、音色も一緒に加えます。</li>
+				<li>同じ曲の中にも貼り付けられます。</li>
+				<li>貼り付けた内容は、保存するまでファイルに書きません。「元に戻す」で取り消せます。</li>
+				<li>テンポと拍子は、貼り付け先の曲に合わせます。</li>
+			</ul>
 			<h2 id="play">聴く</h2>
 			<div class="table">
 				<table>
@@ -109,6 +140,7 @@
 						<tr><td>テンポ、拍子、ループ、曲末を変える</td><td>小節番号の下の目盛りを右クリック</td></tr>
 						<tr><td>トラックを増やす</td><td>「＋ 追加」</td></tr>
 						<tr><td>定番のリズムを加える</td><td>「＋ 追加」の「<a href="#patterns">定番パターン</a>」</td></tr>
+						<tr><td>別の曲のトラックを使う</td><td>右クリックの「<a href="#copy">コピー</a>」と「貼り付け」</td></tr>
 						<tr><td>トラックの音色、音量、定位を変える</td><td>一覧の値をダブルクリック</td></tr>
 						<tr><td>トラックの順番を変える</td><td>一覧のトラックを上下にドラッグ。または、右クリックの「1つ上に移動」「1つ下に移動」</td></tr>
 						<tr><td>ドラムの鍵の割り当て、メモを変える</td><td>トラックを右クリック</td></tr>
@@ -196,6 +228,10 @@
 						<tr><td><kbd>Q</kbd></td><td>選んだ音符の開始位置を、吸着の単位に揃える</td></tr>
 						<tr><td><kbd>Ctrl</kbd>＋<kbd>Z</kbd>、<kbd>Y</kbd></td><td>元に戻す、やり直し</td></tr>
 						<tr><td><kbd>Ctrl</kbd>＋<kbd>N</kbd>、<kbd>O</kbd>、<kbd>S</kbd></td><td>新規、開く、保存</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>Alt</kbd>＋<kbd>S</kbd></td><td>すべて保存</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>W</kbd></td><td>曲を閉じる</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>Tab</kbd></td><td>次の曲に切り替え。<kbd>Shift</kbd> を加えると前の曲</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>Shift</kbd>＋<kbd>C</kbd>、<kbd>V</kbd></td><td>トラックのコピー、貼り付け</td></tr>
 						<tr><td><kbd>Ctrl</kbd>＋<kbd>Shift</kbd>＋<kbd>S</kbd></td><td>別の曲フォルダに保存</td></tr>
 						<tr><td><kbd>Ctrl</kbd>＋<kbd>E</kbd></td><td>書き出し</td></tr>
 						<tr><td><kbd>Ctrl</kbd>＋<kbd>0</kbd></td><td>曲全体の幅を表示</td></tr>

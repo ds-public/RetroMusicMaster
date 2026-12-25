@@ -642,10 +642,11 @@ def test_first_save_does_not_overwrite(unsaved, tmp_path, monkeypatch):
 def test_leave_an_unsaved_song(unsaved, monkeypatch):
     # 何も変えていなければ、尋ねない
     asked = answer(monkeypatch, unsaved, Choice.LATER, Choice.DISCARD)
-    assert unsaved._session.create() and not asked
+    tabs = unsaved._tabs
+    assert tabs.close_song(tabs.current) and not asked
     unsaved._volume.setValue(0.7)
-    assert not unsaved._session.create() and unsaved._state.song["volume"] == 0.7
-    assert unsaved._session.create() and len(asked) == 2
+    assert not tabs.close_song(tabs.current) and unsaved._state.song["volume"] == 0.7
+    assert tabs.close_song(tabs.current) and len(asked) == 2 and tabs.count() == 1
     assert unsaved._state.song["volume"] != 0.7 and unsaved._session.path is None
 
 
@@ -658,7 +659,6 @@ def test_recover_an_unsaved_song(unsaved, monkeypatch):
     wait(lambda: list(folder.glob("*.recovery.json")))
     unsaved._session._recovery._writer.join()
     other = MainWindow()
-    other.recover = other._session.recover
     asked = answer(monkeypatch, other, Choice.RESTORE, Choice.DISCARD)
     other.recover()
     # 使用中の控えには触れない
@@ -678,9 +678,11 @@ def test_confirm_before_leaving(window, song, monkeypatch):
     shutil.copytree(song.parent, other)
     window._volume.setValue(0.5)
     asked = answer(monkeypatch, window, Choice.LATER, Choice.DISCARD)
-    path = other / song.name
-    assert not window.open(path) and window._session.path == song
-    assert window.open(path) and window._session.path == path
+    path, first = other / song.name, window._session
+    # 別の曲を開くだけなら、尋ねない
+    assert window.open(path) and window._session.path == path and not asked
+    assert not window._tabs.close_song(first) and first in window._tabs.sessions
+    assert window._tabs.close_song(first) and window._session.path == path
     assert len(asked) == 2 and stored(song)["volume"] != 0.5
 
 
@@ -909,6 +911,9 @@ def test_cancel_an_export(window, song, tmp_path):
     wait(lambda: not dialog._timer.isActive())
     assert dialog.exporter.canceled and "中止しました" in dialog._message.text()
     assert not path.exists() and not list(tmp_path.glob("*canceled*"))
+    # 書き出しを止めた後は、もう一度で閉じる。残すと、後の試験で外部の更新を調べられない
+    dialog.close()
+    assert not dialog.isVisible()
 
 
 def test_new_is_disabled_until_changed(unsaved, song):

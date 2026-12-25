@@ -63,6 +63,7 @@ def window(application, song, tmp_path, monkeypatch):
     from PySide6.QtWidgets import QApplication, QMessageBox
 
     from retro_music_master.gui.main_window import MainWindow
+    from retro_music_master.gui.session import Session
 
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "settings"))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "settings"))
@@ -87,5 +88,5 @@ def window(application, song, tmp_path, monkeypatch):
     if QApplication.mouseButtons() != Qt.MouseButton.NoButton:
         QTest.mouseRelease(result, Qt.MouseButton.LeftButton)
     # 未保存の変更は、尋ねずに破棄する
-    monkeypatch.setattr(result._session, "confirm_leaving", lambda: True)
+    monkeypatch.setattr(Session, "confirm_leaving", lambda _: True)
     result.close()

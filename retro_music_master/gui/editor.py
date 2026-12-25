@@ -121,12 +121,15 @@ class Editor:
     def apply(self, operations: list[dict[str, Any]], tones: Iterable[Tone] = ()) -> Edited:
         """コマンドと同じ操作で変える。誤りがあれば何も変えず、ContentError にする。
 
-        tones を渡すと、その登録と操作を 1 回の編集とする。
+        tones を渡すと、その登録と操作を 1 回の編集とする。操作は、音色だけを登録するなら空でよい。
         """
         content = self.content
         for tone in tones:
             content = _with_tone(content, tone)
-        edited = apply_operations(content.song, operations, content.tones)
+        if operations:
+            edited = apply_operations(content.song, operations, content.tones)
+        else:
+            edited = Edited(content.song)
         if not same_song(edited.song, self.song):
             self._push(self._with_song(edited.song, content))
         return edited

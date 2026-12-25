@@ -8,6 +8,7 @@ import numpy as np
 from numpy.typing import NDArray
 from PySide6.QtCore import QObject, Signal
 
+from retro_music_master.gui.clipboard import Clipboard
 from retro_music_master.gui.disk import Content
 from retro_music_master.gui.phrase_marks import Mark, phrase_marks
 from retro_music_master.song.document import Note, Song, Track, find, new_song, song_end
@@ -110,6 +111,24 @@ class Difference:
         return bool(self.changed) or self.removed > 0
 
 
+@dataclass(frozen=True)
+class Shown:
+    """別の曲へ切り替える前の、選択、試聴、表示範囲。戻ったときに同じ状態にする。"""
+
+    content: Content
+    track_id: str | None
+    tone_id: str | None
+    drum_id: str | None
+    selected: frozenset[str]
+    muted: frozenset[str]
+    soloed: frozenset[str]
+    tick: float
+    span: tuple[int, int] | None
+    highlighted: frozenset[str]
+    # ピアノロールの表示範囲（tick、横の倍率、縦の位置、鍵の高さ）
+    place: tuple[float, float, float, float]
+
+
 class State(QObject):
     """曲、選択中のトラック、消音と単独再生、再生位置。"""
 
@@ -155,6 +174,8 @@ class State(QObject):
         # 吸着の単位（tick）。0 は吸着なし
         self.snap = 120
         self.highlighted: frozenset[str] = frozenset()
+        # コピーしたトラックと音色。曲を切り替えても残し、別の曲へ貼り付けられるようにする
+        self.clipboard = Clipboard()
         self._marks: tuple[Track, Tone | None, int | None, dict[str, Mark]] | None = None
         self._update()
 
@@ -221,6 +242,21 @@ class State(QObject):
             return []
         return [note for note in track["notes"] if note["id"] in self.selected]
 
+    def shown(self, place: tuple[float, float, float, float]) -> Shown:
+        """別の曲へ切り替える前に、今の状態を返す。"""
+        return Shown(
+            self.content, self.track_id, self.tone_id, self.drum_id, self.selected, self.muted,
+            self.soloed, self.tick, self.span, self.highlighted, place,
+        )  # fmt: skip
+
+    def resume(self, content: Content, shown: Shown) -> None:
+        """前に表示していた曲へ戻る。その間に外部の更新を読み直していれば、合わない選択を外す。"""
+        self.track_id, self.tone_id, self.drum_id = shown.track_id, shown.tone_id, shown.drum_id
+        self.selected, self.muted, self.soloed = shown.selected, shown.muted, shown.soloed
+        self.tick, self.span = shown.tick, shown.span
+        self.update(content, shown.highlighted, switched=True)
+        self.set_tick(min(self.tick, float(self.end)))
+
     def open(self, content: Content) -> None:
         """別の曲を表示する。"""
         self.content = content
@@ -236,16 +272,18 @@ class State(QObject):
 
     def reload(self, content: Content, keep: bool = False) -> Difference:
         """同じ曲の新しい内容にする。選択と再生位置は保つ。keep では、前の強調も残す。"""
-        difference = _compare(self.song, content.song)
+        difference = compare(self.song, content.song)
         before = self.highlighted if keep else frozenset()
         self.update(content, difference.changed | before)
         return difference
 
-    def update(self, content: Content, highlighted: frozenset[str] = frozenset()) -> None:
+    def update(
+        self, content: Content, highlighted: frozenset[str] = frozenset(), switched: bool = False
+    ) -> None:
         """編集した内容にする。選択と再生位置は保つ。"""
         self.content = content
         names = [track["id"] for track in content.song["tracks"]]
-        switched = self.track_id not in names
+        switched = switched or self.track_id not in names
         self._settle()
         track = self.track
         if self.selected:
@@ -459,6 +497,16 @@ class Viewport(QObject):
 
     # ---- 変更 ----
 
+    @property
+    def place(self) -> tuple[float, float, float, float]:
+        axes = self._axes
+        return axes.tick, axes.scale, axes.row, axes.height
+
+    def restore(self, place: tuple[float, float, float, float]) -> None:
+        """place で得た表示範囲に戻す。"""
+        tick, self._axes.scale, row, self._axes.height = place
+        self._move(tick, row)
+
     def resize(self, width: int, height: int) -> None:
         self._axes.size = (max(1, width), max(1, height))
         self._move(self._axes.tick, self._axes.row)
@@ -532,7 +580,9 @@ def _with(names: frozenset[str], name: str, included: bool) -> frozenset[str]:
     return names | {name} if included else names - {name}
 
 
-def _compare(before: Song, after: Song) -> Difference:
+def compare(before: Song, after: Song) -> Difference:
+    """2 つの曲の、音符の違いを返す。"""
+
     def notes(song: Song) -> dict[str, tuple[Any, ...]]:
         return {
             note["id"]: (track["id"], *note.values())

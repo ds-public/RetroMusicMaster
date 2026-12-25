@@ -1,7 +1,7 @@
 """曲を開いてから保存するまでの流れと、外部の更新、控えからの復旧。"""
 
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from enum import Enum, auto
 from pathlib import Path
 from typing import Any
@@ -13,7 +13,8 @@ from retro_music_master.gui.dialogs import FolderDialog, safe_name
 from retro_music_master.gui.disk import Change, Content, DiskSong
 from retro_music_master.gui.editor import Draft, Editor, first_message
 from retro_music_master.gui.recovery import Backup, Recovery, remove, set_aside
-from retro_music_master.issues import IssueError, RevisionError
+from retro_music_master.gui.state import Shown
+from retro_music_master.issues import FileError, Issue, IssueError, RevisionError
 from retro_music_master.song.folder import SONG_EXTENSION, Tone, engine_warnings, import_tone
 from retro_music_master.song.operations import Edited
 from retro_music_master.song.samples import starter_song
@@ -51,6 +52,8 @@ class Session(QObject):
     updated = Signal(object)
     # 文言と、自分で閉じるまで残すか
     noticed = Signal(str, bool)
+    # 確認や保存先の画面を出す直前。どの曲のことか分かるよう、先にその曲を示すために使う
+    asking = Signal()
 
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
@@ -61,6 +64,11 @@ class Session(QObject):
         self._unreadable = False
         # 新しい曲フォルダを作る場所の候補
         self.folder = Path.home() / "Documents"
+        # 別のタブで開いている曲かを返す関数
+        self.is_used: Callable[[Path], bool] = lambda _: False
+        # 別のタブを見ている間、画面の状態と、消していない知らせを残しておく
+        self.shown: Shown | None = None
+        self.notice = ""
         self._recovery = Recovery()
         self._recovery_failure: str | None = None
         self._changed_at: float | None = None
@@ -72,6 +80,11 @@ class Session(QObject):
         return self.editor.path
 
     @property
+    def untouched(self) -> bool:
+        """始めたときのままの、まだ保存していない新しい曲かを返す。"""
+        return self.path is None and not self.editor.dirty
+
+    @property
     def suggested_path(self) -> Path:
         """曲の場所を返す。まだ保存していなければ、曲名から作った候補とする。"""
         name = safe_name(self.editor.song["name"])
@@ -80,9 +93,7 @@ class Session(QObject):
     # ---- 開く ----
 
     def open(self, path: Path) -> bool:
-        """曲を開く。開けない場合は理由を示し、今の曲を残す。"""
-        if not self.confirm_leaving():
-            return False
+        """曲を開く。開けない場合は理由を示し、今の曲を残す。未保存の変更は、呼ぶ側で確かめる。"""
         disk = DiskSong(path)
         try:
             content = disk.load()
@@ -106,27 +117,25 @@ class Session(QObject):
             self.noticed.emit("\n".join(messages), True)
         return True
 
-    def create(self) -> bool:
-        """新しい曲を始める。保存先は、最初に保存するときに尋ねる。"""
-        if not self.confirm_leaving():
-            return False
-        self.start()
-        return True
-
     def start(self) -> None:
-        """まだ保存していない、新しい曲にする。"""
+        """まだ保存していない、新しい曲にする。保存先は、最初に保存するときに尋ねる。"""
         self._leave()
         self._disk, self._unreadable = None, False
         self.editor = Editor(Content(*starter_song("新しい曲")))
         self._recovery.start(None)
         self.updated.emit(Update.OPENED)
 
-    def recover(self) -> None:
-        """起動したときに、残っている控えを復旧するかを尋ねる。"""
-        for backup in self._recovery.backups():
-            if self._ask_backup(backup):
-                self._open_backup(backup)
-                return
+    def start_copy(self, source: Editor, name: str) -> None:
+        """別の曲の今の内容を写した、まだ保存していない曲にする。"""
+        self._leave()
+        self._disk, self._unreadable = None, False
+        self._recovery.start(None)
+        song = {**source.song, "name": name, "revision": 1}
+        self._restore(Draft(None, 1, song, tuple(source.content.tones.values())), None)
+
+    def backups(self) -> list[Backup]:
+        """使われていない控えを、新しい順にすべて返す。"""
+        return self._recovery.backups()
 
     # ---- 編集 ----
 
@@ -171,9 +180,13 @@ class Session(QObject):
     def save_as(self) -> bool:
         name = self.editor.song["name"]
         title = "別の曲フォルダに保存" if self.path else "曲を保存"
+        self.asking.emit()
         dialog = FolderDialog(self._parent, title, name, self.folder)
         while dialog.exec() == QDialog.DialogCode.Accepted:
             try:
+                if self.is_used(dialog.path):
+                    message = "同じ場所の曲を、別のタブで開いています。別の場所を指定してください。"
+                    raise FileError([Issue("file_exists", message)])
                 if dialog.name.text() != self.editor.song["name"]:
                     self.apply([{"op": "set", "path": "name", "value": dialog.name.text()}])
                 self.editor.save_as(dialog.path)
@@ -224,14 +237,17 @@ class Session(QObject):
 
     # ---- 外部の更新 ----
 
-    def check_disk(self) -> None:
-        """外部で更新されていれば読み直す。未保存の変更があれば、どちらを残すかを尋ねる。"""
+    def check_disk(self, ask: bool = True) -> None:
+        """外部で更新されていれば読み直す。未保存の変更があれば、どちらを残すかを尋ねる。
+
+        ask が偽なら、未保存の変更がある間は調べず、尋ねられるようになるまで待つ。
+        """
         if self._recovery.failure != self._recovery_failure:
             self._recovery_failure = self._recovery.failure
             if self._recovery_failure:
                 message = f"編集内容の控えを残せません。{self._recovery_failure}"
                 self.noticed.emit(message, True)
-        if self._disk is None:
+        if self._disk is None or (self.editor.dirty and not ask):
             return
         change, content = self._disk.poll()
         if change is Change.UPDATED:
@@ -291,9 +307,9 @@ class Session(QObject):
     # ---- 控え ----
 
     def _choose_backup(self, path: Path) -> Backup | None:
-        return next(filter(self._ask_backup, self._recovery.backups(path)), None)
+        return next(filter(self.ask_backup, self._recovery.backups(path)), None)
 
-    def _ask_backup(self, backup: Backup) -> bool:
+    def ask_backup(self, backup: Backup) -> bool:
         """控えを復旧するかを尋ねる。"""
         if backup.draft is None:
             set_aside(backup.file)
@@ -309,7 +325,8 @@ class Session(QObject):
             remove(backup.file)
         return choice is Choice.RESTORE
 
-    def _open_backup(self, backup: Backup) -> None:
+    def open_backup(self, backup: Backup) -> None:
+        """控えの内容を、未保存の変更として開く。"""
         draft = backup.draft
         assert draft
         self._leave()
@@ -371,6 +388,7 @@ class Session(QObject):
         self._recovery.finish()
 
     def ask(self, message: str, detail: str, choices: dict[Choice, str]) -> Choice:
+        self.asking.emit()
         box = QMessageBox(QMessageBox.Icon.Question, TITLE, message, parent=self._parent)
         box.setInformativeText(detail)
         buttons: dict[QPushButton, Choice] = {}
@@ -384,6 +402,7 @@ class Session(QObject):
         return next((item for button, item in buttons.items() if button is clicked), Choice.LATER)
 
     def report(self, message: str, error: IssueError) -> None:
+        self.asking.emit()
         box = QMessageBox(QMessageBox.Icon.Warning, TITLE, message, parent=self._parent)
         box.setInformativeText(first_message(error, 5))
         box.exec()

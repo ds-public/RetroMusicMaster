@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from retro_music_master.gui.clipboard import free_track_id, new_tone, place_track, registered
 from retro_music_master.gui.dialogs import ExpressionDialog, KeysDialog, ask_memo, file_filter
 from retro_music_master.gui.painting import track_color
 from retro_music_master.gui.patterns import PatternChoice, PatternDialog
@@ -372,12 +373,36 @@ class TrackPanel(QWidget):
         track = self.state.track
         if track is None:
             return
-        name = self._free_name(re.sub(r"_?[0-9]+$", "", track["id"])[:28] or "track")
+        name = free_track_id(self.state.song["tracks"], track["id"])
         notes = [{key: item for key, item in note.items() if key != "id"} for note in track["notes"]]
         copied = {**track, "id": name, "name": f"{track['name'][:190]} のコピー", "notes": notes}
         index = self.state.song["tracks"].index(track) + 2
         if self.state.apply([{"op": "add_track", "track": copied, "index": index}]):
             self.state.select_track(name)
+
+    def copy(self) -> None:
+        """選択したトラックを、使っている音色と一緒にコピーする。"""
+        track = self.state.track
+        if track is None:
+            self.state.refused.emit("コピーするトラックがありません。")
+            return
+        self.state.clipboard.copy_track(self.state.content, track)
+
+    def paste(self) -> None:
+        """コピーしたトラックを、選択したトラックの下に加える。"""
+        clip, tracks = self.state.clipboard.track, self.state.song["tracks"]
+        if clip is None:
+            self.state.refused.emit("コピーしたトラックがありません。")
+            return
+        try:
+            track, tones = place_track(self.state.content, clip)
+        except IssueError as error:
+            self.state.refused.emit(str(error))
+            return
+        selected = self.state.track
+        index = tracks.index(selected) + 2 if selected else len(tracks) + 1
+        if self.state.apply([{"op": "add_track", "track": track, "index": index}], tones):
+            self.state.select_track(track["id"])
 
     def remove(self) -> None:
         if self.state.track:
@@ -447,8 +472,15 @@ class TrackPanel(QWidget):
 
     def _show_menu(self, position: QPoint) -> None:
         if self._table.itemAt(position) is None or self.state.track is None:
-            return
-        self._menu().exec(self._table.viewport().mapToGlobal(position))
+            # トラックのない曲にも貼り付けられるようにする
+            menu = QMenu(self)
+            self._add_paste(menu)
+        else:
+            menu = self._menu()
+        menu.exec(self._table.viewport().mapToGlobal(position))
+
+    def _add_paste(self, menu: QMenu) -> None:
+        menu.addAction("貼り付け", self.paste).setEnabled(self.state.clipboard.track is not None)
 
     def _menu(self) -> QMenu:
         """選択したトラックのメニューを作る。"""
@@ -462,6 +494,8 @@ class TrackPanel(QWidget):
             action = menu.addAction(text, lambda steps=steps: self.move(steps))
             action.setEnabled(self.can_move(steps))
         menu.addSeparator()
+        menu.addAction("コピー", self.copy)
+        self._add_paste(menu)
         menu.addAction("複製", self.duplicate)
         menu.addAction("削除", self.remove)
         return menu
@@ -625,7 +659,11 @@ class TonePanel(QWidget):
         self._state = state
         self._table = _table(_TONE_COLUMNS)
         self._table.cellDoubleClicked.connect(self._double_clicked)
-        self._table.setToolTip("名前をダブルクリックすると、表示名を変えられます")
+        self._table.setToolTip(
+            "名前をダブルクリックすると、表示名を変えられます。右クリックで、コピーと貼り付けを選べます"
+        )
+        self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self._table.customContextMenuRequested.connect(self._show_menu)
         add = _button("＋ 登録")
         self._add = add
         menu = QMenu(add)
@@ -742,6 +780,48 @@ class TonePanel(QWidget):
         name = self._selected()
         if name:
             self._state.apply([{"op": "remove_tone", "id": name}])
+
+    def copy(self) -> None:
+        name = self._selected()
+        if name:
+            self._state.clipboard.copy_tone(self._state.content, name)
+
+    def paste(self) -> None:
+        """コピーした音色を登録する。同じ音の音色があれば、加えない。"""
+        clip, content = self._state.clipboard.tone, self._state.content
+        if clip is None:
+            self._state.refused.emit("コピーした音色がありません。")
+            return
+        same = registered(content, clip)
+        if same:
+            shown = self._state.tone_names[same]
+            self._state.refused.emit(f"同じ音色が「{shown}」として登録済みです。")
+            return
+        try:
+            tone = new_tone(clip, {entry["id"] for entry in content.song["tones"]})
+        except IssueError as error:
+            self._state.refused.emit(str(error))
+            return
+        if self._state.apply([], [tone]):
+            self._table.selectRow(len(self._state.song["tones"]) - 1)
+
+    def _show_menu(self, position: QPoint) -> None:
+        on_tone = self._table.itemAt(position) is not None
+        self._menu(on_tone).exec(self._table.viewport().mapToGlobal(position))
+
+    def _menu(self, on_tone: bool) -> QMenu:
+        """右クリックのメニューを作る。音色のない場所では、貼り付けだけにする。"""
+        menu = QMenu(self)
+        if on_tone:
+            menu.addAction("コピー", self.copy)
+        paste = menu.addAction("貼り付け", self.paste)
+        paste.setEnabled(self._state.clipboard.tone is not None)
+        if on_tone:
+            menu.addSeparator()
+            menu.addAction("名前…", self.rename)
+            menu.addAction("差し替え…", self.replace)
+            menu.addAction("削除", self.remove)
+        return menu
 
     def _selected(self) -> str | None:
         row = self._table.currentRow()

@@ -1,6 +1,7 @@
 """画面全体。部品とメニューをつなぎ、編集と試聴を管理する。"""
 
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -47,7 +48,8 @@ from retro_music_master.gui.panels import TonePanel, TrackPanel
 from retro_music_master.gui.roll import RollPanel
 from retro_music_master.gui.session import TITLE, Session, Update
 from retro_music_master.gui.settings import load_settings, save_settings
-from retro_music_master.gui.state import Difference, State
+from retro_music_master.gui.song_tabs import SongTabs
+from retro_music_master.gui.state import Difference, State, compare
 from retro_music_master.gui.theme import apply_theme, is_dark, notice_style, unsaved_style
 from retro_music_master.gui.tips import (
     ACTIONS,
@@ -95,7 +97,7 @@ class MainWindow(QMainWindow):
         self._settings, problem = load_settings()
         apply_theme(self._settings.theme)
         self._state = State()
-        self._session = Session(self)
+        self._tabs = SongTabs(self)
         self._state.apply = self.edit
         self._state.preview = self.preview
         self._state.toggle_play = self.toggle_play
@@ -136,6 +138,7 @@ class MainWindow(QMainWindow):
         center = QWidget()
         layout = QVBoxLayout(center)
         layout.setContentsMargins(0, 4, 0, 0)
+        layout.addWidget(self._tabs)
         layout.addWidget(self._notice)
         layout.addWidget(self._columns, 1)
         layout.addWidget(self._values)
@@ -165,23 +168,30 @@ class MainWindow(QMainWindow):
             self.notify(problem)
         self._start_request = StartRequest(
             self,
-            lambda: self._session.editor.dirty,
-            lambda: self._session.editor.song["name"],
-            self._session.save,
-            self._session.discard,
+            lambda: bool(self._tabs.unsaved),
+            self._unsaved_names,
+            self._tabs.save_all,
+            self._tabs.discard_all,
             self.notify,
         )
-        self._session.updated.connect(lambda _: self._start_request.track())
+        self._tabs.updated.connect(lambda *_: self._start_request.track())
+        self._tabs.closed.connect(self._start_request.track)
+        self._tabs.closed.connect(self._show_song)
         self._work_timer = QTimer(self, interval=_WORK_INTERVAL)
         self._work_timer.timeout.connect(self._check_work)
         self._work_timer.start()
         # AI の作業中に開いた場合は、最初から操作を止める
         self._check_work()
 
+    @property
+    def _session(self) -> Session:
+        """表示中の曲。タブを切り替えると変わるため、覚えておかずに毎回調べる。"""
+        return self._tabs.current
+
     # ---- 組み立て ----
 
     def _create_actions(self) -> None:
-        session, actions = self._session, self._actions
+        tabs, actions = self._tabs, self._actions
 
         def explain(action: QAction, key: str) -> QAction:
             """キーを割り当て、説明とキーをツールチップにする。"""
@@ -211,22 +221,25 @@ class MainWindow(QMainWindow):
 
         menus = self.menuBar()
         menu = menus.addMenu("ファイル")
-        self.new_action = add(menu, "新規", session.create, "Ctrl+N")
+        self.new_action = add(menu, "新規", tabs.create, "Ctrl+N")
         self.open_action = add(menu, "開く…", self.choose_song, "Ctrl+O")
         self._recent = menu.addMenu("最近使った曲")
         self._recent.aboutToShow.connect(self._fill_recent)
         menu.addSeparator()
-        self.save_action = add(menu, "保存", session.save, "Ctrl+S")
-        add(menu, "別の曲フォルダに保存…", session.save_as, "Ctrl+Shift+S")
+        self.save_action = add(menu, "保存", lambda: self._session.save(), "Ctrl+S")
+        add(menu, "別の曲フォルダに保存…", lambda: self._session.save_as(), "Ctrl+Shift+S")
+        self.save_all_action = add(menu, "すべて保存", self.save_all, "Ctrl+Alt+S")
+        self.duplicate_action = add(menu, "曲を複製", self.duplicate_song)
         export = add(menu, "書き出し…", self.export, "Ctrl+E")
         menu.addSeparator()
         add(menu, "曲の設定…", self.edit_song)
         menu.addSeparator()
+        add(menu, "曲を閉じる", lambda: tabs.close_song(tabs.current), "Ctrl+W")
         add(menu, "終了", self.close)
 
         menu = menus.addMenu("編集")
-        self.undo_action = add(menu, "元に戻す", session.undo, "Ctrl+Z")
-        self.redo_action = add(menu, "やり直し", session.redo, "Ctrl+Y")
+        self.undo_action = add(menu, "元に戻す", lambda: self._session.undo(), "Ctrl+Z")
+        self.redo_action = add(menu, "やり直し", lambda: self._session.redo(), "Ctrl+Y")
         # 操作バーでは、離れた位置からも見分けられるよう記号を付ける
         self.undo_action.setIconText("↶ 元に戻す")
         self.redo_action.setIconText("↷ やり直し")
@@ -237,6 +250,11 @@ class MainWindow(QMainWindow):
         add(menu, "直後へ複製", actions.duplicate, "Ctrl+D")
         add(menu, "削除", self._delete, "Delete")
         add(menu, "すべての音符を選択", actions.select_all, "Ctrl+A")
+        menu.addSeparator()
+        add(menu, "トラックをコピー", self._tracks.copy, "Ctrl+Shift+C")
+        add(menu, "トラックを貼り付け", self._tracks.paste, "Ctrl+Shift+V")
+        add(menu, "音色をコピー", self._tones.copy)
+        add(menu, "音色を貼り付け", self._tones.paste)
         menu.addSeparator()
         add(menu, "定番パターンを追加…", self._tracks.add_pattern)
         menu.addSeparator()
@@ -266,6 +284,9 @@ class MainWindow(QMainWindow):
             "",
         )
         add(menu, "曲全体の幅", self._roll.view.fit, "Ctrl+0")
+        menu.addSeparator()
+        add(menu, "次の曲", lambda: tabs.step(1), "Ctrl+Tab")
+        add(menu, "前の曲", lambda: tabs.step(-1), "Ctrl+Shift+Tab")
         menu.addSeparator()
         self.light_action = add(menu, "ライトモード", lambda: self._set_theme("light"), "")
         self.dark_action = add(menu, "ダークモード", lambda: self._set_theme("dark"), "")
@@ -392,8 +413,10 @@ class MainWindow(QMainWindow):
 
     def _connect(self) -> None:
         state = self._state
-        self._session.updated.connect(self._show_update)
-        self._session.noticed.connect(self.notify)
+        self._tabs.switching.connect(self._leave_song)
+        self._tabs.switched.connect(self._show_session)
+        self._tabs.updated.connect(self._show_update)
+        self._tabs.noticed.connect(self._show_notice)
         hints = QApplication.styleHints()
         hints.colorSchemeChanged.connect(self._show_theme)
         # 部品の色が変わり終えてから行う
@@ -404,7 +427,7 @@ class MainWindow(QMainWindow):
         self._tones.pressed.connect(self._press_tone)
         self._tones.auditioned.connect(self._audition)
         self._tones.released.connect(self._release)
-        self._tones.imported.connect(self._session.set_tone)
+        self._tones.imported.connect(lambda name, path: self._session.set_tone(name, path))
         self._roll.notes.hovered.connect(self._show_hover)
         self._roll.notes.left.connect(self._show_position)
         state.mix_changed.connect(lambda: self._engine.set_mask(state.muted, state.soloed))
@@ -462,16 +485,36 @@ class MainWindow(QMainWindow):
 
     def choose_song(self) -> None:
         folder = str(self._session.folder)
-        name, _ = QFileDialog.getOpenFileName(self, "曲を開く", folder, file_filter("曲", SONG_EXTENSION))
-        if name:
+        names, _ = QFileDialog.getOpenFileNames(self, "曲を開く", folder, file_filter("曲", SONG_EXTENSION))
+        for name in names:
             self.open(Path(name))
 
     def open(self, path: Path) -> bool:
-        return self._session.open(path)
+        return self._tabs.open(path)
 
     def recover(self) -> None:
         """前回の異常終了で残った控えがあれば、復旧するかを尋ねる。"""
-        self._session.recover()
+        self._tabs.recover()
+
+    def save_all(self) -> None:
+        count = len(self._tabs.unsaved)
+        if not count:
+            self.notify("保存していない変更はありません。")
+            return
+        self._tabs.save_all()
+        rest = self._tabs.unsaved
+        message = f"{count - len(rest)} 曲を保存しました。"
+        if rest:
+            message += f"\n保存していない曲: {self._unsaved_names()}"
+        self.notify(message, lasting=bool(rest))
+
+    def duplicate_song(self) -> None:
+        # 入力中の値を確定してから写す
+        self._roll.notes.setFocus()
+        self._tabs.duplicate()
+
+    def _unsaved_names(self) -> str:
+        return "、".join(f"「{item.editor.song['name']}」" for item in self._tabs.unsaved)
 
     def edit(
         self, operations: list[dict[str, Any]], tones: Sequence[Tone] = ()
@@ -480,7 +523,7 @@ class MainWindow(QMainWindow):
         try:
             return self._session.apply(operations, tones)
         except ContentError as error:
-            path = operations[0].get("path", "")
+            path = operations[0].get("path", "") if operations else ""
             if path.endswith(".mode"):
                 # 単音に切り替えられない原因の音符を選んで示す
                 overlaps = (issue.details.get("value") for issue in error.issues)
@@ -575,12 +618,13 @@ class MainWindow(QMainWindow):
             self._actions.delete()
 
     def _check_disk(self) -> None:
-        """操作の途中やダイアログの表示中は、終わるまで待つ。"""
+        """すべての曲を調べる。操作の途中やダイアログの表示中は、終わるまで待つ。"""
         busy = QApplication.mouseButtons() != Qt.MouseButton.NoButton
-        # AI の作業中は、未保存の変更をどうするかを尋ねず、作業が終わるまで待つ
-        waiting = self._lock.active and self._session.editor.dirty
-        if not busy and not waiting and not QApplication.activeModalWidget():
-            self._session.check_disk()
+        if busy or QApplication.activeModalWidget():
+            return
+        for session in list(self._tabs.sessions):
+            # 未保存の変更をどうするかは、その曲を表示したときに尋ねる。AI の作業中は、終わるまで待つ
+            session.check_disk(ask=session is self._session and not self._lock.active)
 
     # ---- AI の作業中 ----
 
@@ -599,6 +643,9 @@ class MainWindow(QMainWindow):
             self._engine.stop()
             self._release()
             self._state.clear_highlight()
+            for session in self._tabs.sessions:
+                if session.shown:
+                    session.shown = replace(session.shown, highlighted=frozenset())
             self._lock.start()
         self._lock.show_work(current)
 
@@ -618,26 +665,91 @@ class MainWindow(QMainWindow):
         }.get(state, "AI の作業が終わりました。")
         if self._state.highlighted:
             message += "変わった音符を枠で示しています。"
+        others = [
+            f"「{session.editor.song['name']}」"
+            for session in self._tabs.sessions
+            if session is not self._session and session.shown and session.shown.highlighted
+        ]
+        if others:
+            message += f"ほかのタブの{'、'.join(others)}も変わっています。"
         # 曲の誤りなど、読むまで残す知らせは消さない
         if self._notice.isHidden() or self._notice_timer.isActive():
             self.notify(message)
         self._check_disk()
 
-    def _show_update(self, update: Update) -> None:
-        """編集、読み直し、保存の結果を画面と試聴に反映する。"""
-        content = self._session.editor.content
-        if update is Update.OPENED:
-            self._hide_notice()
+    def _leave_song(self) -> None:
+        """別の曲を示す前に、入力を終え、今の曲の表示の状態を残す。"""
+        # 入力中の値は、フォーカスを移すと今の曲で確定する
+        self._roll.notes.setFocus()
+        self._roll.cancel()
+        self._tracks.cancel()
+        self._engine.stop()
+        self._release()
+        session = self._session
+        session.shown = self._state.shown(self._roll.view.place)
+        lasting = not self._notice.isHidden() and not self._notice_timer.isActive()
+        session.notice = self._notice.text() if lasting else ""
+
+    def _show_session(self) -> None:
+        """タブで選んだ曲を示す。前に示していた曲なら、選択と再生位置、表示範囲も戻す。"""
+        session = self._session
+        content, shown, notice = session.editor.content, session.shown, session.notice
+        session.shown, session.notice = None, ""
+        self._hide_notice()
+        if shown:
+            self._state.resume(content, shown)
+        else:
             self._state.open(content)
-            self._load_engine(reset=True)
-            self._engine.set_loop(self.loop_action.isChecked())
-            if self._session.path:
-                self._settings.opened(self._session.path)
-            self._show_song()
+        self._load_engine(reset=True)
+        self._engine.set_loop(self.loop_action.isChecked())
+        self._engine.set_span(self._state.span)
+        if self._state.tick:
+            self._engine.seek(self._state.tick)
+        self._show_song()
+        if shown:
+            self._roll.view.restore(shown.place)
+        else:
             self._roll.view.show_song()
+        if notice:
+            self.notify(notice, lasting=True)
+
+    def _show_notice(self, session: Session, message: str, lasting: bool) -> None:
+        """ほかのタブの曲の知らせには曲名を添え、そのタブを示したときにも出す。"""
+        if session is not self._session:
+            session.notice = message if lasting else session.notice
+            message = f"「{session.editor.song['name']}」: {message}"
+        self.notify(message, lasting)
+
+    def _show_other(self, session: Session, update: Update) -> None:
+        """表示していない曲の変化を、次に示すときのために残す。"""
+        content, shown = session.editor.content, session.shown
+        if update is Update.OPENED:
+            session.shown = None
+        elif update is Update.RELOADED and shown:
+            difference = compare(shown.content.song, content.song)
+            before = shown.highlighted if self._lock.active else frozenset()
+            session.shown = replace(
+                shown, content=content, highlighted=difference.changed | before
+            )
+            self._show_difference(session, difference)
+        elif update is Update.SAVED and session.path:
+            self._settings.opened(session.path)
+
+    def _show_update(self, session: Session, update: Update) -> None:
+        """編集、読み直し、保存の結果を画面と試聴に反映する。"""
+        if session is not self._session:
+            self._show_other(session, update)
+            return
+        content = session.editor.content
+        if update is Update.OPENED:
+            session.shown = None
+            if session.path:
+                self._settings.opened(session.path)
+            self._show_session()
             return
         if update is Update.RELOADED:
-            self._show_difference(self._state.reload(content, keep=self._lock.active))
+            difference = self._state.reload(content, keep=self._lock.active)
+            self._show_difference(session, difference)
         elif update is Update.EDITED:
             self._state.update(content)
             if not self._notice_timer.isActive():
@@ -645,8 +757,8 @@ class MainWindow(QMainWindow):
         else:
             # 音符は変わらないため、更新番号だけを反映する
             self._state.content = content
-            assert self._session.path
-            self._settings.opened(self._session.path)
+            assert session.path
+            self._settings.opened(session.path)
             self.notify("保存しました。")
         if update is not Update.SAVED:
             self._load_engine()
@@ -654,15 +766,15 @@ class MainWindow(QMainWindow):
                 self._engine.seek(self._state.end)
         self._show_song()
 
-    def _show_difference(self, difference: Difference) -> None:
+    def _show_difference(self, session: Session, difference: Difference) -> None:
         counts = (
             ("追加", difference.added), ("変更", difference.edited), ("削除", difference.removed),
         )  # fmt: skip
         parts = [f"{label} {count}" for label, count in counts if count]
         detail = f"（音符: {'、'.join(parts)}）" if parts else ""
         messages = [f"曲が外部で更新されたため、読み直しました{detail}。"]
-        messages += [issue.message for issue in self._state.content.problems.values()]
-        self.notify("\n".join(messages), lasting=len(messages) > 1)
+        messages += [issue.message for issue in session.editor.content.problems.values()]
+        self._show_notice(session, "\n".join(messages), len(messages) > 1)
 
     def _fill_recent(self) -> None:
         self._recent.clear()
@@ -813,7 +925,8 @@ class MainWindow(QMainWindow):
     def _show_song(self) -> None:
         song, path, editor = self._state.song, self._session.path, self._session.editor
         # 起動した直後と同じ内容なら、新しく作り直す意味がない
-        self.new_action.setEnabled(path is not None or editor.dirty)
+        self.new_action.setEnabled(not self._session.untouched)
+        self.duplicate_action.setEnabled(self._tabs.can_duplicate)
         self.undo_action.setEnabled(editor.can_undo)
         self.redo_action.setEnabled(editor.can_redo)
         # 新しく作った曲や、何も変えていない曲には、比べる曲がない
@@ -896,7 +1009,7 @@ class MainWindow(QMainWindow):
         event.acceptProposedAction()
         # 落とした側の処理を待たせないよう、後で開く
         if songs:
-            QTimer.singleShot(0, lambda: self.open(songs[0]))
+            QTimer.singleShot(0, lambda: [self.open(path) for path in songs])
         else:
             QTimer.singleShot(0, lambda: self._tones.register_files(tones))
 
@@ -918,10 +1031,10 @@ class MainWindow(QMainWindow):
         self._lock.fit()
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        if not self._session.confirm_leaving():
+        if not self._tabs.confirm_leaving():
             event.ignore()
             return
-        self._session.close()
+        self._tabs.close_all()
         settings = self._settings
         # 最大化して閉じた場合は、元に戻したときの大きさを残す
         size = self.normalGeometry().size() if self.isMaximized() else self.size()

@@ -348,7 +348,7 @@ def test_unsaved_changes_are_asked(window, song, action, label):
 
 
 def test_unsaved_new_document_is_discarded(window):
-    window._session.create()
+    window._tabs.create()
     window.edit([{"op": "set", "path": "volume", "value": 0.33}])
     result = attempt(lambda: work.begin("x"))
     press(window, DISCARD)

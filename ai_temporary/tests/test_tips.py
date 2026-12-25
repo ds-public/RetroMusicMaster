@@ -105,7 +105,7 @@ def test_every_menu_item_has_tip(window):
 def test_shows_at_once_and_hides(window):
     save = button(window, "保存")
     send(save, QEvent.Type.Enter)
-    assert shown(window) == "曲を保存します（Ctrl+S）"
+    assert shown(window) == "表示中の曲を保存します（Ctrl+S）"
     send(save, QEvent.Type.Leave)
     assert shown(window) is None
     send(save, QEvent.Type.Enter)
