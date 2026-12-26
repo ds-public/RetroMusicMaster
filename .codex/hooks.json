@@ -1,33 +1,34 @@
 {
   "hooks": {
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/rmm.bat\" work end > /dev/null 2>&1 || true",
-            "timeout": 20
-          },
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/../RetroSoundMaster/rsm.bat\" work end > /dev/null 2>&1 || true",
-            "timeout": 20
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/rmm.bat\" work end > /dev/null 2>&1 || true",
+            "command": "git -c \"alias.end-work=!tools/end_work.bat codex Stop\" end-work",
             "timeout": 20
-          },
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/../RetroSoundMaster/rsm.bat\" work end > /dev/null 2>&1 || true",
-            "timeout": 20
+            "command": "git -c \"alias.end-work=!tools/end_work.bat codex Interrupt\" end-work",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git -c \"alias.end-work=!tools/end_work.bat codex SessionEnd\" end-work",
+            "timeout": 3
           }
         ]
       }

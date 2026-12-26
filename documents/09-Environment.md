@@ -59,7 +59,8 @@ RetroMusicMaster/
 	preset_patterns/	定番パターンのデータ。音源ごとに分ける
 	Output/			保存先の指定なしで AI が作った曲と音声。必要なときに作り、Git に含めない
 	.claude/		Claude Code の設定。応答の終了時に、画面の操作を戻す
-	.rmm/			AI の作業状態。自動で作り、Git に含めない
+	.codex/			Codex の設定。同上
+	.rmm/			AI の作業状態と、フックの記録。自動で作り、Git に含めない
 	ai_temporary/	開発用。消してもツールの動作に影響しない。次の 3 つだけを Git に含める
 		tests/		自動試験と基準音
 		tools/		ループの継ぎ目を確かめるページの作成
@@ -70,7 +71,7 @@ RetroMusicMaster/
 		output/		MIDI、WAV、Ogg の書き出し
 		cli/		コマンド
 		gui/		画面、編集、試聴
-	tools/			導入の処理。setup.bat から呼び出す
+	tools/			導入の処理（setup.bat から呼び出す）と、画面の操作を戻す処理（AI のフックから呼び出す）
 	vendor/
 	README.md		利用者向けの説明書
 	SoftwareInfo.json	名称、版、制作者、ライセンスなどの情報
@@ -80,7 +81,7 @@ RetroMusicMaster/
 
 `Output/` の使い方は [開発方針](../AGENTS.md#曲と出力ファイルの保存先) に示す。
 
-`.claude/settings.json` のフックは、このリポジトリを開いた Claude Code だけで働く。
+`.claude/settings.json` と `.codex/hooks.json` のフックは、このリポジトリを開いた Claude Code と Codex だけで働く。
 
 依存の向きは、`cli` と `gui` から `output`、`synthesis`、`song` への一方向とする。`song`、`synthesis`、`output` は、画面と再生機器を扱わない。
 
