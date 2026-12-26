@@ -29,6 +29,7 @@
 | `memo` | | 自由な書き込み | `""` |
 | `volume` | | 全体音量 | 0.5 |
 | `length` | | 曲末の tick。`null` は、最後の音符が終わる小節の末尾 | `null` |
+| `maximum_minutes` | | 曲の長さの上限（分）。1～20 の整数 | 20 |
 | `loop_start` | | ループ開始点の tick。`null` はループなし | `null` |
 | `tempos` | | テンポの変更点。`start`、`bpm` を持つ | 0 tick に 120 |
 | `meters` | | 拍子の変更点。`start`、`beats`（分子）、`unit`（分母）を持つ | 0 tick に 4/4 |
@@ -140,6 +141,7 @@
 	"memo": "",
 	"volume": 0.5,
 	"length": null,
+	"maximum_minutes": 20,
 	"loop_start": 0,
 	"tempos": [ { "start": 0, "bpm": 120 } ],
 	"meters": [ { "start": 0, "beats": 4, "unit": 4 } ],

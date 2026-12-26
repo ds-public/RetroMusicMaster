@@ -5,13 +5,15 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QByteArray, QPoint, Qt, QTimer
+from PySide6.QtCore import QByteArray, QEvent, QPoint, Qt, QTimer
 from PySide6.QtGui import (
     QAction,
     QActionGroup,
     QCloseEvent,
+    QCursor,
     QDragEnterEvent,
     QDropEvent,
+    QKeyEvent,
     QKeySequence,
     QResizeEvent,
     QShowEvent,
@@ -27,6 +29,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMainWindow,
     QMenu,
+    QPushButton,
     QSizePolicy,
     QSplitter,
     QTableWidget,
@@ -54,6 +57,7 @@ from retro_music_master.gui.theme import apply_theme, is_dark, notice_style, uns
 from retro_music_master.gui.tips import (
     ACTIONS,
     SNAP,
+    SONG_BUTTON,
     SWITCH,
     VOLUME,
     Tips,
@@ -118,6 +122,7 @@ class MainWindow(QMainWindow):
         self._actions = self._roll.actions
         self._tracks = TrackPanel(self._state)
         self._tones = TonePanel(self._state)
+        self._tracks.chosen_tone = lambda: self._tones.current
         self._values = ValueBar(self._state, self._actions, self._roll.changes)
         self._left = QSplitter(Qt.Orientation.Vertical)
         self._left.addWidget(self._tracks)
@@ -402,12 +407,19 @@ class MainWindow(QMainWindow):
         bar.addWidget(self._waiting)
         bar.addPermanentWidget(self._peak)
         bar.addPermanentWidget(self._length)
+        self._song_button = QPushButton("曲の設定…")
+        self._song_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._song_button.clicked.connect(self.edit_song)
+        bar.addPermanentWidget(self._song_button)
         self._tips_box = QCheckBox("TIPS")
         # 押した後も、Space などを画面全体の操作に使う
         self._tips_box.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._tips_box.toggled.connect(self._set_tips)
         bar.addPermanentWidget(self._tips_box)
-        special = ((self._snap, SNAP), (self._volume, VOLUME), (self._tips_box, SWITCH))
+        special = (
+            (self._snap, SNAP), (self._volume, VOLUME), (self._tips_box, SWITCH),
+            (self._song_button, SONG_BUTTON),
+        )  # fmt: skip
         describe(self, special=special)
         describe_menus(self.menuBar())
 
@@ -834,6 +846,41 @@ class MainWindow(QMainWindow):
         self._engine.seek(tick)
         self._state.set_tick(tick)
         self._roll.view.follow(tick)
+
+    def event(self, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.ShortcutOverride:
+            assert isinstance(event, QKeyEvent)
+            # 保存や元に戻すの前に、変えている途中のテンポを確定する
+            self._roll.corner.tempo.flush()
+            if self._arrow(event):
+                # 音符の移動に使わず、keyPressEvent で受け取る
+                event.accept()
+                return True
+        return super().event(event)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        move = self._arrow(event)
+        if move:
+            move()
+        else:
+            super().keyPressEvent(event)
+
+    def _arrow(self, event: QKeyEvent) -> Callable[[], object] | None:
+        """マウスの位置に合わせた、矢印キーの動作を返す。なければ、音符の移動に任せる。"""
+        if event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
+            return None
+        vertical = {Qt.Key.Key_Up: -1, Qt.Key.Key_Down: 1}.get(event.key())
+        horizontal = {Qt.Key.Key_Left: -1, Qt.Key.Key_Right: 1}.get(event.key())
+        place, view, repeated = QCursor.pos(), self._roll.view, event.isAutoRepeat()
+        if vertical:
+            for panel in (self._tracks, self._tones):
+                if panel.can_step(place):
+                    return lambda: panel.step(vertical)
+        if self._state.selected or not self._roll.covers(place):
+            return None
+        if vertical:
+            return lambda: view.step_octave(vertical, repeated)
+        return (lambda: view.step_bar(horizontal, repeated)) if horizontal else None
 
     def _go_home(self) -> None:
         """範囲を選んでいれば範囲の先頭へ、なければ曲頭へ移す。"""

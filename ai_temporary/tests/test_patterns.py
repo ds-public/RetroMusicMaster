@@ -326,3 +326,18 @@ def test_preview_plays_range_and_stops_on_close(window, monkeypatch):
     dialog.reject()
     window._engine.fill(1024)
     wait(lambda: window._engine.fill(1024) is not None and not window._engine.status().playing)
+
+
+def test_dialog_extends_the_fixed_end(window):
+    """曲末を指定した曲でも、超える範囲に加えられ、1 回で元に戻せる。"""
+    state = window._state
+    end = state.end
+    assert state.apply([{"op": "set", "path": "length", "value": end}])
+    before = state.song
+    dialog = PatternDialog(window, state, PatternChoice("PSG", "pop_8beat", 2))
+    dialog.bar.setValue(state.meters.locate(end)[0])
+    placed = dialog.place()
+    assert placed.end > end and state.apply(placed.operations, placed.tones)
+    assert state.song["length"] == placed.end
+    window._session.undo()
+    assert same_song(state.song, before)

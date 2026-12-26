@@ -127,7 +127,7 @@ class Linked(QWidget):
             if shift:
                 self._view.zoom_keys(1.15**steps, position.y())
             else:
-                self._view.zoom(1.25**steps, position.x())
+                self._view.zoom_bars(1.25**steps, position.x())
         elif shift or (delta.x() and not delta.y()):
             self._view.move(tick=self._view.tick - steps * self._view.ticks * 0.1)
         else:

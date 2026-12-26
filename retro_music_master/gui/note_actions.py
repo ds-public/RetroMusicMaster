@@ -9,6 +9,7 @@ from retro_music_master.song.fields import PHRASE_FIELDS
 from retro_music_master.song.timing import QUARTER
 
 _NUDGE = QUARTER // 16
+NO_TRACK = "音符を加えるトラックがありません。先にトラックを追加してください。"
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,9 @@ class NoteActions:
             }
             for note in notes
         ]
-        edited = self._state.apply([{"op": "add_notes", "track": track["id"], "notes": values}])
+        longer = self._state.lengthen(max(note.start + note.length for note in notes))
+        operation = {"op": "add_notes", "track": track["id"], "notes": values}
+        edited = self._state.apply([operation, *longer])
         if edited is None:
             return False
         self._state.select(edited.added[0]["notes"])
@@ -55,7 +58,9 @@ class NoteActions:
         if not identifiers or not (ticks or semitones):
             return False
         operation = {"op": "move_notes", "ids": identifiers, "ticks": ticks, "semitones": semitones}
-        return self._state.apply([operation]) is not None
+        notes = self._state.selected_notes()
+        longer = self._state.lengthen(max(note["start"] + note["length"] for note in notes) + ticks)
+        return self._state.apply([operation, *longer]) is not None
 
     def nudge(self, steps: int, semitones: int) -> None:
         """キーで、スナップの単位か半音ずつ動かす。"""
@@ -65,12 +70,32 @@ class NoteActions:
 
     def update(self, values: list[dict[str, Any]]) -> bool:
         """音符ごとに、書いた項目だけを変える。"""
-        if not values or self._state.apply([{"op": "update_notes", "notes": values}]) is None:
+        if not values:
+            return False
+        operation = {"op": "update_notes", "notes": values}
+        longer = self._state.lengthen(self._last_end(values))
+        if self._state.apply([operation, *longer]) is None:
             return False
         note = self._state.note
         if note:
             self.remember(note["length"], note["velocity"])
         return True
+
+    def _last_end(self, values: list[dict[str, Any]]) -> int:
+        """値を変えた後の、最も後ろの終わりを返す。読めない位置は、操作の検証に任せて含めない。"""
+        before = {note["id"]: note for note in self._state.selected_notes()}
+        last = 0
+        for value in values:
+            note = {**before.get(value["id"], {}), **value}
+            start, length = note.get("start", 0), note.get("length", 0)
+            if isinstance(start, str):
+                # 数値欄の開始位置は、「小節:拍」で渡される
+                try:
+                    start = self._state.meters.parse(start)
+                except ValueError:
+                    continue
+            last = max(last, start + length)
+        return last
 
     def change_velocity(self, identifiers: list[str], change: int) -> bool:
         if not identifiers or not change:
@@ -114,6 +139,25 @@ class NoteActions:
             start = self._state.snapped(self._state.tick)
             self.add([shifted(note, start) for note in self._clip.notes])
 
+    @property
+    def can_paste(self) -> bool:
+        return self._clip is not None
+
+    def paste_at(self, tick: float, pitch: int) -> None:
+        """最初の音符が、この場所を含むマスとこの高さから始まるように貼り付ける。"""
+        track = self._state.input_track(pitch)
+        if self._clip is None:
+            return
+        if track is None:
+            self._state.refused.emit(NO_TRACK)
+            return
+        first = min(self._clip.notes, key=lambda note: (note.start, note.pitch))
+        unit = self._state.snap or 1
+        start = int(tick // unit * unit)
+        self._state.activate(track)
+        if self.add([shifted(note, start, pitch - first.pitch) for note in self._clip.notes]):
+            self._state.sounded.emit(pitch)
+
     def duplicate(self) -> None:
         """選択範囲の直後へ複製する。拍がずれないよう、範囲はスナップの単位に広げる。"""
         notes = self._state.selected_notes()
@@ -140,5 +184,10 @@ def placed(note: Note, ticks: int = 0, semitones: int = 0, longer: int = 0) -> P
     )
 
 
-def shifted(note: Placement, ticks: int) -> Placement:
-    return replace(note, start=note.start + ticks)
+def shifted(note: Placement, ticks: int, semitones: int = 0) -> Placement:
+    phrase = dict(note.phrase)
+    if "glide_from" in phrase:
+        phrase["glide_from"] += semitones
+    return replace(
+        note, start=note.start + ticks, pitch=note.pitch + semitones, phrase=phrase
+    )

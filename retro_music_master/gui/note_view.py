@@ -14,9 +14,10 @@ from PySide6.QtGui import (
     QPen,
     QResizeEvent,
 )
+from PySide6.QtWidgets import QMenu
 
 from retro_music_master.gui.linked import Linked, draw_grid
-from retro_music_master.gui.note_actions import NoteActions, placed
+from retro_music_master.gui.note_actions import NO_TRACK, NoteActions, placed
 from retro_music_master.gui.painting import (
     BLACK_KEYS,
     NoteLayers,
@@ -28,7 +29,6 @@ from retro_music_master.gui.painting import (
 )
 from retro_music_master.gui.state import KEYS, NoteTable, Placement, State, Viewport, can_place
 from retro_music_master.song.document import Note
-from retro_music_master.song.fields import MAXIMUM_TICK
 
 # 音符の右端として長さを変えられる幅と、ドラッグとみなす距離（画素）
 _EDGE = 8
@@ -39,6 +39,8 @@ _MAXIMUM_OUTLINES = 1000
 _MAXIMUM_MARKS = 3000
 # 同時編集で、下の音色の音符が見えるよう、ドラムの音符の上下に空ける割合
 _DRUM_INSET = 0.2
+# 編集中のトラックの音符の濃さ。目盛りの線が透けて見えるようにする
+_OPACITY = 0.8
 _CHANGED = QColor("#f5a524")
 _INVALID = QColor("#e5484d")
 # 反映されない滑りとレガートの色
@@ -47,9 +49,9 @@ _IGNORED = "#8a8a8a"
 
 @dataclass
 class _Drag:
-    """ドラッグの途中の状態。kind は create、move、copy、resize、band のいずれかとする。
+    """ドラッグの途中の状態。kind は create、move、copy、resize、band、scroll のいずれかとする。
 
-    band だけは右ボタン、ほかは左ボタンで行う。
+    範囲選択の band と、表示を動かす scroll は右ボタン、ほかは左ボタンで行う。
     """
 
     kind: str
@@ -66,6 +68,12 @@ class _Drag:
     placements: list[Placement] = field(default_factory=list)
     valid: bool = True
     corner: QPointF | None = None
+    # scroll で、押した場所に当たる縦の位置
+    row: float = 0.0
+
+    @property
+    def right(self) -> bool:
+        return self.kind in ("band", "scroll")
 
 
 class NoteView(Linked):
@@ -85,7 +93,7 @@ class NoteView(Linked):
         self._pointer: QPointF | None = None
         view.changed.connect(self._report_pointer)
         self.setMouseTracking(True)
-        # 右ボタンは範囲選択に使う
+        # 右ボタンは、範囲選択と、表示を動かす操作に使う
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.PreventContextMenu)
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.setMinimumSize(300, 120)
@@ -189,6 +197,8 @@ class NoteView(Linked):
                     color.setAlphaF(0.3)
                 elif not state.audible(name):
                     color.setAlphaF(0.55)
+                else:
+                    color.setAlphaF(_OPACITY)
                 target = upper if self._thin(name) else layers
                 self._layer(target, state.tables[name], color, name == state.track_id)
         images = [layers.image(rows, ratio)]
@@ -225,7 +235,7 @@ class NoteView(Linked):
         marks = state.marks
         if not marks:
             return
-        moving = self._drag is not None and self._drag.moved and self._drag.kind != "band"
+        moving = self._drag is not None and self._drag.moved and not self._drag.right
         # 反映される指定と、されない指定
         lines: tuple[list[QLineF], list[QLineF]] = ([], [])
         table = state.tables[state.editable[0]]
@@ -264,7 +274,7 @@ class NoteView(Linked):
         """読み直しで変わった音符と、選択した音符を枠で囲む。"""
         state, view = self._state, self._view
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        dragging = self._drag is not None and self._drag.moved
+        dragging = self._drag is not None and self._drag.moved and self._drag.kind != "scroll"
         areas: dict[str, list[QRectF]] = {"changed": [], "selected": []}
         for identifier, table in state.tables.items():
             active = identifier == state.track_id
@@ -299,6 +309,10 @@ class NoteView(Linked):
         control = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
         shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
         kept = state.selected if shift or control else frozenset()
+        if not left and control:
+            row = self._view.row + position.y() / self._view.key_height
+            self._drag = _Drag("scroll", position, tick, pitch, row=row)
+            return
         if not left:
             self._drag = _Drag("band", position, tick, pitch, kept=kept)
             return
@@ -312,9 +326,15 @@ class NoteView(Linked):
         if shift:
             state.select(state.selected ^ {note["id"]})
             return
+        if control:
+            # 離すまでは、選択に加えるクリックか、複製のドラッグかを決めない
+            selected = note["id"] in state.selected
+            notes = state.selected_notes() if selected else [note]
+            self._drag = _Drag("copy", position, tick, pitch, note, notes)
+            return
         if note["id"] not in state.selected:
             state.select({note["id"]})
-        kind = "copy" if control else "resize" if self._on_edge(note, position) else "move"
+        kind = "resize" if self._on_edge(note, position) else "move"
         self._drag = _Drag(kind, position, tick, pitch, note, state.selected_notes())
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
@@ -336,8 +356,15 @@ class NoteView(Linked):
             drag.moved = True
             if drag.kind == "band":
                 self._state.select(drag.kept)
+            elif drag.kind == "copy":
+                self._state.select(note["id"] for note in drag.notes)
             self.refresh()
-        if drag.kind == "band":
+        if drag.kind == "scroll":
+            # つかんだ場所が、マウスに付いてくるように動かす
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            view = self._view
+            view.move(drag.tick - position.x() / view.scale, drag.row - position.y() / view.key_height)
+        elif drag.kind == "band":
             drag.corner = position
             self.update()
         else:
@@ -351,13 +378,19 @@ class NoteView(Linked):
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         if self._drag is None:
             return
-        right = self._drag.kind == "band"
-        if event.button() != (Qt.MouseButton.RightButton if right else Qt.MouseButton.LeftButton):
+        if event.button() != (Qt.MouseButton.RightButton if self._drag.right else Qt.MouseButton.LeftButton):
             return
         drag, self._drag = self._drag, None
         self.refresh()
+        if drag.kind == "scroll":
+            self.unsetCursor()
         if not drag.moved:
-            if drag.grabbed and drag.kind != "copy":
+            if drag.right:
+                self._menu(drag).popup(event.globalPosition().toPoint())
+                return
+            if drag.grabbed and drag.kind == "copy":
+                self._state.select(self._state.selected ^ {drag.grabbed["id"]})
+            elif drag.grabbed:
                 # 選択した音符の1つを押しただけなら、それだけを選ぶ
                 self._state.select({drag.grabbed["id"]})
             return
@@ -365,6 +398,26 @@ class NoteView(Linked):
             self._select_band(drag, event.position())
         elif drag.kind == "create" or drag.ticks or drag.semitones:
             self._finish(drag)
+
+    def _menu(self, drag: _Drag) -> QMenu:
+        """右クリックのメニューを作る。音符の上ではその音符を選び、空いた場所では貼り付けだけにする。"""
+        state, actions = self._state, self._actions
+        menu = QMenu(self)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        track, note = self._note_at(drag.origin)
+        if track is None or note is None:
+            paste = menu.addAction("貼り付け", lambda: actions.paste_at(drag.tick, drag.pitch))
+            paste.setEnabled(actions.can_paste)
+            return menu
+        state.activate(track)
+        # 複数を選んでいて、その 1 つを押した場合は、まとめて操作できるようにする
+        if note["id"] not in state.selected:
+            state.select({note["id"]})
+        menu.addAction("コピー", actions.copy)
+        menu.addAction("複製", actions.duplicate)
+        menu.addSeparator()
+        menu.addAction("削除", actions.delete)
+        return menu
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
         """同時編集で、音色の音符の上に、ドラムの音符を重ねて置く。
@@ -375,8 +428,9 @@ class NoteView(Linked):
         pitch = self._view.pitch_at(position.y())
         track, below = state.input_track(pitch), self._note_at(position)[0]
         left = event.button() == Qt.MouseButton.LeftButton
-        if not left or track is None or below is None or below == track:
-            # 続けて置くときの、すばやい 2 回目のドラッグを逃さない
+        control = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
+        if not left or control or track is None or below is None or below == track:
+            # 続けて置くときや選ぶときの、すばやい 2 回目の操作を逃さない
             self.mousePressEvent(event)
             return
         self._drag = None
@@ -391,6 +445,8 @@ class NoteView(Linked):
     def cancel(self) -> bool:
         """ドラッグを取りやめ、元に戻す。"""
         drag, self._drag = self._drag, None
+        if drag and drag.kind == "scroll":
+            self.unsetCursor()
         self.refresh()
         return drag is not None
 
@@ -418,9 +474,7 @@ class NoteView(Linked):
         track = self._state.input_track(drag.pitch)
         if track is None:
             self._drag = None
-            self._state.refused.emit(
-                "音符を加えるトラックがありません。先にトラックを追加してください。"
-            )
+            self._state.refused.emit(NO_TRACK)
             return False
         self._state.activate(track)
         return True
@@ -448,16 +502,12 @@ class NoteView(Linked):
         """押した場所から今の場所までのマスを覆う音符にする。左へも延ばせる。"""
         state = self._state
         assert state.track
-        length = state.song["length"]
-        limit = MAXIMUM_TICK if length is None else length
         low, high = sorted((drag.tick, max(0.0, self._view.tick_at(position.x()))))
         start = int(low // unit * unit)
         end = max(math.ceil(high / unit) * unit, start + unit)
-        if start < limit:
-            end = min(end, limit)
         drag.placements = [Placement(start, end - start, drag.pitch, self._actions.velocity)]
         table = state.tables[state.track["id"]]
-        drag.valid = can_place(state.track, table, length, (), drag.placements)
+        drag.valid = can_place(state.track, table, (), drag.placements)
         self.update()
 
     def _move(self, drag: _Drag, position: QPointF, free: bool) -> None:
@@ -480,9 +530,7 @@ class NoteView(Linked):
         drag.ticks, drag.semitones = ticks, semitones
         ignored = () if drag.kind == "copy" else state.selected
         table = state.tables[state.track["id"]]
-        drag.valid = can_place(
-            state.track, table, state.song["length"], ignored, drag.placements
-        )
+        drag.valid = can_place(state.track, table, ignored, drag.placements)
         self.update()
 
     def _finish(self, drag: _Drag) -> None:

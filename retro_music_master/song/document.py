@@ -21,7 +21,6 @@ from retro_music_master.song.fields import (
     MAXIMUM_NOTE_SECONDS,
     MAXIMUM_NOTES,
     MAXIMUM_POINTS,
-    MAXIMUM_SECONDS,
     MAXIMUM_TICK,
     MAXIMUM_TONES,
     MAXIMUM_TRACKS,
@@ -565,9 +564,13 @@ class Checker:
                     )
                     self.report("out_of_range", path, message, value=length)
         duration = tempos.seconds(end)
-        if duration > MAXIMUM_SECONDS:
-            message = f"曲の長さは {MAXIMUM_SECONDS} 秒までです（現在は {duration:.1f} 秒）。"
-            details = {"value": round(duration, 1), "allowed": [0, MAXIMUM_SECONDS]}
+        minutes = song["maximum_minutes"]
+        if duration > minutes * 60:
+            message = (
+                f"曲の長さは、最大時間の {minutes} 分（{minutes * 60} 秒）までです"
+                f"（現在は {duration:.1f} 秒）。"
+            )
+            details = {"value": round(duration, 1), "allowed": [0, minutes * 60]}
             self.report("out_of_range", "length", message, **details)
         loop_start = song["loop_start"]
         if loop_start is not None and loop_start >= end:

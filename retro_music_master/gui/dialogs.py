@@ -42,7 +42,14 @@ from retro_music_master.gui.tips import (
     named,
 )
 from retro_music_master.song.document import Track
-from retro_music_master.song.fields import TEMPO_FIELDS, TRACK_FIELDS, UNITS, Field, Number
+from retro_music_master.song.fields import (
+    SONG_FIELDS,
+    TEMPO_FIELDS,
+    TRACK_FIELDS,
+    UNITS,
+    Field,
+    Number,
+)
 from retro_music_master.song.folder import SONG_EXTENSION
 from retro_music_master.song.paths import locate
 from retro_music_master.song.pitch import HIGHEST_NOTE, LOWEST_NOTE, note_name
@@ -205,12 +212,16 @@ class SongDialog(LiveDialog):
         self.length = QLineEdit(state.meters.text(state.end))
         self.length.setDisabled(self.automatic.isChecked())
         self.automatic.toggled.connect(self.length.setDisabled)
+        self.maximum = _number(
+            SONG_FIELDS["maximum_minutes"], state.song["maximum_minutes"], 1, " 分"
+        )
         form = QFormLayout(self)
         form.addRow("曲名", self.name)
         form.addRow("メモ", self.memo)
         form.addRow("全体音量", self.volume)
         form.addRow("曲末", self.automatic)
         form.addRow("曲末の位置（小節:拍:tick）", self.length)
+        form.addRow("最大時間", self.maximum)
         form.addRow(QLabel("効果（トラックごとの掛かり具合は、トラックの「表現の設定」で変えます）"))
         self.effects: dict[str, QSpinBox | QDoubleSpinBox] = {}
         for path, label, step, unit in (
@@ -237,7 +248,7 @@ class SongDialog(LiveDialog):
         return [{"op": "set", "path": path, "value": value} for path, value in self.values().items()]
 
     def _preview(self) -> None:
-        # 入力の途中の曲名や曲末は、音に反映しない
+        # 入力の途中の曲名、曲末、最大時間は、音に反映しない
         names = {"volume", *self.effects}
         changed = [item for item in self.operations() if item["path"] in names]
         self._problem.setText(self._state.preview(changed))
@@ -251,6 +262,7 @@ class SongDialog(LiveDialog):
             "memo": self.memo.toPlainText(),
             "volume": round(self.volume.value(), 4),
             "length": length,
+            "maximum_minutes": self.maximum.value(),
         }
         changed = {name: value for name, value in values.items() if value != self._song[name]}
         for path, box in self.effects.items():

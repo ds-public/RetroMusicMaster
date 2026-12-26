@@ -148,14 +148,60 @@ def test_wheel_on_the_ruler_changes_the_bar_width(window):
     assert view.scale == pytest.approx(opened * 4)
     wheel(ruler, -20)
     assert view.scale == pytest.approx(opened)
-    # Ctrl＋ホイールで範囲より狭めた後も、下へ回して広がることはない
-    wheel(window._roll.notes, -2, Qt.KeyboardModifier.ControlModifier)
+    # 曲全体の表示で範囲より狭めた後も、下へ回して広がることはない
+    state = window._state
+    state.apply([{"op": "set", "path": "length", "value": state.end * 4}])
+    view.fit()
     narrow = view.scale
     assert narrow < opened
     wheel(ruler, -1)
     assert view.scale == narrow
     wheel(ruler, 1)
     assert view.scale > narrow
+
+
+def test_control_wheel_matches_the_ruler(window):
+    """音符の上の Ctrl＋ホイールは、目盛りの上のホイールと同じ動作にする。"""
+    view, roll = window._roll.view, window._roll
+    opened, control = view.scale, Qt.KeyboardModifier.ControlModifier
+    for steps in (-1, 1, 2, 20, -1, -20):
+        view.move(tick=1920)
+        start = view.place
+        wheel(roll.ruler, steps)
+        expected = view.place
+        view.restore(start)
+        wheel(roll.notes, steps, control)
+        assert view.place == expected
+    assert view.scale == pytest.approx(opened)
+
+
+def test_control_wheel_on_the_keys(window):
+    """鍵の高さを、マウスの位置を保って、標準から 2 倍までの間で変える。"""
+    view, keys = window._roll.view, window._roll.keys
+    control = Qt.KeyboardModifier.ControlModifier
+    standard, scale = view.key_height, view.scale
+
+    def middle():
+        return view.row + keys.height() / 2 / view.key_height
+
+    view.move(row=30)
+    wheel(keys, -3, control)
+    assert view.key_height == standard and view.row == pytest.approx(30)
+    row = middle()
+    wheel(keys, 1, control)
+    assert standard < view.key_height < standard * 2 and middle() == pytest.approx(row)
+    wheel(keys, 20, control)
+    assert view.key_height == standard * 2 and middle() == pytest.approx(row)
+    wheel(keys, -20, control)
+    assert view.key_height == standard and middle() == pytest.approx(row)
+    # ピアノロールで範囲より低くした後も、下へ回して高くなることはない
+    both = control | Qt.KeyboardModifier.ShiftModifier
+    wheel(window._roll.notes, -3, both)
+    low = view.key_height
+    wheel(keys, -1, control)
+    assert view.key_height == low < standard
+    wheel(keys, 1, control)
+    assert view.key_height > low and view.scale == scale
 
 
 def test_double_click_extends_the_song(window):
@@ -280,7 +326,8 @@ def test_home_moves_to_the_start_of_the_range(window):
 
 def test_corner_moves_to_the_start(window):
     state, view, roll = window._state, window._roll.view, window._roll
-    place = QPoint(roll.corner.width() // 2, roll.corner.height() // 2)
+    # 下の段は、テンポの欄に使う
+    place = QPoint(roll.corner.width() // 2, 10)
     assert roll.corner.height() == roll.ruler.height() and roll.corner.width() > 50
     state.set_span((0, 3840))
     window.seek(1920)
@@ -348,7 +395,7 @@ def test_overview_is_not_redrawn_while_moving(window, monkeypatch):
     QApplication.processEvents()
     drawn = []
     monkeypatch.setattr(window._roll.overview, "_draw_notes", lambda: drawn.append(1))
-    window._roll.view.zoom(4, 100)
+    window._roll.view.zoom_bars(4, 100)
     window._roll.overview.repaint()
     assert not drawn
 

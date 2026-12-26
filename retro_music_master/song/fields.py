@@ -14,7 +14,9 @@ VERSION = 2
 # 読み込める版。古い版は、加わった項目を初期値で補う
 READABLE_VERSIONS = (1, 2)
 
-MAXIMUM_SECONDS = 20 * 60
+# 曲ごとの最大時間（分）に指定できる上限
+MAXIMUM_MINUTES = 20
+MAXIMUM_SECONDS = MAXIMUM_MINUTES * 60
 MAXIMUM_NOTE_SECONDS = 60
 MAXIMUM_TRACKS = 16
 MAXIMUM_NOTES = 100_000
@@ -256,6 +258,9 @@ SONG_FIELDS: dict[str, Field] = {
         integer=True,
         optional=True,
         kind="position",
+    ),
+    "maximum_minutes": Number(
+        1, MAXIMUM_MINUTES, MAXIMUM_MINUTES, "曲の長さの上限（分）。曲末がこれを超える変更は断る", integer=True
     ),
     "loop_start": position("ループ開始点。null はループなし", None, optional=True),
     "tempos": Rows(

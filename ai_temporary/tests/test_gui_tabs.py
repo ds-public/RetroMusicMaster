@@ -95,7 +95,7 @@ def test_switch_keeps_each_song(two, song):
     state.set_muted(track["id"], True)
     state.set_span((480, 1920))
     two.seek(960)
-    view.zoom(2, 0)
+    view.zoom_bars(2, 0)
     view.move(tick=700, row=20)
     volume(two, 0.4)
     kept = (state.track_id, state.selected, state.muted, state.span, state.tick, view.place)
@@ -546,3 +546,23 @@ def test_menus(window):
     tones.copy()
     assert enabled(tracks._menu())["貼り付け"]
     assert enabled(tones._menu(False)) == {"貼り付け": True}
+
+
+def test_pasted_track_extends_the_fixed_end(two):
+    """コピー先の曲末を超えるトラックを貼り付けると、曲末も延びる。"""
+    state, panel = two._state, two._tracks
+    source = max(state.song["tracks"], key=lambda track: track["notes"][-1]["start"])
+    last = max(note["start"] + note["length"] for note in source["notes"])
+    state.select_track(source["id"])
+    panel.copy()
+    two._tabs.step(1)
+    names = [note["id"] for track in state.song["tracks"] for note in track["notes"]]
+    assert state.apply([
+        {"op": "remove_notes", "ids": names},
+        {"op": "set", "path": "loop_start", "value": None},
+        {"op": "set", "path": "length", "value": 1920},
+    ])  # fmt: skip
+    count = len(state.song["tracks"])
+    panel.paste()
+    assert len(state.song["tracks"]) == count + 1
+    assert state.song["length"] == state.meters.bar_end(last)

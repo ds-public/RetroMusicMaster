@@ -166,10 +166,13 @@ class PatternDialog(LiveDialog):
             )
             state, track = self._state, self.track.currentData()
             try:
+                # 曲末を超える場合は、断らずに曲末を延ばす
+                song = {**state.song, "length": None}
                 self._placed = place_pattern(
-                    state.song, state.content.tones, pattern, self.bar.value(), self.bars.value(),
+                    song, state.content.tones, pattern, self.bar.value(), self.bars.value(),
                     track, track is not None and self.replace.isChecked(),
                 )  # fmt: skip
+                self._placed.operations.extend(state.lengthen(self._placed.end))
             except IssueError as error:
                 problem = first_message(error)
         self._problem.setText(problem)

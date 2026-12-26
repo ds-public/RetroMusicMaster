@@ -20,12 +20,16 @@ from retro_music_master.song.timing import Meters, Tempos
 
 KEYS = HIGHEST_NOTE - LOWEST_NOTE + 1
 
-# 拡大と縮小の限界（四分音符と鍵1つの画素数）
-_SCALES = (2.0, 960.0)
+# 曲全体を表示するときに狭められる限界（四分音符の画素数）
+_NARROWEST = 2.0
 # 音符のない曲で、縦の中央に見せる音（F#4）
 _CENTER_NOTE = 66
+# 鍵 1 つの、標準の高さと、拡大と縮小の限界（画素数）
+_KEY_HEIGHT = 12.0
 _KEY_HEIGHTS = (3.0, 40.0)
-# 目盛りのホイールで広げられる、曲を開いたときの幅に対する倍率
+# 鍵盤の上の Ctrl＋ホイールで広げられる、標準の高さに対する倍率
+_TALLEST = 2.0
+# ホイールで広げられる、曲を開いたときの幅に対する倍率
 _WIDEST = 4.0
 _QUARTER = 480
 
@@ -77,9 +81,9 @@ class Placement:
 
 
 def can_place(
-    track: Track, table: NoteTable, end: int | None, ignored: Collection[str], notes: list[Placement]
+    track: Track, table: NoteTable, ignored: Collection[str], notes: list[Placement]
 ) -> bool:
-    """音符を置けるかを、ドラッグ中に調べられる速さで判定する。end は、明示された曲末とする。"""
+    """音符を置けるかを、ドラッグ中に調べられる速さで判定する。曲末より後にも置ける。"""
     pitches = {note.pitch for note in notes}
     if track["type"] == "drum" and not pitches <= {key["key"] for key in track["keys"]}:
         return False
@@ -87,7 +91,7 @@ def can_place(
         return False
     starts = np.array([note.start for note in notes])
     ends = starts + np.array([note.length for note in notes])
-    if starts.min() < 0 or (ends <= starts).any() or (end is not None and ends.max() > end):
+    if starts.min() < 0 or (ends <= starts).any() or ends.max() > MAXIMUM_TICK:
         return False
     kept = table.others(ignored)
     lines = np.concatenate([table.pitches[kept], [note.pitch for note in notes]])
@@ -364,10 +368,20 @@ class State(QObject):
             self.options_changed.emit()
 
     def placed(self, tick: float, free: bool = False) -> int:
-        """スナップの単位に揃える。曲末が自動なら、曲末より後にも置ける。"""
+        """スナップの単位に揃える。曲末より後にも置ける。"""
         unit = 1 if free or not self.snap else self.snap
+        return min(max(0, round(tick / unit) * unit), MAXIMUM_TICK)
+
+    def lengthen(self, end: int) -> list[dict[str, Any]]:
+        """end までの音符を加えられるよう、指定された曲末を延ばす操作を返す。
+
+        曲末は end がある小節の終わりとする。曲末が自動か、足りている場合は、何もしない。
+        """
         length = self.song["length"]
-        return min(max(0, round(tick / unit) * unit), MAXIMUM_TICK if length is None else length)
+        if length is None or end <= length:
+            return []
+        value = min(self.meters.bar_end(end), MAXIMUM_TICK)
+        return [{"op": "set", "path": "length", "value": value}]
 
     def snapped(self, tick: float, free: bool = False) -> int:
         """スナップの単位に揃え、曲の範囲に収める。"""
@@ -429,8 +443,8 @@ class _Axes:
     scale: float = 0.1
     # 表示の上端に当たる、上から数えた鍵の位置
     row: float = 0.0
-    height: float = 12.0
-    # 曲を開いたときの 1 tick の幅。目盛りのホイールでは、これより狭めない
+    height: float = _KEY_HEIGHT
+    # 曲を開いたときの 1 tick の幅。ホイールでは、これより狭めない
     opened: float = 0.1
     size: tuple[int, int] = field(default=(800, 400))
 
@@ -518,34 +532,39 @@ class Viewport(QObject):
             self._axes.tick if tick is None else tick, self._axes.row if row is None else row
         )
 
-    def zoom(self, factor: float, x: float) -> None:
-        """x の位置を動かさずに、横の倍率を変える。"""
-        tick = self.tick_at(x)
-        scale = self._axes.scale * factor * _QUARTER
-        self._axes.scale = min(max(scale, _SCALES[0]), _SCALES[1]) / _QUARTER
-        if self.ticks > self._state.end * 1.1 and factor < 1:
-            self._axes.scale = max(self._fitting(), _SCALES[0] / _QUARTER)
-        self._move(tick - x / self._axes.scale, self._axes.row)
+    def step_octave(self, direction: int, repeated: bool = False) -> None:
+        """縦に 1 オクターブ動かす。direction は、上が -1、下が 1 とする。"""
+        row = self._axes.row
+        self.move(row=_stepped(row, row + direction * 12, self.maximum_row, repeated))
+
+    def step_bar(self, direction: int, repeated: bool = False) -> None:
+        """左端を、前後の小節の先頭に合わせる。direction は、左が -1、右が 1 とする。"""
+        tick, meters = self._axes.tick, self._state.meters
+        bar = meters.locate(int(tick))[0]
+        # 小節の途中から戻る場合は、その小節の先頭に合わせる
+        if direction < 0 and tick <= meters.bar_start(bar):
+            bar -= 1
+        elif direction > 0:
+            bar += 1
+        target = float(meters.bar_start(bar)) if bar else -1.0
+        self.move(tick=_stepped(tick, target, self.maximum_tick, repeated))
 
     def zoom_bars(self, factor: float, x: float) -> None:
         """x の位置を動かさずに、曲を開いたときの幅から 4 倍までの間で、目盛りの幅を変える。"""
-        tick, scale, opened = self.tick_at(x), self._axes.scale, self._axes.opened
-        # ほかの操作で範囲の外の幅になっていても、回した向きと逆には変えない
-        if factor > 1:
-            self._axes.scale = min(scale * factor, max(scale, opened * _WIDEST))
-        else:
-            self._axes.scale = max(scale * factor, min(scale, opened))
+        tick, opened = self.tick_at(x), self._axes.opened
+        self._axes.scale = _zoomed(self._axes.scale, factor, opened, opened * _WIDEST)
         self._move(tick - x / self._axes.scale, self._axes.row)
 
-    def zoom_keys(self, factor: float, y: float) -> None:
+    def zoom_keys(self, factor: float, y: float, standard: bool = False) -> None:
+        """y の位置を動かさずに、鍵の高さを変える。standard では、標準の高さから 2 倍までの間とする。"""
         row = self._axes.row + y / self._axes.height
-        height = self._axes.height * factor
-        self._axes.height = min(max(height, _KEY_HEIGHTS[0]), _KEY_HEIGHTS[1])
+        limits = (_KEY_HEIGHT, _KEY_HEIGHT * _TALLEST) if standard else _KEY_HEIGHTS
+        self._axes.height = _zoomed(self._axes.height, factor, *limits)
         self._move(self._axes.tick, row - y / self._axes.height)
 
     def fit(self) -> None:
         """曲全体の幅を表示する。"""
-        self._axes.scale = max(self._fitting(), _SCALES[0] / _QUARTER / 20)
+        self._axes.scale = max(self._fitting(), _NARROWEST / _QUARTER / 20)
         self._move(0, self._axes.row)
 
     def show_song(self) -> None:
@@ -586,6 +605,25 @@ class Viewport(QObject):
         self._axes.tick = min(max(0.0, tick), self.maximum_tick)
         self._axes.row = min(max(0.0, row), self.maximum_row)
         self.changed.emit()
+
+
+def _zoomed(now: float, factor: float, low: float, high: float) -> float:
+    """倍率を掛け、範囲に収める。ほかの操作で範囲の外にあっても、回した向きと逆には変えない。"""
+    if factor > 1:
+        return min(now * factor, max(now, high))
+    return max(now * factor, min(now, low))
+
+
+def _stepped(now: float, target: float, maximum: float, repeated: bool) -> float:
+    """端で一度止め、端からさらに進むと反対の端へ移す。
+
+    キーを押し続けている間（repeated）は、端で止めたままにする。
+    """
+    if maximum <= 0:
+        return now
+    if target < now:
+        return target if now > 0 else now if repeated else maximum
+    return target if now < maximum else now if repeated else 0.0
 
 
 def _with(names: frozenset[str], name: str, included: bool) -> frozenset[str]:

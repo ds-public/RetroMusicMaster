@@ -3,7 +3,7 @@
 import math
 
 import numpy as np
-from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import (
     QColor,
     QImage,
@@ -42,7 +42,7 @@ from retro_music_master.gui.painting import (
 )
 from retro_music_master.gui.ruler import Corner, Ruler
 from retro_music_master.gui.state import State, Viewport
-from retro_music_master.gui.tips import KINDS, describe
+from retro_music_master.gui.tips import KINDS, TEMPO, TEMPO_DOWN, TEMPO_UP, describe
 from retro_music_master.song.pitch import HIGHEST_NOTE, LOWEST_NOTE, note_name
 
 _KEY_WIDTH = 92
@@ -245,8 +245,11 @@ class PianoKeys(QWidget):
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         steps = event.angleDelta().y() / _WHEEL_STEP
-        if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
-            self._view.zoom_keys(1.15**steps, event.position().y())
+        modifiers = event.modifiers()
+        if modifiers & Qt.KeyboardModifier.ControlModifier:
+            # Shift も押している場合は、ピアノロールと同じ範囲で変える
+            standard = not modifiers & Qt.KeyboardModifier.ShiftModifier
+            self._view.zoom_keys(1.15**steps, event.position().y(), standard)
         else:
             self._view.move(row=self._view.row - steps * 4)
         event.accept()
@@ -378,7 +381,7 @@ class RollPanel(QWidget):
         self.view = Viewport(state)
         self.overview = Overview(state, self.view)
         self.ruler = Ruler(state, self.view)
-        self.corner = Corner()
+        self.corner = Corner(state)
         self.corner.clicked.connect(lambda: self.ruler.seek_requested.emit(0.0))
         self.keys = PianoKeys(state, self.view)
         self.actions = NoteActions(state)
@@ -440,7 +443,17 @@ class RollPanel(QWidget):
         layout.addWidget(self.overview)
         layout.addWidget(self.splitter, 1)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        describe(self, special=((self.kinds, KINDS),))
+        tempo = self.corner.tempo
+        special = (
+            (self.kinds, KINDS), (tempo.value, TEMPO),
+            (tempo.minus, TEMPO_DOWN), (tempo.plus, TEMPO_UP),
+        )  # fmt: skip
+        describe(self, special=special)
+
+    def covers(self, place: QPoint) -> bool:
+        """画面上の位置が、全体図を除くタイムラインの上にあるかを返す。"""
+        area = self.splitter
+        return area.isVisible() and area.rect().contains(area.mapFromGlobal(place))
 
     def cancel(self) -> bool:
         """途中のドラッグを取りやめる。"""

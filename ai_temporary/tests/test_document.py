@@ -9,7 +9,7 @@ from helpers import note, raw_song, song, tone_entry
 
 from retro_music_master.issues import ContentError
 from retro_music_master.json_text import format_json, parse
-from retro_music_master.song.document import song_end, validate
+from retro_music_master.song.document import song_end, new_song, validate
 
 DOCUMENT = Path(__file__).resolve().parents[2] / "documents/04-SongFormat.md"
 
@@ -189,3 +189,23 @@ def test_bom_is_accepted():
 @pytest.mark.parametrize("value", [None, [], 1, "x"])
 def test_songs_must_be_objects(value):
     assert errors(value) == {("invalid_type", "")}
+
+
+@pytest.mark.parametrize("minutes", [0, 21, 1.5])
+def test_maximum_minutes_range(minutes):
+    raw = {**new_song("曲"), "maximum_minutes": minutes}
+    with pytest.raises(ContentError) as error:
+        validate(raw)
+    assert error.value.issues[0].details["path"] == "maximum_minutes"
+
+
+def test_length_is_limited_by_the_song():
+    """120 BPM の 1 分は 57,600 tick。項目のない曲は 20 分とする。"""
+    raw = {name: item for name, item in new_song("曲").items() if name != "maximum_minutes"}
+    assert validate(raw)["maximum_minutes"] == 20
+    assert validate({**raw, "length": 57_600 * 20})
+    assert validate({**raw, "maximum_minutes": 1, "length": 57_600})
+    with pytest.raises(ContentError) as error:
+        validate({**raw, "maximum_minutes": 1, "length": 57_601})
+    issue = error.value.issues[0]
+    assert (issue.code, issue.details["allowed"]) == ("out_of_range", [0, 60])

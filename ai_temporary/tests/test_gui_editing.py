@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
     QFileSystemModel,
+    QMenu,
     QMessageBox,
     QToolBar,
 )
@@ -34,6 +35,7 @@ from retro_music_master.gui.main_window import MainWindow
 from retro_music_master.gui.qt_dialogs import FileDialog, untouched
 from retro_music_master.gui.session import Choice
 from retro_music_master.gui.settings import settings_folder
+from retro_music_master.gui.state import Placement
 from retro_music_master.song.folder import load_song
 from retro_music_master.song.operations import apply_operations
 from retro_music_master.song.presets import load_presets
@@ -168,15 +170,13 @@ def test_drag_to_add_a_note(window):
 
 
 def test_right_button_only_selects(window):
-    """右ボタンは、音符の上から始めても範囲を選ぶだけで、押しただけなら何も変えない。"""
+    """右ボタンのドラッグは、音符の上から始めても範囲を選ぶだけで、メニューも出さない。"""
     state, notes = window._state, window._roll.notes
     before, first = state.song, state.track["notes"][0]
     place = spot(window, first["start"] + first["length"] / 3, first["pitch"])
     state.select({state.track["notes"][1]["id"]})
-    kept = state.selected
-    QTest.mouseClick(notes, RIGHT, NONE, place)
-    assert state.selected == kept
     drag(notes, place, place + QPoint(6, 0), button=RIGHT)
+    assert not notes.findChildren(QMenu)
     assert state.selected == {first["id"]} and state.song is before
     # 左のドラッグの途中で押しても、混ざらない
     QTest.mousePress(notes, LEFT, NONE, place)
@@ -186,6 +186,129 @@ def test_right_button_only_selects(window):
     assert notes._drag.kind == "move"
     QTest.mouseRelease(notes, LEFT, NONE, place)
     assert notes._drag is None and state.song is before
+
+
+def note_menu(window, place):
+    """右クリックで出たメニューの項目を、名前で引けるようにして返す。"""
+    notes = window._roll.notes
+    QTest.mouseClick(notes, RIGHT, NONE, place)
+    (menu,) = notes.findChildren(QMenu)
+    assert menu.isVisible()
+    items = {item.text(): item for item in menu.actions() if item.text()}
+    yield items
+    menu.close()
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert not notes.findChildren(QMenu)
+
+
+def choose(window, place, name):
+    for items in note_menu(window, place):
+        items[name].trigger()
+
+
+def test_note_menu(window):
+    state = window._state
+    state.apply([{"op": "remove_notes", "ids": [n["id"] for n in state.track["notes"]]}])
+    empty = spot(window, 2000, 70)
+    before = state.song
+    for items in note_menu(window, empty):
+        assert list(items) == ["貼り付け"] and not items["貼り付け"].isEnabled()
+    note = {"start": 0, "length": 360, "pitch": 72, "velocity": 77}
+    state.apply([{"op": "add_notes", "track": state.track["id"], "notes": [note]}])
+    state.select(())
+    place = spot(window, 100, 72)
+    for items in note_menu(window, place):
+        assert list(items) == ["コピー", "複製", "削除"]
+        assert state.note["pitch"] == 72
+    # 複製は、同じ高さと長さで、すぐ後ろに作る
+    choose(window, place, "複製")
+    made = state.note
+    assert (made["start"], made["length"], made["pitch"]) == (360, 360, 72)
+    choose(window, place, "コピー")
+    # 貼り付けは、押したマスと高さから始める
+    choose(window, empty, "貼り付け")
+    made = state.note
+    assert (made["start"], made["length"], made["pitch"]) == (1920, 360, 70)
+    assert made["velocity"] == 77 and len(state.track["notes"]) == 3
+    choose(window, empty, "削除")
+    assert len(state.track["notes"]) == 2
+    # 選択中の 1 つを押したときは、まとめて扱い、間隔と音程の差を保つ
+    state.select([n["id"] for n in state.track["notes"]])
+    choose(window, place, "コピー")
+    assert len(state.selected) == 2
+    choose(window, empty, "貼り付け")
+    assert [(n["start"], n["pitch"]) for n in state.selected_notes()] == [(1920, 70), (2280, 70)]
+    assert state.song is not before
+
+
+def test_notes_are_translucent(window):
+    """設置した音符の下に、背景の色が透ける。"""
+    state, notes = window._state, window._roll.notes
+    note = state.track["notes"][0]
+    place = spot(window, note["start"] + note["length"] / 2, note["pitch"])
+    state.set_options(show_others=False)
+    ratio = notes.devicePixelRatio()
+    shown = notes.grab().toImage().pixelColor(place * ratio)
+    color = notes._color()
+    assert shown != color and shown.lightness() > color.lightness()
+    assert abs(shown.red() - (color.red() * 0.8 + 255 * 0.2)) < 12
+
+
+def test_notes_extend_the_fixed_end(window):
+    """曲末を指定した後でも、超える音符を置け、曲末はその小節の終わりまで延びる。"""
+    state, notes, view = window._state, window._roll.notes, window._roll.view
+    end, bar = state.end, state.meters.bar_start(2)
+    state.apply([
+        {"op": "set", "path": "length", "value": end},
+        {"op": "remove_notes", "ids": [n["id"] for n in state.track["notes"]]},
+    ])  # fmt: skip
+    fixed = state.song
+
+    def undo():
+        """音符と曲末が、1 回で元に戻ることを確かめる。"""
+        window._session.undo()
+        same_except(fixed, state.song, "next_note")
+
+    view.move(tick=end - bar, row=119 - 60)
+    # 曲末をまたぐ音符と、曲末より後だけの音符
+    for start, stop in ((end - 100, end + 470), (end + bar + 10, end + bar + 470)):
+        drag(notes, spot(window, start, 50), spot(window, stop, 50))
+        assert state.note["pitch"] == 50 and state.note["start"] + state.note["length"] > end
+        assert state.song["length"] == end + bar * (1 if start < end else 2)
+        undo()
+    # 移動、長さ、貼り付け、複製も同じにする
+    note = {"start": end - 480, "length": 480, "pitch": 50, "velocity": 90}
+    state.apply([{"op": "add_notes", "track": state.track["id"], "notes": [note]}])
+    fixed = state.song
+    identifier = next(n["id"] for n in state.track["notes"] if n["pitch"] == 50)
+    state.select({identifier})
+    drag(notes, spot(window, end - 300, 50), spot(window, end + 660, 50))
+    assert state.note["start"] == end + 480 and state.end == end + bar
+    undo()
+    window._values.length.setValue(960)
+    assert state.note["length"] == 960 and state.end == end + bar
+    undo()
+    # 数値欄の開始位置は、小節と拍で入力する
+    window._values.start.setText(state.meters.text(end + bar))
+    window._values.start.editingFinished.emit()
+    assert state.note["start"] == end + bar and state.end == end + bar * 2
+    undo()
+    window._actions.duplicate()
+    assert state.note["start"] == end and state.end == end + bar
+    undo()
+    state.select({identifier})
+    window._actions.copy()
+    window._actions.paste_at(end + bar * 2 + 5, 50)
+    assert state.note["start"] == end + bar * 2 and state.end == end + bar * 3
+    undo()
+    # 足りている間は、曲末を変えない
+    state.select({identifier})
+    window._actions.move(-480, 0)
+    assert state.song["length"] == end
+    # 曲の長さの上限は、そのまま守る
+    before = state.song
+    assert not window._actions.move(3_000_000, 0)
+    assert state.song is before and "1200 秒" in window._notice.text()
 
 
 def test_overlap_is_refused(window):
@@ -322,7 +445,8 @@ def test_edit_tempo_meter_and_loop(window, monkeypatch):
     view.set_loop(1440)
     view.grab()
     mark = next(mark for mark in view._marks if mark.kind == "loop_start")
-    start = mark.area.center().toPoint()
+    # 文字の幅に左右されないよう、旗をつかむ
+    start = QPoint(round(mark.area.left()) + 4, round(mark.area.center().y()))
     shift = round(480 * window._roll.view.scale)
     drag(view, start, QPoint(round(window._roll.view.x(1440)) + shift, start.y()))
     assert state.song["loop_start"] == 1920
@@ -349,6 +473,49 @@ def test_song_settings(window, monkeypatch):
     assert next(results, None) is None
     window._volume.setValue(0.5)
     assert window._state.song["volume"] == 0.5
+
+
+def test_maximum_time(window, monkeypatch):
+    """最大時間は曲ごとに 1～20 分で決め、超える変更を断る。"""
+    state = window._state
+    assert state.song["maximum_minutes"] == 20
+    box = SongDialog(window, state).maximum
+    assert (box.minimum(), box.maximum(), box.singleStep(), box.value()) == (1, 20, 1, 20)
+
+    # 画面の下のボタンから開く
+    answers = iter((3, 1))
+
+    def run(dialog):
+        dialog.maximum.setValue(next(answers))
+        return ACCEPTED
+
+    monkeypatch.setattr(SongDialog, "exec", run)
+    assert window._song_button.isVisible() and window._song_button.parent() is window.statusBar()
+    QTest.mouseClick(window._song_button, LEFT)
+    assert state.song["maximum_minutes"] == 3
+    # 120 BPM の 4/4 なら、3 分は 90 小節
+    state.apply([{"op": "set", "path": "tempos", "value": [{"start": 0, "bpm": 120}]}])
+    bar = state.meters.bar_start(2)
+    assert bar == 1920
+    assert state.apply([{"op": "set", "path": "length", "value": bar * 90}])
+    before = state.song
+    note = Placement(bar * 90, 480, 50)
+    assert not window._actions.add([note])
+    assert state.song is before and "最大時間の 3 分" in window._notice.text()
+
+    # 今の曲より短い時間は断り、入力を残してもう一度開く
+    def shorten(dialog):
+        if "最大時間の 1 分" in window._notice.text():
+            assert dialog.maximum.value() == 1
+            return QDialog.DialogCode.Rejected
+        dialog.maximum.setValue(next(answers))
+        return ACCEPTED
+
+    monkeypatch.setattr(SongDialog, "exec", shorten)
+    window.edit_song()
+    assert state.song is before and next(answers, None) is None
+    window._session.save()
+    assert load_song(window._session.path)["maximum_minutes"] == 3
 
 
 def test_song_dialog_keeps_untouched_values(window):

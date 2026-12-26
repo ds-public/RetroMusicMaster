@@ -242,6 +242,8 @@ class TrackPanel(QWidget):
     """トラックの選択、消音、単独再生と、設定の編集。"""
 
     mode_changed = Signal(bool)
+    # 音色一覧で選んでいる音色を返す。音色のトラックを加えるときに使う
+    chosen_tone: Callable[[], str | None] = staticmethod(lambda: None)
 
     def __init__(self, state: State) -> None:
         super().__init__()
@@ -288,7 +290,7 @@ class TrackPanel(QWidget):
         _stack(self, "トラック", self._table, (self.mode, *self._buttons))
         self._table.setToolTip(
             "値をダブルクリックすると変えられます。上下にドラッグすると、順番を変えられます。"
-            "右クリックで、ほかの設定を選べます"
+            "右クリックで、ほかの設定を選べます。マウスを重ねて ↑ と ↓ を押すと、トラックを選べます"
         )
         state.song_changed.connect(self._fill)
         state.track_changed.connect(self._show_selected)
@@ -299,6 +301,17 @@ class TrackPanel(QWidget):
 
     def set_mode(self, dual: bool) -> None:
         self.mode.setCurrentIndex(self.mode.findData(dual))
+
+    def can_step(self, place: QPoint) -> bool:
+        """画面上の位置が一覧の上にあり、選択を移せるトラックがあるかを返す。"""
+        return len(self.state.song["tracks"]) > 1 and _covers(self._table, place)
+
+    def step(self, direction: int) -> None:
+        """上下のトラックを選ぶ。端の次は、反対の端とする。"""
+        self._releaser.stop()
+        names = [track["id"] for track in self.state.song["tracks"]]
+        index = names.index(self.state.track_id)
+        self.state.select_track(names[(index + direction) % len(names)])
 
     def _pressing(self, row: int) -> None:
         self._releaser.stop()
@@ -321,7 +334,10 @@ class TrackPanel(QWidget):
         return same_sound(entry, self.state.content.tones.get(name), sample)
 
     def add(self, kind: str) -> None:
-        """トラックを加えて選択する。合う音色がなければ、標準の音色も登録する。"""
+        """トラックを加えて選択する。合う音色がなければ、標準の音色も登録する。
+
+        音色のトラックには、音色一覧で選んでいる音色か、なければ先頭の音色を割り当てる。
+        """
         song = self.state.song
         registered = [tone["id"] for tone in song["tones"]]
         samples: list[Tone] = []
@@ -349,7 +365,7 @@ class TrackPanel(QWidget):
         first = song["tones"][0]["id"] if registered else samples[0].entry["id"]
         if kind != "drum":
             track["name"] = f"トラック {len(song['tracks']) + 1}"
-            track["tone"] = first
+            track["tone"] = self.chosen_tone() or first
         else:
             track["keys"] = [dict(key) for key in DRUM_KEYS] if samples else [{"key": 36, "tone": first}]
         missing = [sample for sample in samples if sample.entry["id"] not in registered]
@@ -401,7 +417,9 @@ class TrackPanel(QWidget):
             return
         selected = self.state.track
         index = tracks.index(selected) + 2 if selected else len(tracks) + 1
-        if self.state.apply([{"op": "add_track", "track": track, "index": index}], tones):
+        end = max((note["start"] + note["length"] for note in track["notes"]), default=0)
+        operation = {"op": "add_track", "track": track, "index": index}
+        if self.state.apply([operation, *self.state.lengthen(end)], tones):
             self.state.select_track(track["id"])
 
     def remove(self) -> None:
@@ -660,7 +678,9 @@ class TonePanel(QWidget):
         self._table = _table(_TONE_COLUMNS)
         self._table.cellDoubleClicked.connect(self._double_clicked)
         self._table.setToolTip(
-            "名前をダブルクリックすると、表示名を変えられます。右クリックで、コピーと貼り付けを選べます"
+            "名前をダブルクリックすると、表示名を変えられます。右クリックで、コピーと貼り付けを選べます。"
+            "選んだ音色は、次に加える音色のトラックに割り当てます。"
+            "マウスを重ねて ↑ と ↓ を押すと、音色を選べます"
         )
         self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._table.customContextMenuRequested.connect(self._show_menu)
@@ -823,13 +843,27 @@ class TonePanel(QWidget):
             menu.addAction("削除", self.remove)
         return menu
 
+    @property
+    def current(self) -> str | None:
+        """一覧で選んでいる音色の ID を返す。"""
+        row, tones = self._table.currentRow(), self._state.song["tones"]
+        return tones[row]["id"] if 0 <= row < len(tones) else None
+
+    def can_step(self, place: QPoint) -> bool:
+        """画面上の位置が一覧の上にあり、選択を移せる音色があるかを返す。"""
+        return self._table.rowCount() > 1 and _covers(self._table, place)
+
+    def step(self, direction: int) -> None:
+        """上下の音色を選ぶ。端の次は、反対の端とする。選んでいなければ、端から始める。"""
+        row, count = self._table.currentRow(), self._table.rowCount()
+        start = row if row >= 0 else -1 if direction > 0 else 0
+        self._table.selectRow((start + direction) % count)
+
     def _selected(self) -> str | None:
-        row = self._table.currentRow()
-        tones = self._state.song["tones"]
-        if not 0 <= row < len(tones):
+        name = self.current
+        if name is None:
             self._state.refused.emit("音色一覧から、音色を選んでください。")
-            return None
-        return tones[row]["id"]
+        return name
 
     def _free_name(self, text: str) -> str:
         base = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")[:28]
@@ -872,6 +906,10 @@ class TonePanel(QWidget):
         for button in self._buttons[1:]:
             button.setEnabled(bool(entries))
         describe(self, TONES)
+
+
+def _covers(widget: QWidget, place: QPoint) -> bool:
+    return widget.isVisible() and widget.rect().contains(widget.mapFromGlobal(place))
 
 
 def _table(columns: tuple[str, ...]) -> QTableWidget:

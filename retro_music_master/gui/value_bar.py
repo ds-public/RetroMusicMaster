@@ -151,8 +151,8 @@ class ValueBar(QStackedWidget):
         # 値を表示している間は、編集として扱わない
         self._showing = False
         self._hint = QLabel(
-            "音符: 空いた場所のドラッグで追加、音符のドラッグで移動、右端のドラッグで長さ、"
-            "Ctrl＋ドラッグで複製、右ボタンのドラッグで範囲選択"
+            "音符: 空いた場所のドラッグで追加、音符のドラッグで移動、右端で長さ、"
+            "Ctrl＋ドラッグで複製、Ctrl＋クリックか右ドラッグで選択、右クリックでメニュー"
         )
         self._hint.setEnabled(False)
         self.addWidget(self._hint)

@@ -573,7 +573,7 @@ def _target(song: Song, path: str) -> Any:
 
 def _song_summary(song: Song, meters: Meters) -> dict[str, Any]:
     end = song_end(song)
-    names = ("engine_version", "name", "memo", "volume", "length", "loop_start")
+    names = ("engine_version", "name", "memo", "volume", "length", "maximum_minutes", "loop_start")
     names += tuple(f"{name}_settings" for name in EFFECTS)
     return {
         **{name: song[name] for name in names},

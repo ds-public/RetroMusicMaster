@@ -3,7 +3,7 @@
 import math
 from dataclasses import dataclass
 
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QContextMenuEvent,
     QMouseEvent,
@@ -13,16 +13,28 @@ from PySide6.QtGui import (
     QPolygonF,
     QWheelEvent,
 )
-from PySide6.QtWidgets import QMenu, QWidget
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QMenu,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from retro_music_master.gui.dialogs import ask_meter, ask_tempo
 from retro_music_master.gui.linked import WHEEL_STEP, Linked, grid_lines
 from retro_music_master.gui.painting import accent_color, text_color
 from retro_music_master.gui.state import State, Viewport
 from retro_music_master.song.document import automatic_end
+from retro_music_master.song.fields import TEMPO_FIELDS, Number
 from retro_music_master.song.timing import Meters
 
 RULER_HEIGHT = 46
+# 鍵盤の上のテンポの欄の高さ
+_TEMPO_HEIGHT = 21
+# テンポを変える手を止めてから、曲に反映するまでの時間（ミリ秒）
+_TEMPO_DELAY = 250
 _LABEL_GAP = 44
 _DRAG_DISTANCE = 5
 # 範囲の端に付けるつまみの幅と、その外側でもつかめる幅
@@ -99,7 +111,12 @@ class Ruler(Linked):
 
     def _draw_marks(self, painter: QPainter, middle: float) -> None:
         song, view = self._state.song, self._view
-        items = [(item["start"], 1, "tempos", f"♩={item['bpm']:g}") for item in song["tempos"]]
+        # 曲頭のテンポは、鍵盤の上のテンポの欄で示す
+        items = [
+            (item["start"], 1, "tempos", f"♩={item['bpm']:g}")
+            for item in song["tempos"]
+            if item["start"]
+        ]
         items += [
             (item["start"], 2, "meters", f"{item['beats']}/{item['unit']}")
             for item in song["meters"]
@@ -388,14 +405,134 @@ class Ruler(Linked):
         return self._state.snapped(tick, self._free(event))
 
 
+class TempoBox(QWidget):
+    """再生位置で使っているテンポを、ボタンとホイールで変える欄。値のダブルクリックでは、数値で入力する。
+
+    続けて変えている間は表示だけを変え、手を止めたときに 1 回の編集として確定する。
+    """
+
+    def __init__(self, state: State) -> None:
+        super().__init__()
+        self._state = state
+        # 確定していないテンポの、変更点の位置と値
+        self._pending: tuple[int, float] | None = None
+        self._turned = 0
+        self._timer = QTimer(self, singleShot=True, interval=_TEMPO_DELAY)
+        self._timer.timeout.connect(self.flush)
+        self.minus, self.plus = QToolButton(), QToolButton()
+        self.value = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
+        line = QHBoxLayout(self)
+        line.setContentsMargins(2, 0, 2, 0)
+        line.setSpacing(0)
+        line.addWidget(QLabel("♩"))
+        for button, text, step in ((self.minus, "−", -1), (self.plus, "＋", 1)):
+            button.setText(text)
+            button.setFixedSize(18, 18)
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            button.setAutoRepeat(True)
+            button.setStyleSheet("padding: 0; margin: 0;")
+            button.clicked.connect(lambda _=False, step=step: self.change(step))
+            if step > 0:
+                line.addWidget(self.value, 1)
+            line.addWidget(button)
+        for signal in (state.song_changed, state.tick_changed):
+            signal.connect(self._show)
+        self._show()
+
+    def change(self, amount: float) -> None:
+        start, bpm = self._pending or self._active()
+        field = TEMPO_FIELDS["bpm"]
+        assert isinstance(field, Number)
+        value = round(min(max(bpm + amount, field.minimum), field.maximum), field.digits)
+        self._pending = start, value
+        self._timer.start()
+        self._show()
+
+    def flush(self) -> None:
+        """確定していない変更があれば、曲に反映する。断られた場合は、元の値の表示に戻す。"""
+        self._timer.stop()
+        pending, self._pending = self._pending, None
+        if pending is None:
+            return
+        start, bpm = pending
+        tempos = [
+            {**item, "bpm": bpm} if item["start"] == start else item
+            for item in self._state.song["tempos"]
+        ]
+        if tempos != self._state.song["tempos"]:
+            self._state.apply([{"op": "set", "path": "tempos", "value": tempos}])
+        self._show()
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        # 細かく回るホイールでは、1 目盛り分がたまるまで待つ
+        self._turned += event.angleDelta().y()
+        steps = int(self._turned / WHEEL_STEP)
+        self._turned -= steps * WHEEL_STEP
+        if steps:
+            self.change(steps)
+        event.accept()
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        # ボタンの間を押しても、再生位置を曲頭に戻さない
+        event.accept()
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        event.accept()
+        over = self.value.geometry().contains(event.position().toPoint())
+        if event.button() == Qt.MouseButton.LeftButton and over:
+            self.edit()
+
+    def edit(self) -> None:
+        """設定画面で、再生位置で使っているテンポを変える。"""
+        self.flush()
+        start, bpm = self._active()
+        value = ask_tempo(self, self._state.meters.text(start), bpm)
+        if value is not None:
+            self._pending = start, value
+            self.flush()
+
+    def leaveEvent(self, event: QEvent) -> None:
+        self._turned = 0
+        self.flush()
+        super().leaveEvent(event)
+
+    def _active(self) -> tuple[int, float]:
+        """再生位置で使っているテンポの、変更点の位置と値を返す。"""
+        items = self._state.song["tempos"]
+        item = [item for item in items if item["start"] <= self._state.tick][-1]
+        return item["start"], item["bpm"]
+
+    def _show(self) -> None:
+        start, bpm = self._active()
+        if self._pending and self._pending[0] != start:
+            # 再生が次のテンポへ進んだ場合は、変えていた方を先に確定する
+            self.flush()
+            start, bpm = self._active()
+        if self._pending:
+            bpm = self._pending[1]
+        field = TEMPO_FIELDS["bpm"]
+        assert isinstance(field, Number)
+        self.value.setText(f"{round(bpm, 1):g}")
+        self.minus.setEnabled(bpm > field.minimum)
+        self.plus.setEnabled(bpm < field.maximum)
+
+
 class Corner(QWidget):
-    """目盛りの左の空き。クリックで、選んだ範囲を保ったまま再生位置を曲頭にする。"""
+    """目盛りの左の空き。上の段のクリックで、選んだ範囲を保ったまま再生位置を曲頭にする。
+
+    下の段には、目盛りのテンポの印と高さを揃えて、テンポの欄を置く。
+    """
 
     clicked = Signal()
 
-    def __init__(self) -> None:
+    def __init__(self, state: State) -> None:
         super().__init__()
         self.setToolTip("クリックで、再生位置を曲の始めに戻します")
+        self.tempo = TempoBox(state)
+        self.tempo.setFixedHeight(_TEMPO_HEIGHT)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, RULER_HEIGHT - _TEMPO_HEIGHT, 0, 0)
+        layout.addWidget(self.tempo)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
