@@ -1,13 +1,18 @@
 """ツールのフォルダの外に、情報を残さないことを確認する。"""
 
+import os
 import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PySide6.QtWidgets import QApplication, QFileDialog
 import pytest
+
+# Windows の部品は、画面を開くまで、選んだ名前を返さない。開かずに調べるため、画面を出さない描画を使う
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from PySide6.QtWidgets import QApplication, QFileDialog
 from shiboken6 import delete
 from retro_music_master import storage, system_folder
 from retro_music_master.gui import qt_dialogs, settings
