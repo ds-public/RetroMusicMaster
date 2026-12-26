@@ -25,6 +25,8 @@ _SCALES = (2.0, 960.0)
 # 音符のない曲で、縦の中央に見せる音（F#4）
 _CENTER_NOTE = 66
 _KEY_HEIGHTS = (3.0, 40.0)
+# 目盛りのホイールで広げられる、曲を開いたときの幅に対する倍率
+_WIDEST = 4.0
 _QUARTER = 480
 
 
@@ -125,8 +127,8 @@ class Shown:
     tick: float
     span: tuple[int, int] | None
     highlighted: frozenset[str]
-    # ピアノロールの表示範囲（tick、横の倍率、縦の位置、鍵の高さ）
-    place: tuple[float, float, float, float]
+    # ピアノロールの表示範囲（tick、横の倍率、縦の位置、鍵の高さ、曲を開いたときの横の倍率）
+    place: tuple[float, float, float, float, float]
 
 
 class State(QObject):
@@ -171,7 +173,7 @@ class State(QObject):
         # 繰り返す範囲（tick）
         self.span: tuple[int, int] | None = None
         self.show_others = True
-        # 吸着の単位（tick）。0 は吸着なし
+        # スナップの単位（tick）。0 はスナップなし
         self.snap = 120
         self.highlighted: frozenset[str] = frozenset()
         # コピーしたトラックと音色。曲を切り替えても残し、別の曲へ貼り付けられるようにする
@@ -242,7 +244,7 @@ class State(QObject):
             return []
         return [note for note in track["notes"] if note["id"] in self.selected]
 
-    def shown(self, place: tuple[float, float, float, float]) -> Shown:
+    def shown(self, place: tuple[float, float, float, float, float]) -> Shown:
         """別の曲へ切り替える前に、今の状態を返す。"""
         return Shown(
             self.content, self.track_id, self.tone_id, self.drum_id, self.selected, self.muted,
@@ -362,13 +364,13 @@ class State(QObject):
             self.options_changed.emit()
 
     def placed(self, tick: float, free: bool = False) -> int:
-        """吸着の単位に揃える。曲末が自動なら、曲末より後にも置ける。"""
+        """スナップの単位に揃える。曲末が自動なら、曲末より後にも置ける。"""
         unit = 1 if free or not self.snap else self.snap
         length = self.song["length"]
         return min(max(0, round(tick / unit) * unit), MAXIMUM_TICK if length is None else length)
 
     def snapped(self, tick: float, free: bool = False) -> int:
-        """吸着の単位に揃え、曲の範囲に収める。"""
+        """スナップの単位に揃え、曲の範囲に収める。"""
         unit = 1 if free or not self.snap else self.snap
         return min(max(0, round(tick / unit) * unit), self.end)
 
@@ -428,6 +430,8 @@ class _Axes:
     # 表示の上端に当たる、上から数えた鍵の位置
     row: float = 0.0
     height: float = 12.0
+    # 曲を開いたときの 1 tick の幅。目盛りのホイールでは、これより狭めない
+    opened: float = 0.1
     size: tuple[int, int] = field(default=(800, 400))
 
 
@@ -471,10 +475,8 @@ class Viewport(QObject):
 
     @property
     def maximum_tick(self) -> float:
-        """表示の左端にできる最後の位置。曲末が自動なら、続きを書ける余白を取る。"""
-        margin = 40 / self._axes.scale
-        if self._state.song["length"] is None:
-            margin = max(margin, self.ticks / 2)
+        """表示の左端にできる最後の位置。続きを書き、曲末を延ばせるよう、余白を取る。"""
+        margin = max(40 / self._axes.scale, self.ticks / 2)
         return max(0.0, self._state.end * 1.02 + margin - self.ticks)
 
     @property
@@ -498,13 +500,13 @@ class Viewport(QObject):
     # ---- 変更 ----
 
     @property
-    def place(self) -> tuple[float, float, float, float]:
+    def place(self) -> tuple[float, float, float, float, float]:
         axes = self._axes
-        return axes.tick, axes.scale, axes.row, axes.height
+        return axes.tick, axes.scale, axes.row, axes.height, axes.opened
 
-    def restore(self, place: tuple[float, float, float, float]) -> None:
+    def restore(self, place: tuple[float, float, float, float, float]) -> None:
         """place で得た表示範囲に戻す。"""
-        tick, self._axes.scale, row, self._axes.height = place
+        tick, self._axes.scale, row, self._axes.height, self._axes.opened = place
         self._move(tick, row)
 
     def resize(self, width: int, height: int) -> None:
@@ -525,6 +527,16 @@ class Viewport(QObject):
             self._axes.scale = max(self._fitting(), _SCALES[0] / _QUARTER)
         self._move(tick - x / self._axes.scale, self._axes.row)
 
+    def zoom_bars(self, factor: float, x: float) -> None:
+        """x の位置を動かさずに、曲を開いたときの幅から 4 倍までの間で、目盛りの幅を変える。"""
+        tick, scale, opened = self.tick_at(x), self._axes.scale, self._axes.opened
+        # ほかの操作で範囲の外の幅になっていても、回した向きと逆には変えない
+        if factor > 1:
+            self._axes.scale = min(scale * factor, max(scale, opened * _WIDEST))
+        else:
+            self._axes.scale = max(scale * factor, min(scale, opened))
+        self._move(tick - x / self._axes.scale, self._axes.row)
+
     def zoom_keys(self, factor: float, y: float) -> None:
         row = self._axes.row + y / self._axes.height
         height = self._axes.height * factor
@@ -543,7 +555,7 @@ class Viewport(QObject):
         if any(track["notes"] for track in self._state.song["tracks"]):
             # 短い曲は、全体を幅いっぱいに見せる
             scale = max(scale, self._fitting())
-        self._axes.scale = min(scale, 0.5)
+        self._axes.scale = self._axes.opened = min(scale, 0.5)
         # 音符がなければ、旋律を置くことの多い音域にする
         self._move(0, HIGHEST_NOTE - _CENTER_NOTE - self.rows / 2)
         self.show_track()

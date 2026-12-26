@@ -58,7 +58,7 @@ class NoteActions:
         return self._state.apply([operation]) is not None
 
     def nudge(self, steps: int, semitones: int) -> None:
-        """キーで、吸着の単位か半音ずつ動かす。"""
+        """キーで、スナップの単位か半音ずつ動かす。"""
         notes = self._state.selected_notes()
         if self.move(steps * (self._state.snap or _NUDGE), semitones) and semitones:
             self._state.sounded.emit(notes[0]["pitch"] + semitones)
@@ -83,7 +83,7 @@ class NoteActions:
             self._state.apply([{"op": "remove_notes", "ids": list(self._state.selected)}])
 
     def quantize(self) -> None:
-        """選択中の音符の開始位置を、吸着の単位に揃える。"""
+        """選択中の音符の開始位置を、スナップの単位に揃える。"""
         values = []
         for note in self._state.selected_notes():
             start = self._state.placed(note["start"])
@@ -109,13 +109,13 @@ class NoteActions:
             self.delete()
 
     def paste(self) -> None:
-        """再生位置の吸着した位置へ貼り付ける。"""
+        """再生位置のスナップした位置へ貼り付ける。"""
         if self._clip:
             start = self._state.snapped(self._state.tick)
             self.add([shifted(note, start) for note in self._clip.notes])
 
     def duplicate(self) -> None:
-        """選択範囲の直後へ複製する。拍がずれないよう、範囲は吸着の単位に広げる。"""
+        """選択範囲の直後へ複製する。拍がずれないよう、範囲はスナップの単位に広げる。"""
         notes = self._state.selected_notes()
         if notes:
             unit = self._state.snap or 1

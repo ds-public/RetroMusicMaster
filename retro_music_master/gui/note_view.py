@@ -1,5 +1,6 @@
 """音符の表示と、マウスでの編集。"""
 
+import math
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -27,6 +28,7 @@ from retro_music_master.gui.painting import (
 )
 from retro_music_master.gui.state import KEYS, NoteTable, Placement, State, Viewport, can_place
 from retro_music_master.song.document import Note
+from retro_music_master.song.fields import MAXIMUM_TICK
 
 # 音符の右端として長さを変えられる幅と、ドラッグとみなす距離（画素）
 _EDGE = 8
@@ -45,7 +47,10 @@ _IGNORED = "#8a8a8a"
 
 @dataclass
 class _Drag:
-    """ドラッグの途中の状態。kind は move、copy、resize、band のいずれかとする。"""
+    """ドラッグの途中の状態。kind は create、move、copy、resize、band のいずれかとする。
+
+    band だけは右ボタン、ほかは左ボタンで行う。
+    """
 
     kind: str
     origin: QPointF
@@ -76,7 +81,12 @@ class NoteView(Linked):
         super().__init__(state, view)
         self._actions = actions
         self._drag: _Drag | None = None
+        # マウスの位置。表示が動いたときに、重なっている音の高さを知らせ直す
+        self._pointer: QPointF | None = None
+        view.changed.connect(self._report_pointer)
         self.setMouseTracking(True)
+        # 右ボタンは範囲選択に使う
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.PreventContextMenu)
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.setMinimumSize(300, 120)
 
@@ -277,18 +287,25 @@ class NoteView(Linked):
     # ---- マウス ----
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if event.button() != Qt.MouseButton.LeftButton:
+        left = event.button() == Qt.MouseButton.LeftButton
+        if not left and event.button() != Qt.MouseButton.RightButton:
+            return
+        if self._drag and event.buttons() != event.button():
+            # もう一方のボタンでドラッグしている間は、始めない
             return
         state, position = self._state, event.position()
         state.clear_highlight()
         tick, pitch = self._view.tick_at(position.x()), self._view.pitch_at(position.y())
         control = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
         shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
+        kept = state.selected if shift or control else frozenset()
+        if not left:
+            self._drag = _Drag("band", position, tick, pitch, kept=kept)
+            return
         track, note = self._note_at(position)
         if track is None or note is None:
-            kept = state.selected if shift or control else frozenset()
             state.select(kept)
-            self._drag = _Drag("band", position, tick, pitch, kept=kept)
+            self._drag = _Drag("create", position, tick, pitch)
             return
         # 選べるのは片方のトラックだけのため、もう一方の音符に触れたら、選択を移す
         state.activate(track)
@@ -302,7 +319,8 @@ class NoteView(Linked):
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         position = event.position()
-        self.hovered.emit(self._view.tick_at(position.x()), self._view.pitch_at(position.y()))
+        self._pointer = position
+        self._report_pointer()
         drag = self._drag
         if drag is None:
             _, note = self._note_at(position)
@@ -313,17 +331,28 @@ class NoteView(Linked):
         if not drag.moved:
             if (position - drag.origin).manhattanLength() < _DRAG_DISTANCE:
                 return
+            if drag.kind == "create" and not self._start_creating(drag):
+                return
             drag.moved = True
+            if drag.kind == "band":
+                self._state.select(drag.kept)
             self.refresh()
         if drag.kind == "band":
             drag.corner = position
             self.update()
         else:
-            free = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
-            self._move(drag, position, free)
+            self._scroll_outside(position)
+            if drag.kind == "create":
+                self._stretch(drag, position, self._unit(event))
+            else:
+                free = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
+                self._move(drag, position, free)
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
-        if event.button() != Qt.MouseButton.LeftButton or self._drag is None:
+        if self._drag is None:
+            return
+        right = self._drag.kind == "band"
+        if event.button() != (Qt.MouseButton.RightButton if right else Qt.MouseButton.LeftButton):
             return
         drag, self._drag = self._drag, None
         self.refresh()
@@ -334,27 +363,26 @@ class NoteView(Linked):
             return
         if drag.kind == "band":
             self._select_band(drag, event.position())
-        elif drag.ticks or drag.semitones:
+        elif drag.kind == "create" or drag.ticks or drag.semitones:
             self._finish(drag)
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
-        """空いた場所に音符を加える。"""
-        if event.button() != Qt.MouseButton.LeftButton:
-            return
-        state = self._state
-        pitch = self._view.pitch_at(event.position().y())
-        track = state.input_track(pitch)
-        # 同時編集では、音色の音符の上にも、ドラムの音符を重ねて置ける
-        if track and state.tables[track].at(self._view.tick_at(event.position().x()), pitch):
+        """同時編集で、音色の音符の上に、ドラムの音符を重ねて置く。
+
+        ドラッグでは下の音符が動くため、この場合だけダブルクリックを使う。
+        """
+        state, position = self._state, event.position()
+        pitch = self._view.pitch_at(position.y())
+        track, below = state.input_track(pitch), self._note_at(position)[0]
+        left = event.button() == Qt.MouseButton.LeftButton
+        if not left or track is None or below is None or below == track:
+            # 続けて置くときの、すばやい 2 回目のドラッグを逃さない
+            self.mousePressEvent(event)
             return
         self._drag = None
-        if track is None:
-            state.refused.emit("音符を加えるトラックがありません。先にトラックを追加してください。")
-            return
-        free = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
-        unit = 1 if free or not state.snap else state.snap
+        unit = self._unit(event)
         # 押した場所を含むマスに置く
-        start = int(self._view.tick_at(event.position().x()) // unit * unit)
+        start = int(self._view.tick_at(position.x()) // unit * unit)
         state.activate(track)
         note = Placement(start, self._actions.length, pitch, self._actions.velocity)
         if self._actions.add([note]):
@@ -367,12 +395,35 @@ class NoteView(Linked):
         return drag is not None
 
     def leaveEvent(self, event: QEvent) -> None:
+        self._pointer = None
         self.left.emit()
         super().leaveEvent(event)
 
     def resizeEvent(self, event: QResizeEvent) -> None:
         self._view.resize(self.width(), self.height())
         super().resizeEvent(event)
+
+    def _report_pointer(self) -> None:
+        if self._pointer is not None:
+            x, y = self._pointer.x(), self._pointer.y()
+            self.hovered.emit(self._view.tick_at(x), self._view.pitch_at(y))
+
+    def _unit(self, event: QMouseEvent) -> int:
+        """音符を置くマスの幅を返す。"""
+        free = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
+        return 1 if free or not self._state.snap else self._state.snap
+
+    def _start_creating(self, drag: _Drag) -> bool:
+        """押した高さの入力先を操作の対象にする。なければ、ドラッグをやめて理由を示す。"""
+        track = self._state.input_track(drag.pitch)
+        if track is None:
+            self._drag = None
+            self._state.refused.emit(
+                "音符を加えるトラックがありません。先にトラックを追加してください。"
+            )
+            return False
+        self._state.activate(track)
+        return True
 
     def _note_at(self, position: QPointF) -> tuple[str | None, Note | None]:
         """編集できる音符と、そのトラックを返す。重なっていれば、上のドラムを優先する。"""
@@ -387,13 +438,31 @@ class NoteView(Linked):
         right = self._view.x(note["start"] + note["length"])
         return right - position.x() <= min(_EDGE, note["length"] * self._view.scale / 3)
 
+    def _scroll_outside(self, position: QPointF) -> None:
+        """画面の外へ動かしている間は、表示も動かす。"""
+        if not 0 <= position.x() <= self.width():
+            direction = 1 if position.x() > 0 else -1
+            self._view.move(tick=self._view.tick + direction * self._view.ticks * 0.03)
+
+    def _stretch(self, drag: _Drag, position: QPointF, unit: int) -> None:
+        """押した場所から今の場所までのマスを覆う音符にする。左へも延ばせる。"""
+        state = self._state
+        assert state.track
+        length = state.song["length"]
+        limit = MAXIMUM_TICK if length is None else length
+        low, high = sorted((drag.tick, max(0.0, self._view.tick_at(position.x()))))
+        start = int(low // unit * unit)
+        end = max(math.ceil(high / unit) * unit, start + unit)
+        if start < limit:
+            end = min(end, limit)
+        drag.placements = [Placement(start, end - start, drag.pitch, self._actions.velocity)]
+        table = state.tables[state.track["id"]]
+        drag.valid = can_place(state.track, table, length, (), drag.placements)
+        self.update()
+
     def _move(self, drag: _Drag, position: QPointF, free: bool) -> None:
         state, grabbed = self._state, drag.grabbed
         assert grabbed and state.track
-        if not 0 <= position.x() <= self.width():
-            # 画面の外へ動かしている間は、表示も動かす
-            direction = 1 if position.x() > 0 else -1
-            self._view.move(tick=self._view.tick + direction * self._view.ticks * 0.03)
         change = self._view.tick_at(position.x()) - drag.tick
         semitones = 0
         if drag.kind == "resize":
@@ -418,7 +487,10 @@ class NoteView(Linked):
 
     def _finish(self, drag: _Drag) -> None:
         """置けない場合は、操作の検証が理由を示し、曲は変わらない。"""
-        if drag.kind == "copy":
+        if drag.kind == "create":
+            if self._actions.add(drag.placements):
+                self._state.sounded.emit(drag.pitch)
+        elif drag.kind == "copy":
             self._actions.add(drag.placements)
         elif drag.kind == "move":
             self._actions.move(drag.ticks, drag.semitones)

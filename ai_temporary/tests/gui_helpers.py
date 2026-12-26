@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication
 
 NONE = Qt.KeyboardModifier.NoModifier
 LEFT = Qt.MouseButton.LeftButton
+RIGHT = Qt.MouseButton.RightButton
 
 
 def wait(condition, seconds=20):

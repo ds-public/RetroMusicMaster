@@ -3,11 +3,11 @@
 import os
 
 import pytest
-from gui_helpers import LEFT, NONE, wait
+from gui_helpers import LEFT, NONE, RIGHT, wait
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
@@ -40,20 +40,24 @@ def spot(window, tick, pitch):
 
 
 def add(window, tick, pitch):
-    # 長さは直前の音符に合うため、重なり方が変わらないよう揃える
-    window._actions.length = 240
+    """長さ 240 の音符を加える。空いた場所ではドラッグ、音符の上ではダブルクリックを使う。"""
     place = spot(window, tick, pitch)
+    if window._roll.notes._note_at(QPointF(place))[1] is None:
+        start = tick // 120 * 120
+        drag(window, spot(window, start + 20, pitch), spot(window, start + 220, pitch))
+        return
+    window._actions.length = 240
     QTest.mouseClick(window._roll.notes, LEFT, NONE, place)
     QTest.mouseDClick(window._roll.notes, LEFT, NONE, place)
     QTest.mouseRelease(window._roll.notes, LEFT, NONE, place)
 
 
-def drag(window, start, end, modifiers=NONE):
+def drag(window, start, end, modifiers=NONE, button=LEFT):
     notes = window._roll.notes
-    QTest.mousePress(notes, LEFT, modifiers, start)
+    QTest.mousePress(notes, button, modifiers, start)
     QTest.mouseMove(notes, (start + end) / 2)
     QTest.mouseMove(notes, end)
-    QTest.mouseRelease(notes, LEFT, modifiers, end)
+    QTest.mouseRelease(notes, button, modifiers, end)
 
 
 def pitches(window, name):
@@ -108,15 +112,15 @@ def test_overlapping_notes(dual):
 def test_band_selects_one_track(dual):
     state = dual._state
     add(dual, 500, 36)
-    drag(dual, spot(dual, 1300, 44), spot(dual, 100, 34))
+    drag(dual, spot(dual, 1300, 44), spot(dual, 100, 34), button=RIGHT)
     assert state.track_id == "drums" and len(state.selected) == 1
     # ドラムがない範囲では、音色のトラックから選ぶ
-    drag(dual, spot(dual, 1300, 41), spot(dual, 100, 39))
+    drag(dual, spot(dual, 1300, 41), spot(dual, 100, 39), button=RIGHT)
     assert state.track_id == "bass" and state.note["pitch"] == 40
     # 選択に加える場合は、範囲にドラムがあっても、同じトラックから選ぶ
-    drag(dual, spot(dual, 1300, 44), spot(dual, 100, 34), SHIFT)
+    drag(dual, spot(dual, 1300, 44), spot(dual, 100, 34), SHIFT, RIGHT)
     assert state.track_id == "bass" and len(state.selected) == 2
-    drag(dual, spot(dual, 3000, 50), spot(dual, 2500, 48))
+    drag(dual, spot(dual, 3000, 50), spot(dual, 2500, 48), button=RIGHT)
     assert not state.selected
 
 

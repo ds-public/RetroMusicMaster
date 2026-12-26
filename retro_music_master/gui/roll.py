@@ -68,9 +68,17 @@ class PianoKeys(QWidget):
         super().__init__()
         self._state, self._view = state, view
         self._pitch: int | None = None
+        # マウスを重ねた、音符を置く欄の高さ
+        self._hovered: int | None = None
         self.setFixedWidth(_KEY_WIDTH)
         for signal in (view.changed, state.track_changed, state.song_changed):
             signal.connect(self.update)
+
+    def hover(self, pitch: int | None) -> None:
+        """音符を置く欄でマウスを重ねている高さの鍵に、音名を示す。None なら消す。"""
+        if pitch != self._hovered:
+            self._hovered = pitch
+            self.update()
 
     def paintEvent(self, _event: QPaintEvent) -> None:
         painter = begin(self)
@@ -117,6 +125,29 @@ class PianoKeys(QWidget):
                 # 押した鍵の文字は、面と一緒に沈んで見えるようにずらす
                 moved = area.translated(1, 1) if pressed else area
                 self._label(painter, moved, note_name(pitch), Qt.AlignmentFlag.AlignRight)
+        if self._hovered is not None and self._hovered not in self._state.drum_rows:
+            self._draw_hovered(painter, self._hovered)
+
+    def _draw_hovered(self, painter: QPainter, pitch: int) -> None:
+        """鍵の上に音名を描く。鍵が低くても読めるよう、文字の高さまで鍵の色を敷く。"""
+        black = pitch % 12 in BLACK_KEYS
+        painter.save()
+        font = painter.font()
+        font.setPixelSize(max(11, font.pixelSize()))
+        painter.setFont(font)
+        # 白鍵の文字は黒鍵の右側に置き、いつも示している C の音名と揃える
+        area = self._key_area(pitch)
+        left = 0 if black else area.width() * _BLACK_LENGTH
+        middle = self._view.y(pitch) + self._view.key_height / 2
+        half = max(self._view.key_height, painter.fontMetrics().height()) / 2
+        plate = QRectF(left, middle - half, area.right() - left, half * 2)
+        # 端の行でも、文字が欠けないようにする
+        plate.moveTop(min(max(plate.top(), 0), self.height() - plate.height()))
+        face = QColor((_BLACK if black else _WHITE)[0])
+        painter.fillRect(plate, _mixed(face, accent_color(self), 0.35))
+        painter.setPen(QColor("#ffffff" if black else "#333333"))
+        self._label(painter, plate, key_label(pitch), Qt.AlignmentFlag.AlignRight)
+        painter.restore()
 
     def _draw_drum_rows(self, painter: QPainter) -> None:
         """同時編集で、ドラムへの入力とする行に、鍵盤の代わりに音色名を示す。"""
@@ -224,6 +255,14 @@ class PianoKeys(QWidget):
         self._pitch = pitch
         self.pressed.emit(pitch)
         self.update()
+
+
+def key_label(pitch: int) -> str:
+    """鍵盤に示す音名を返す。C と D の間の黒鍵は ♭、ほかの黒鍵は # とし、オクターブの後に付ける。"""
+    if pitch % 12 == 1:
+        return f"{note_name(pitch + 1)}♭"
+    name = note_name(pitch)
+    return f"{name[0]}{name[2:]}#" if "#" in name else name
 
 
 def _mixed(first: QColor, second: QColor, amount: float) -> QColor:
@@ -344,6 +383,8 @@ class RollPanel(QWidget):
         self.keys = PianoKeys(state, self.view)
         self.actions = NoteActions(state)
         self.notes = NoteView(state, self.view, self.actions)
+        self.notes.hovered.connect(lambda _tick, pitch: self.keys.hover(pitch))
+        self.notes.left.connect(lambda: self.keys.hover(None))
         self.changes = ChangeView(state, self.view, self.actions)
         # 曲が変わると、ドラッグの元にした音符や点がなくなる場合がある
         state.song_changed.connect(lambda: self.cancel())

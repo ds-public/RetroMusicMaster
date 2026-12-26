@@ -11,15 +11,13 @@ from retro_music_master.gui.state import State, Viewport
 
 # 目盛りの線の、最も狭い間隔（画素）
 _LINE_GAP = 7
-_WHEEL_STEP = 120
+WHEEL_STEP = 120
 
 
 def grid_lines(state: State, view: Viewport) -> Iterator[tuple[float, str, int]]:
     """表示中の線の位置、種類（bar、beat、snap）、小節番号を返す。"""
     meters = state.meters
     last = view.tick + view.ticks
-    if state.song["length"] is not None:
-        last = min(last, state.end)
     bar = meters.locate(int(view.tick))[0]
     start = meters.bar_start(bar)
     # 小節の幅が狭い場合は、線を 2、4、8 …小節ごとに減らす
@@ -122,7 +120,7 @@ class Linked(QWidget):
     def wheelEvent(self, event: QWheelEvent) -> None:
         """ホイールで縦、Shift で横へ動かす。Ctrl で横、Ctrl＋Shift で縦の倍率を変える。"""
         delta = event.angleDelta()
-        steps = (delta.y() or delta.x()) / _WHEEL_STEP
+        steps = (delta.y() or delta.x()) / WHEEL_STEP
         shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
         position = event.position()
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier:

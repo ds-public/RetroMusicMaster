@@ -13,7 +13,7 @@ from gui_helpers import LEFT, NONE, change, drag, wait
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QPoint, QPointF, QRect, QSize, Qt
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QSize, Qt
 from PySide6.QtGui import QAction, QIcon, QScreen, QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -23,6 +23,7 @@ from retro_music_master.gui.device import PlaybackError
 from retro_music_master.gui.disk import Change, DiskSong
 from retro_music_master.gui.main_window import MainWindow
 from retro_music_master.gui.painting import playhead_color
+from retro_music_master.gui.roll import key_label
 from retro_music_master.gui.settings import load_settings, settings_folder
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -130,6 +131,82 @@ def test_ruler_moves_and_selects_a_range(window):
     assert state.span == (3840, 5760) and state.tick == 4800
     QTest.mouseClick(ruler, LEFT, NONE, QPoint(round(view.x(480)), 5))
     assert state.span is None and state.tick == 480
+
+
+def test_wheel_on_the_ruler_changes_the_bar_width(window):
+    """曲を開いたときの幅から 4 倍までの間で、マウスの位置を保って変える。"""
+    view, ruler = window._roll.view, window._roll.ruler
+    opened, row = view.scale, view.row
+    wheel(ruler, -1)
+    assert view.scale == opened
+    view.move(tick=3840)
+    tick = view.tick_at(ruler.width() / 2)
+    wheel(ruler, 1)
+    assert opened < view.scale < opened * 4 and view.row == row
+    assert abs(view.tick_at(ruler.width() / 2) - tick) < 1
+    wheel(ruler, 20)
+    assert view.scale == pytest.approx(opened * 4)
+    wheel(ruler, -20)
+    assert view.scale == pytest.approx(opened)
+    # Ctrl＋ホイールで範囲より狭めた後も、下へ回して広がることはない
+    wheel(window._roll.notes, -2, Qt.KeyboardModifier.ControlModifier)
+    narrow = view.scale
+    assert narrow < opened
+    wheel(ruler, -1)
+    assert view.scale == narrow
+    wheel(ruler, 1)
+    assert view.scale > narrow
+
+
+def test_double_click_extends_the_song(window):
+    """最後の音符より後の小節のダブルクリックで、その小節の終わりを曲末にする。"""
+    state, view, ruler = window._state, window._roll.view, window._roll.ruler
+    end, bar = state.end, state.meters.bar_start(2)
+    before = state.song
+
+    def double(tick):
+        view.move(tick=tick - view.ticks / 2)
+        place = QPoint(round(view.x(tick)), 5)
+        QTest.mouseClick(ruler, LEFT, NONE, place)
+        QTest.mouseDClick(ruler, LEFT, NONE, place)
+        QTest.mouseRelease(ruler, LEFT, NONE, place)
+
+    double(end - bar / 2)
+    assert state.song is before
+    window.seek(1920)
+    double(end + bar * 2.5)
+    assert state.song["length"] == state.end == end + bar * 3
+    # 曲末を決めた後も、さらに後ろへ延ばせ、音符のない範囲では縮められる
+    double(end + bar * 4.5)
+    assert state.end == end + bar * 5
+    double(end + bar * 0.5)
+    assert state.end == end + bar
+    window._session.undo()
+    assert state.end == end + bar * 5
+    # 1 回目のクリックで動いた再生位置は、元に戻る
+    window.seek(1920)
+    view.move(tick=end)
+    place = QPoint(round(view.x(end + bar * 5.5)), 5)
+    QTest.mouseDClick(ruler, LEFT, NONE, place)
+    QTest.mouseRelease(ruler, LEFT, NONE, place)
+    assert state.end == end + bar * 6
+
+
+def test_key_names_follow_the_mouse(window):
+    view, notes, keys = window._roll.view, window._roll.notes, window._roll.keys
+    names = [key_label(pitch) for pitch in range(60, 72)]
+    assert names == [
+        "C4", "D4♭", "D4", "D4#", "E4", "F4", "F4#", "G4", "G4#", "A4", "A4#", "B4",
+    ]  # fmt: skip
+    plain = keys.grab().toImage()
+    pitch = view.pitch_at(notes.height() / 2)
+    QTest.mouseMove(notes, QPoint(100, round(view.y(pitch) + view.key_height / 2)))
+    assert keys._hovered == pitch and keys.grab().toImage() != plain
+    # マウスを止めたまま表示を動かしても、重なっている高さに合わせる
+    view.move(row=view.row + 3)
+    assert keys._hovered == pitch - 3
+    QApplication.sendEvent(notes, QEvent(QEvent.Type.Leave))
+    assert keys._hovered is None
 
 
 def test_range_edges_are_dragged(window):

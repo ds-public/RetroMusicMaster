@@ -104,6 +104,11 @@ def song_end(song: Song) -> int:
     """曲末の tick を返す。"""
     if song["length"] is not None:
         return song["length"]
+    return automatic_end(song)
+
+
+def automatic_end(song: Song) -> int:
+    """最後の音符がある小節の終わりを返す。音符がなければ、最初の小節の終わりとする。"""
     last = max((_end(note) for note in all_notes(song)), default=0)
     return Meters(song["meters"]).bar_end(last) if last else bar_length(song["meters"][0])
 

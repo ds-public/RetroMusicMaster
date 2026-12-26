@@ -8,13 +8,13 @@ import sys
 from pathlib import Path
 
 import pytest
-from gui_helpers import LEFT, NONE, change, wait
+from gui_helpers import LEFT, NONE, RIGHT, change, wait
 from helpers import TONES
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QColor, QPalette
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+from PySide6.QtGui import QColor, QMouseEvent, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
     QApplication,
@@ -54,12 +54,12 @@ def spot(window, tick, pitch):
     return QPoint(round(view.x(tick)), round(view.y(pitch) + view.key_height / 2))
 
 
-def drag(widget, start, end, modifiers=NONE):
-    QTest.mousePress(widget, LEFT, modifiers, start)
+def drag(widget, start, end, modifiers=NONE, button=LEFT):
+    QTest.mousePress(widget, button, modifiers, start)
     for part in (1, 2, 3):
         place = start + (end - start) * part / 3
         QTest.mouseMove(widget, place)
-    QTest.mouseRelease(widget, LEFT, modifiers, end)
+    QTest.mouseRelease(widget, button, modifiers, end)
 
 
 def answer(monkeypatch, window, *choices):
@@ -96,14 +96,18 @@ def test_add_move_resize_and_undo(window):
     count = len(state.track["notes"])
     # 主旋律の最初の音符より前は空いている
     place = spot(window, 130, 72)
+    # 押しただけ、ダブルクリックだけでは加えない
     QTest.mouseClick(notes, LEFT, NONE, place)
     QTest.mouseDClick(notes, LEFT, NONE, place)
+    QTest.mouseRelease(notes, LEFT, NONE, place)
+    assert state.song is before
+    drag(notes, place, spot(window, 230, 72))
     added = state.note
-    assert (added["start"], added["pitch"]) == (120, 72)
+    assert (added["start"], added["length"], added["pitch"]) == (120, 120, 72)
     assert len(state.track["notes"]) == count + 1
-    # 隣の音符と重なるため、短くする
+    window._values.length.setValue(60)
+    assert state.note["length"] == 60
     window._values.length.setValue(120)
-    assert state.note["length"] == 120
     identifier = added["id"]
 
     drag(notes, spot(window, 180, 72), spot(window, 60, 74))
@@ -112,15 +116,76 @@ def test_add_move_resize_and_undo(window):
     drag(notes, right, spot(window, 240, 74))
     assert state.note["length"] == 240
 
-    # 4 回の編集を順に取り消すと、元の内容に戻る
-    for _ in range(4):
+    # 5 回の編集を順に取り消すと、元の内容に戻る
+    for _ in range(5):
         QTest.keyClick(window, Qt.Key.Key_Z, CONTROL)
     same_except(before, state.song, "next_note")
     assert not window._session.editor.dirty and not window.undo_action.isEnabled()
-    for _ in range(4):
+    for _ in range(5):
         QTest.keyClick(window, Qt.Key.Key_Y, CONTROL)
     assert next(n for n in state.track["notes"] if n["id"] == identifier)["length"] == 240
     assert window.windowTitle().startswith("*")
+
+
+def test_drag_to_add_a_note(window):
+    """押したマスから離したマスまでの長さにする。左へも延ばせ、Alt ではスナップしない。"""
+    state, notes = window._state, window._roll.notes
+    state.apply([{"op": "remove_notes", "ids": [n["id"] for n in state.track["notes"]]}])
+
+    def added(start, end):
+        drag(notes, spot(window, start, 72), spot(window, end, 72))
+        return state.note["start"], state.note["length"]
+
+    assert added(970, 1500) == (960, 600)
+    # 右から左へ。高さは、押した場所のままとする
+    assert added(3100, 2650) == (2640, 480)
+    # QTest の移動にはキーを添えられないため、イベントを直接送る
+    alt = Qt.KeyboardModifier.AltModifier
+    QTest.mousePress(notes, LEFT, alt, spot(window, 4000, 72))
+    place = QPointF(spot(window, 4333, 72))
+    move = QEvent.Type.MouseMove
+    event = QMouseEvent(move, place, notes.mapToGlobal(place), Qt.MouseButton.NoButton, LEFT, alt)
+    QApplication.sendEvent(notes, event)
+    QTest.mouseRelease(notes, LEFT, alt, place.toPoint())
+    start, length = state.note["start"], state.note["length"]
+    assert abs(start - 4000) < 20 and abs(length - 333) < 40 and start % 120
+    # 続けて置く 2 回目の押下は、ダブルクリックとして届いても、ドラッグとして扱う
+    first = spot(window, 5050, 72)
+    QTest.mouseDClick(notes, LEFT, NONE, first)
+    QTest.mouseMove(notes, first + QPoint(8, 0))
+    QTest.mouseMove(notes, spot(window, 5390, 72))
+    QTest.mouseRelease(notes, LEFT, NONE, spot(window, 5390, 72))
+    assert (state.note["start"], state.note["length"]) == (5040, 360)
+    assert len(state.track["notes"]) == 4
+    # 取りやめると、何も加えない
+    before = state.song
+    QTest.mousePress(notes, LEFT, NONE, spot(window, 6000, 72))
+    QTest.mouseMove(notes, spot(window, 6500, 72))
+    assert notes._drag.placements
+    QTest.keyClick(window, Qt.Key.Key_Escape)
+    QTest.mouseRelease(notes, LEFT, NONE, spot(window, 6500, 72))
+    assert state.song is before
+
+
+def test_right_button_only_selects(window):
+    """右ボタンは、音符の上から始めても範囲を選ぶだけで、押しただけなら何も変えない。"""
+    state, notes = window._state, window._roll.notes
+    before, first = state.song, state.track["notes"][0]
+    place = spot(window, first["start"] + first["length"] / 3, first["pitch"])
+    state.select({state.track["notes"][1]["id"]})
+    kept = state.selected
+    QTest.mouseClick(notes, RIGHT, NONE, place)
+    assert state.selected == kept
+    drag(notes, place, place + QPoint(6, 0), button=RIGHT)
+    assert state.selected == {first["id"]} and state.song is before
+    # 左のドラッグの途中で押しても、混ざらない
+    QTest.mousePress(notes, LEFT, NONE, place)
+    QTest.mousePress(notes, RIGHT, NONE, place)
+    assert notes._drag.kind == "move"
+    QTest.mouseRelease(notes, RIGHT, NONE, place)
+    assert notes._drag.kind == "move"
+    QTest.mouseRelease(notes, LEFT, NONE, place)
+    assert notes._drag is None and state.song is before
 
 
 def test_overlap_is_refused(window):
@@ -148,10 +213,10 @@ def test_select_several_copy_and_paste(window):
     assert state.selected == {first["id"], second["id"]}
     QTest.mouseClick(notes, LEFT, SHIFT, middle[1])
     assert state.selected == {first["id"]}
-    # 空いた場所からの範囲選択
+    # 右ボタンのドラッグでの範囲選択
     high = max(n["pitch"] for n in (first, second, third)) + 1
     low = min(n["pitch"] for n in (first, second, third)) - 1
-    drag(notes, spot(window, 30, high), spot(window, third["start"] + 5, low))
+    drag(notes, spot(window, 30, high), spot(window, third["start"] + 5, low), button=RIGHT)
     assert state.selected == {first["id"], second["id"], third["id"]}
 
     count = len(state.track["notes"])
@@ -570,18 +635,15 @@ def test_compose_right_after_starting(unsaved, monkeypatch):
     QApplication.processEvents()
     place = spot(window, 130, 60)
     assert window._roll.notes.rect().contains(place)
-    QTest.mouseDClick(window._roll.notes, LEFT, NONE, place)
-    # ボタンを離したことにしないと、後の試験で外部の更新を調べられない
-    QTest.mouseRelease(window._roll.notes, LEFT, NONE, place)
-    assert state.note["pitch"] == 60
+    drag(window._roll.notes, place, spot(window, 470, 60))
+    assert (state.note["pitch"], state.note["length"]) == (60, 360)
     window._tracks.add("tone")
     window._tracks.add("drum")
     assert [key["tone"] for key in state.track["keys"]] == ["kick", "snare", "hat", "open_hat"]
     # 割り当てた鍵が見えていて、曲末より後にも音符を置ける
-    place = spot(window, 4000, 36)
+    place = spot(window, 3970, 36)
     assert window._roll.notes.rect().contains(place)
-    QTest.mouseDClick(window._roll.notes, LEFT, NONE, place)
-    QTest.mouseRelease(window._roll.notes, LEFT, NONE, place)
+    drag(window._roll.notes, place, spot(window, 4075, 36))
     assert (state.note["start"], state.note["pitch"]) == (3960, 36)
     window._session.undo()
     # 音色の登録とトラックの追加は、1 回で取り消せる

@@ -11,13 +11,15 @@ from PySide6.QtGui import (
     QPaintEvent,
     QPen,
     QPolygonF,
+    QWheelEvent,
 )
 from PySide6.QtWidgets import QMenu, QWidget
 
 from retro_music_master.gui.dialogs import ask_meter, ask_tempo
-from retro_music_master.gui.linked import Linked, grid_lines
+from retro_music_master.gui.linked import WHEEL_STEP, Linked, grid_lines
 from retro_music_master.gui.painting import accent_color, text_color
 from retro_music_master.gui.state import State, Viewport
+from retro_music_master.song.document import automatic_end
 from retro_music_master.song.timing import Meters
 
 RULER_HEIGHT = 46
@@ -48,7 +50,9 @@ class Ruler(Linked):
         self.setToolTip(
             "クリックで再生位置を移動、ドラッグで繰り返す範囲を選びます\n"
             "範囲の両端のつまみをドラッグすると、開始位置と終了位置を変えられます\n"
-            "右クリックで、テンポ、拍子、ループ開始点を編集します"
+            "ホイールで、目盛りの幅を変えられます\n"
+            "最後の音符より後の小節をダブルクリックすると、その小節までを再生します\n"
+            "右クリックで、テンポ、拍子、ループ開始点、曲末を編集します"
         )
         self._origin: int | None = None
         self._start_x = 0.0
@@ -61,6 +65,8 @@ class Ruler(Linked):
         self._edge: int | None = None
         self._offset = 0.0
         self._before: tuple[int, int] | None = None
+        # 押す前の再生位置。ダブルクリックの 1 回目で動いた分を戻す
+        self._tick = 0.0
         self.setMouseTracking(True)
 
     # ---- 描画 ----
@@ -173,6 +179,7 @@ class Ruler(Linked):
         if event.button() != Qt.MouseButton.LeftButton:
             return
         self._start_x, self._dragged = event.position().x(), False
+        self._tick = self._state.tick
         self._mark = self._mark_at(event.position())
         edge = None if self._mark else self._edge_at(event.position())
         if self._mark:
@@ -234,8 +241,17 @@ class Ruler(Linked):
             self.edit_tempo(mark.tick)
         elif mark and mark.kind == "meters":
             self.edit_meter(mark.tick)
-        else:
+        elif not self._extend(event):
             self.mousePressEvent(event)
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        """ホイールだけなら目盛りの幅を変える。キーを押している場合は、ほかの部品と同じにする。"""
+        steps = event.angleDelta().y() / WHEEL_STEP
+        if event.modifiers() != Qt.KeyboardModifier.NoModifier or not steps:
+            super().wheelEvent(event)
+            return
+        self._view.zoom_bars(1.25**steps, event.position().x())
+        event.accept()
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
         state = self._state
@@ -285,6 +301,20 @@ class Ruler(Linked):
         meter = ask_meter(self, self._state.meters.text(tick), active["beats"], active["unit"])
         if meter:
             self._set_item("meters", {"start": tick, "beats": meter[0], "unit": meter[1]})
+
+    def _extend(self, event: QMouseEvent) -> bool:
+        """最後の音符がある小節より後なら、その小節の終わりを曲末にする。対象の場所だったかを返す。"""
+        state = self._state
+        tick = int(self._view.tick_at(event.position().x()))
+        if event.button() != Qt.MouseButton.LeftButton or tick < automatic_end(state.song):
+            return False
+        end = state.meters.bar_start(state.meters.locate(tick)[0] + 1)
+        before = self._tick
+        if end != state.end:
+            self._set("length", end)
+        # 1 回目のクリックで曲末へ移った再生位置を、元に戻す
+        self.seek_requested.emit(min(before, float(state.end)))
+        return True
 
     def set_loop(self, tick: int | None) -> None:
         self._set("loop_start", tick)
@@ -336,7 +366,7 @@ class Ruler(Linked):
         return None
 
     def _move_edge(self, event: QMouseEvent) -> None:
-        """範囲の端を動かす。反対の端は越えず、吸着の単位の長さを残す。"""
+        """範囲の端を動かす。反対の端は越えず、スナップの単位の長さを残す。"""
         state = self._state
         if not state.span:
             return

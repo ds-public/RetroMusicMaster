@@ -258,7 +258,7 @@ class MainWindow(QMainWindow):
         menu.addSeparator()
         add(menu, "定番パターンを追加…", self._tracks.add_pattern)
         menu.addSeparator()
-        add(menu, "開始位置を吸着の単位に揃える", actions.quantize, "Q")
+        add(menu, "開始位置をスナップの単位に揃える", actions.quantize, "Q")
         move = menu.addMenu("移動")
         for text, key, steps, semitones in (
             ("前へ", "Left", -1, 0), ("後ろへ", "Right", 1, 0),
@@ -321,7 +321,7 @@ class MainWindow(QMainWindow):
                     # 押した後も、Space などを画面全体の操作に使う
                     button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             bar.addSeparator()
-        bar.addWidget(QLabel(" 吸着 "))
+        bar.addWidget(QLabel(" スナップ "))
         self._snap = QComboBox()
         self._snap.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         for label, ticks in _SNAPS:
