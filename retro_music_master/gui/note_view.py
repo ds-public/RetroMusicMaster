@@ -16,6 +16,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QMenu
 
+from retro_music_master.gui.bar_mode import BarMode
 from retro_music_master.gui.linked import Linked, draw_grid
 from retro_music_master.gui.note_actions import NO_TRACK, NoteActions, placed
 from retro_music_master.gui.painting import (
@@ -49,9 +50,10 @@ _IGNORED = "#8a8a8a"
 
 @dataclass
 class _Drag:
-    """ドラッグの途中の状態。kind は create、move、copy、resize、band、scroll のいずれかとする。
+    """ドラッグの途中の状態。kind は create、move、copy、resize、band、scroll、menu の
+    いずれかとする。
 
-    範囲選択の band と、表示を動かす scroll は右ボタン、ほかは左ボタンで行う。
+    範囲選択の band、表示を動かす scroll、小節の選択中の menu は右ボタン、ほかは左ボタンで行う。
     """
 
     kind: str
@@ -73,7 +75,7 @@ class _Drag:
 
     @property
     def right(self) -> bool:
-        return self.kind in ("band", "scroll")
+        return self.kind in ("band", "scroll", "menu")
 
 
 class NoteView(Linked):
@@ -85,8 +87,10 @@ class NoteView(Linked):
     hovered = Signal(float, int)
     left = Signal()
 
-    def __init__(self, state: State, view: Viewport, actions: NoteActions) -> None:
-        super().__init__(state, view)
+    def __init__(
+        self, state: State, view: Viewport, actions: NoteActions, bar_mode: BarMode
+    ) -> None:
+        super().__init__(state, view, bar_mode)
         self._actions = actions
         self._drag: _Drag | None = None
         # マウスの位置。表示が動いたときに、重なっている音の高さを知らせ直す
@@ -130,6 +134,7 @@ class NoteView(Linked):
             painter.setPen(accent_color(self))
             painter.setBrush(accent_color(self, 0.2))
             painter.drawRect(QRectF(drag.origin, drag.corner).normalized())
+        if drag.right:
             return
         color = self._color() if drag.valid else QColor(_INVALID)
         painter.setPen(QPen(text_color(self), 1.5))
@@ -313,6 +318,13 @@ class NoteView(Linked):
             row = self._view.row + position.y() / self._view.key_height
             self._drag = _Drag("scroll", position, tick, pitch, row=row)
             return
+        if self._bar_mode.active:
+            # 小節を選んでいる間は、音符を選ばせない
+            if left:
+                self._bar_mode.press(event)
+            else:
+                self._drag = _Drag("menu", position, tick, pitch)
+            return
         if not left:
             self._drag = _Drag("band", position, tick, pitch, kept=kept)
             return
@@ -342,6 +354,8 @@ class NoteView(Linked):
         self._pointer = position
         self._report_pointer()
         drag = self._drag
+        if drag is None and self._bar_mode.move(self, event):
+            return
         if drag is None:
             _, note = self._note_at(position)
             on_edge = note is not None and self._on_edge(note, position)
@@ -359,6 +373,8 @@ class NoteView(Linked):
             elif drag.kind == "copy":
                 self._state.select(note["id"] for note in drag.notes)
             self.refresh()
+        if drag.kind == "menu":
+            return
         if drag.kind == "scroll":
             # つかんだ場所が、マウスに付いてくるように動かす
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
@@ -377,6 +393,7 @@ class NoteView(Linked):
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         if self._drag is None:
+            self._bar_mode.release(event)
             return
         if event.button() != (Qt.MouseButton.RightButton if self._drag.right else Qt.MouseButton.LeftButton):
             return
@@ -396,11 +413,13 @@ class NoteView(Linked):
             return
         if drag.kind == "band":
             self._select_band(drag, event.position())
-        elif drag.kind == "create" or drag.ticks or drag.semitones:
+        elif drag.kind != "menu" and (drag.kind == "create" or drag.ticks or drag.semitones):
             self._finish(drag)
 
     def _menu(self, drag: _Drag) -> QMenu:
         """右クリックのメニューを作る。音符の上ではその音符を選び、空いた場所では貼り付けだけにする。"""
+        if self._bar_mode.active:
+            return self._bar_mode.menu(self, drag.origin.x())
         state, actions = self._state, self._actions
         menu = QMenu(self)
         menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -416,7 +435,7 @@ class NoteView(Linked):
         menu.addAction("コピー", actions.copy)
         menu.addAction("複製", actions.duplicate)
         menu.addSeparator()
-        menu.addAction("削除", actions.delete)
+        menu.addAction("切り取り", actions.cut)
         return menu
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
@@ -424,6 +443,9 @@ class NoteView(Linked):
 
         ドラッグでは下の音符が動くため、この場合だけダブルクリックを使う。
         """
+        if self._bar_mode.active:
+            self.mousePressEvent(event)
+            return
         state, position = self._state, event.position()
         pitch = self._view.pitch_at(position.y())
         track, below = state.input_track(pitch), self._note_at(position)[0]

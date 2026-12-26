@@ -548,6 +548,39 @@ def test_menus(window):
     assert enabled(tones._menu(False)) == {"貼り付け": True}
 
 
+def test_cut_from_the_menus(window):
+    """一覧のメニューの「切り取り」は、貼り付けられる形で残してから削除する。"""
+
+    def items(menu):
+        return {action.text(): action for action in menu.actions()}
+
+    state, tracks, tones = window._state, window._tracks, window._tones
+    source, count = state.track, len(state.song["tracks"])
+    menu = items(tracks._menu())
+    assert "削除" not in menu
+    menu["切り取り"].trigger()
+    assert len(state.song["tracks"]) == count - 1
+    tracks.paste()
+    assert len(state.song["tracks"]) == count
+    assert (state.track["name"], state.track["tone"]) == (source["name"], source["tone"])
+
+    # 使用中の音色は切り取れず、前にコピーした内容も変えない
+    used = next(n for n, t in enumerate(state.song["tones"]) if t["id"] == source["tone"])
+    tones._table.selectRow(used)
+    menu = items(tones._menu(True))
+    assert "削除" not in menu
+    menu["切り取り"].trigger()
+    assert state.clipboard.tone is None and "変更できません" in window._notice.text()
+    # 使っていない音色は切り取れ、貼り付けると戻る
+    assert state.apply([{"op": "remove_track", "id": state.track["id"]}])
+    tones._table.selectRow(used)
+    items(tones._menu(True))["切り取り"].trigger()
+    names = [tone["id"] for tone in state.song["tones"]]
+    assert source["tone"] not in names
+    tones.paste()
+    assert [tone["id"] for tone in state.song["tones"]] == [*names, source["tone"]]
+
+
 def test_pasted_track_extends_the_fixed_end(two):
     """コピー先の曲末を超えるトラックを貼り付けると、曲末も延びる。"""
     state, panel = two._state, two._tracks

@@ -422,9 +422,19 @@ class TrackPanel(QWidget):
         if self.state.apply([operation, *self.state.lengthen(end)], tones):
             self.state.select_track(track["id"])
 
-    def remove(self) -> None:
-        if self.state.track:
-            self.state.apply([{"op": "remove_track", "id": self.state.track["id"]}])
+    def remove(self) -> bool:
+        track = self.state.track
+        if track is None:
+            return False
+        return self.state.apply([{"op": "remove_track", "id": track["id"]}]) is not None
+
+    def cut(self) -> None:
+        """コピーしてから削除する。削除できなければ、前にコピーした内容を残す。"""
+        clipboard = self.state.clipboard
+        before = clipboard.track
+        self.copy()
+        if not self.remove():
+            clipboard.track = before
 
     def move(self, steps: int) -> None:
         """選択したトラックを steps だけ下へ動かす。端を越える場合は動かさない。"""
@@ -515,7 +525,7 @@ class TrackPanel(QWidget):
         menu.addAction("コピー", self.copy)
         self._add_paste(menu)
         menu.addAction("複製", self.duplicate)
-        menu.addAction("削除", self.remove)
+        menu.addAction("切り取り", self.cut)
         return menu
 
     # ---- 表示 ----
@@ -796,10 +806,19 @@ class TonePanel(QWidget):
             if path:
                 self.imported.emit(name, Path(path))
 
-    def remove(self) -> None:
+    def remove(self) -> bool:
         name = self._selected()
-        if name:
-            self._state.apply([{"op": "remove_tone", "id": name}])
+        if name is None:
+            return False
+        return self._state.apply([{"op": "remove_tone", "id": name}]) is not None
+
+    def cut(self) -> None:
+        """コピーしてから登録をやめる。使用中で断られた場合は、前にコピーした内容を残す。"""
+        clipboard = self._state.clipboard
+        before = clipboard.tone
+        self.copy()
+        if not self.remove():
+            clipboard.tone = before
 
     def copy(self) -> None:
         name = self._selected()
@@ -840,7 +859,7 @@ class TonePanel(QWidget):
             menu.addSeparator()
             menu.addAction("名前…", self.rename)
             menu.addAction("差し替え…", self.replace)
-            menu.addAction("削除", self.remove)
+            menu.addAction("切り取り", self.cut)
         return menu
 
     @property

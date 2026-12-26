@@ -133,6 +133,7 @@ class Shown:
     highlighted: frozenset[str]
     # ピアノロールの表示範囲（tick、横の倍率、縦の位置、鍵の高さ、曲を開いたときの横の倍率）
     place: tuple[float, float, float, float, float]
+    owner: object
 
 
 class State(QObject):
@@ -146,6 +147,7 @@ class State(QObject):
     note_changed = Signal()
     tick_changed = Signal()
     span_changed = Signal()
+    bars_changed = Signal()
     options_changed = Signal()
     # 編集した音符の音高と、操作を断った理由を知らせる
     sounded = Signal(int)
@@ -176,6 +178,10 @@ class State(QObject):
         self.tick = 0.0
         # 繰り返す範囲（tick）
         self.span: tuple[int, int] | None = None
+        # 小節単位の編集で選んでいる、最初と最後の小節。選んでいる間は、音符を編集しない
+        self.bars: tuple[int, int] | None = None
+        # 開いている曲の目印。曲を開くたびに変え、タブで戻ったときは元に戻す
+        self.owner = object()
         self.show_others = True
         # スナップの単位（tick）。0 はスナップなし
         self.snap = 120
@@ -252,14 +258,15 @@ class State(QObject):
         """別の曲へ切り替える前に、今の状態を返す。"""
         return Shown(
             self.content, self.track_id, self.tone_id, self.drum_id, self.selected, self.muted,
-            self.soloed, self.tick, self.span, self.highlighted, place,
+            self.soloed, self.tick, self.span, self.highlighted, place, self.owner,
         )  # fmt: skip
 
     def resume(self, content: Content, shown: Shown) -> None:
         """前に表示していた曲へ戻る。その間に外部の更新を読み直していれば、合わない選択を外す。"""
         self.track_id, self.tone_id, self.drum_id = shown.track_id, shown.tone_id, shown.drum_id
         self.selected, self.muted, self.soloed = shown.selected, shown.muted, shown.soloed
-        self.tick, self.span = shown.tick, shown.span
+        self.tick, self.span, self.bars = shown.tick, shown.span, None
+        self.owner = shown.owner
         self.update(content, shown.highlighted, switched=True)
         self.set_tick(min(self.tick, float(self.end)))
 
@@ -272,7 +279,8 @@ class State(QObject):
         self._settle()
         self.selected, self.point = frozenset(), None
         self.muted = self.soloed = self.highlighted = frozenset()
-        self.tick, self.span = 0.0, None
+        self.tick, self.span, self.bars = 0.0, None, None
+        self.owner = object()
         self._update()
         self._notify(switched=True)
 
@@ -333,8 +341,10 @@ class State(QObject):
             self.track_changed.emit()
 
     def select(self, identifiers: Iterable[str], point: int | None = None) -> None:
-        """音符、または変化曲線の点を選ぶ。"""
+        """音符、または変化曲線の点を選ぶ。小節の選択とは、同時に使わない。"""
         selected = frozenset(identifiers)
+        if selected or point is not None:
+            self.set_bars(None)
         if (selected, point) != (self.selected, self.point):
             self.selected, self.point = selected, point
             self.note_changed.emit()
@@ -356,6 +366,19 @@ class State(QObject):
         if span != self.span:
             self.span = span
             self.span_changed.emit()
+
+    def set_bars(self, bars: tuple[int, int] | None) -> None:
+        """小節単位の編集で使う範囲を選ぶ。None では、音符の編集に戻す。"""
+        if bars == self.bars:
+            return
+        self.bars = bars
+        if bars:
+            self.select(())
+        self.bars_changed.emit()
+
+    def bar_range(self, first: int, last: int) -> tuple[int, int]:
+        """小節の範囲の、始まりと終わりの tick を返す。"""
+        return self.meters.bar_start(first), self.meters.bar_start(last + 1)
 
     def set_options(self, show_others: bool | None = None, snap: int | None = None) -> None:
         self.show_others = self.show_others if show_others is None else show_others
@@ -431,6 +454,7 @@ class State(QObject):
             self.mix_changed,
             self.note_changed,
             self.span_changed,
+            self.bars_changed,
             self.tick_changed,
         ):
             signal.emit()

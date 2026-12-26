@@ -6,6 +6,7 @@ from PySide6.QtCore import QEvent, QLineF, QPointF, Qt
 from PySide6.QtGui import QImage, QPainter, QPaintEvent, QPen, QResizeEvent, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
+from retro_music_master.gui.bar_mode import BarMode
 from retro_music_master.gui.painting import base_color, playhead_color, text_color
 from retro_music_master.gui.state import State, Viewport
 
@@ -65,9 +66,9 @@ def draw_playhead(widget: QWidget, painter: QPainter, x: float) -> None:
 class Linked(QWidget):
     """表示範囲に連動する部品。変わらない絵を覚えておき、再生位置だけを描き直す。"""
 
-    def __init__(self, state: State, view: Viewport) -> None:
+    def __init__(self, state: State, view: Viewport, bar_mode: BarMode) -> None:
         super().__init__()
-        self._state, self._view = state, view
+        self._state, self._view, self._bar_mode = state, view, bar_mode
         self._picture: QImage | None = None
         self._playhead: float | None = None
         view.changed.connect(self.refresh)
@@ -80,6 +81,8 @@ class Linked(QWidget):
         ):
             signal.connect(self.refresh)
         state.tick_changed.connect(self._move_playhead)
+        for signal in (state.bars_changed, bar_mode.changed):
+            signal.connect(self.update)
 
     def refresh(self) -> None:
         self._picture = None
@@ -102,6 +105,7 @@ class Linked(QWidget):
             painter.end()
         painter = QPainter(self)
         painter.drawImage(0, 0, self._picture)
+        self._bar_mode.draw(painter, self.width(), self.height())
         x = self._view.x(self._state.tick)
         self._playhead = x
         if -2 <= x <= self.width() + 2:

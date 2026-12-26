@@ -103,9 +103,11 @@ class NoteActions:
         operation = {"op": "set_velocity", "ids": identifiers, "add": change}
         return self._state.apply([operation]) is not None
 
-    def delete(self) -> None:
-        if self._state.selected:
-            self._state.apply([{"op": "remove_notes", "ids": list(self._state.selected)}])
+    def delete(self) -> bool:
+        if not self._state.selected:
+            return False
+        operation = {"op": "remove_notes", "ids": list(self._state.selected)}
+        return self._state.apply([operation]) is not None
 
     def quantize(self) -> None:
         """選択中の音符の開始位置を、スナップの単位に揃える。"""
@@ -130,8 +132,10 @@ class NoteActions:
         return True
 
     def cut(self) -> None:
-        if self.copy():
-            self.delete()
+        """コピーしてから消す。消せなければ、前にコピーした内容を残す。"""
+        before = self._clip
+        if self.copy() and not self.delete():
+            self._clip = before
 
     def paste(self) -> None:
         """再生位置のスナップした位置へ貼り付ける。"""
@@ -143,11 +147,14 @@ class NoteActions:
     def can_paste(self) -> bool:
         return self._clip is not None
 
-    def paste_at(self, tick: float, pitch: int) -> None:
-        """最初の音符が、この場所を含むマスとこの高さから始まるように貼り付ける。"""
-        track = self._state.input_track(pitch)
+    def paste_at(self, tick: float, pitch: int | None) -> None:
+        """最初の音符が、この場所を含むマスとこの高さから始まるように貼り付ける。
+
+        pitch が None なら、編集中のトラックへ、コピーした高さのまま貼り付ける。
+        """
         if self._clip is None:
             return
+        track = self._state.track_id if pitch is None else self._state.input_track(pitch)
         if track is None:
             self._state.refused.emit(NO_TRACK)
             return
@@ -155,6 +162,7 @@ class NoteActions:
         unit = self._state.snap or 1
         start = int(tick // unit * unit)
         self._state.activate(track)
+        pitch = first.pitch if pitch is None else pitch
         if self.add([shifted(note, start, pitch - first.pitch) for note in self._clip.notes]):
             self._state.sounded.emit(pitch)
 

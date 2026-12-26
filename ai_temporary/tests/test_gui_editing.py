@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 )
 from shiboken6 import delete
 
-from retro_music_master.gui import dialogs, main_window, panels, ruler
+from retro_music_master.gui import dialogs, main_window, panels, ruler, theme
 from retro_music_master.gui import session as session_module
 from retro_music_master.gui.dialogs import FolderDialog, KeysDialog, SongDialog
 from retro_music_master.gui.export import ExportDialog
@@ -218,7 +218,7 @@ def test_note_menu(window):
     state.select(())
     place = spot(window, 100, 72)
     for items in note_menu(window, place):
-        assert list(items) == ["コピー", "複製", "削除"]
+        assert list(items) == ["コピー", "複製", "切り取り"]
         assert state.note["pitch"] == 72
     # 複製は、同じ高さと長さで、すぐ後ろに作る
     choose(window, place, "複製")
@@ -230,8 +230,12 @@ def test_note_menu(window):
     made = state.note
     assert (made["start"], made["length"], made["pitch"]) == (1920, 360, 70)
     assert made["velocity"] == 77 and len(state.track["notes"]) == 3
-    choose(window, empty, "削除")
+    choose(window, empty, "切り取り")
     assert len(state.track["notes"]) == 2
+    # 切り取った音符は、貼り付けられる
+    choose(window, empty, "貼り付け")
+    assert (state.note["start"], state.note["pitch"], state.note["velocity"]) == (1920, 70, 77)
+    window._actions.delete()
     # 選択中の 1 つを押したときは、まとめて扱い、間隔と音程の差を保つ
     state.select([n["id"] for n in state.track["notes"]])
     choose(window, place, "コピー")
@@ -345,7 +349,8 @@ def test_select_several_copy_and_paste(window):
     count = len(state.track["notes"])
     QTest.keyClick(window, Qt.Key.Key_C, CONTROL)
     window.seek(0)
-    QTest.keyClick(window, Qt.Key.Key_V, CONTROL)
+    # Ctrl+V はマウスの位置を使うため、再生位置へは「編集」の項目で貼り付ける
+    window._paste_at_playhead()
     copied = state.selected_notes()
     assert len(state.track["notes"]) == count + 3 and copied[0]["start"] == 0
     assert [n["pitch"] for n in copied] == [n["pitch"] for n in (first, second, third)]
@@ -1175,6 +1180,33 @@ def test_song_status_is_not_a_button(unsaved, song):
     assert window._unsaved_mark.isVisible() and window._unsaved.text() == "● 未保存の変更あり"
     window.undo_action.trigger()
     assert not window._unsaved_mark.isVisible()
+
+
+def test_accent_is_kept_in_the_background(application, monkeypatch):
+    """暗い配色で前面にない窓の強調色が背景と同じ色になっても、前面にあるときの色で示す。"""
+    groups, roles = QPalette.ColorGroup, QPalette.ColorRole
+    shown = []
+
+    class Application:
+        @staticmethod
+        def palette():
+            palette = QPalette()
+            for role in (roles.Accent, roles.Highlight):
+                palette.setColor(groups.Active, role, QColor("#4cc2ff"))
+                palette.setColor(groups.Inactive, role, QColor("#1e1e1e"))
+            return palette
+
+        setPalette = shown.append
+
+    monkeypatch.setattr(theme, "QApplication", Application)
+    monkeypatch.setattr(theme, "is_dark", lambda: True)
+    theme.keep_accent()
+    for role in (roles.Accent, roles.Highlight):
+        assert shown[-1].color(groups.Inactive, role) == QColor("#4cc2ff")
+    # 明るい配色では、標準の配色に戻すだけにする
+    monkeypatch.setattr(theme, "is_dark", lambda: False)
+    theme.keep_accent()
+    assert len(shown) == 3 and shown[-1] == QPalette()
 
 
 def test_theme(unsaved, monkeypatch):

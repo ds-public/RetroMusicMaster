@@ -24,6 +24,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from retro_music_master.gui.bar_actions import BarActions
+from retro_music_master.gui.bar_mode import BarMode
 from retro_music_master.gui.change_view import ChangeView
 from retro_music_master.gui.lanes import LANES, VELOCITY, offered, usable
 from retro_music_master.gui.linked import draw_playhead
@@ -380,15 +382,17 @@ class RollPanel(QWidget):
         self._state = state
         self.view = Viewport(state)
         self.overview = Overview(state, self.view)
-        self.ruler = Ruler(state, self.view)
+        self.bars = BarActions(state)
+        self.bar_mode = BarMode(state, self.view, self.bars)
+        self.ruler = Ruler(state, self.view, self.bar_mode)
         self.corner = Corner(state)
         self.corner.clicked.connect(lambda: self.ruler.seek_requested.emit(0.0))
         self.keys = PianoKeys(state, self.view)
         self.actions = NoteActions(state)
-        self.notes = NoteView(state, self.view, self.actions)
+        self.notes = NoteView(state, self.view, self.actions, self.bar_mode)
         self.notes.hovered.connect(lambda _tick, pitch: self.keys.hover(pitch))
         self.notes.left.connect(lambda: self.keys.hover(None))
-        self.changes = ChangeView(state, self.view, self.actions)
+        self.changes = ChangeView(state, self.view, self.actions, self.bar_mode)
         # 曲が変わると、ドラッグの元にした音符や点がなくなる場合がある
         state.song_changed.connect(lambda: self.cancel())
         self.kinds = QComboBox()
@@ -455,9 +459,18 @@ class RollPanel(QWidget):
         area = self.splitter
         return area.isVisible() and area.rect().contains(area.mapFromGlobal(place))
 
+    def pointed(self, place: QPoint) -> tuple[float, int | None] | None:
+        """画面上の位置に当たる tick と、ピアノロールの上なら音の高さを返す。"""
+        for part in (self.notes, self.ruler, self.changes):
+            spot = part.mapFromGlobal(place)
+            if part.isVisible() and part.rect().contains(spot):
+                pitch = self.view.pitch_at(spot.y()) if part is self.notes else None
+                return max(0.0, self.view.tick_at(spot.x())), pitch
+        return None
+
     def cancel(self) -> bool:
         """途中のドラッグを取りやめる。"""
-        return any([part.cancel() for part in (self.notes, self.changes, self.ruler)])
+        return any([part.cancel() for part in (self.notes, self.changes, self.ruler, self.bar_mode)])
 
     def _scroll(self, tick: float | None = None, row: float | None = None) -> None:
         self.view.move(tick, row)

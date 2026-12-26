@@ -40,12 +40,14 @@ from PySide6.QtWidgets import (
 )
 
 from retro_music_master import work
+from retro_music_master.gui.bar_actions import BarActions
 from retro_music_master.gui.device import Device, PlaybackError
 from retro_music_master.gui.dialogs import SongDialog, file_filter
 from retro_music_master.gui.editor import first_message, same_song
 from retro_music_master.gui.engine import Engine
 from retro_music_master.gui.export import ExportDialog
 from retro_music_master.gui.help import AboutDialog, open_folder, open_page
+from retro_music_master.gui.note_actions import NoteActions
 from retro_music_master.gui.panels import TonePanel, TrackPanel
 from retro_music_master.gui.qt_dialogs import FileDialog
 from retro_music_master.gui.roll import RollPanel
@@ -53,7 +55,13 @@ from retro_music_master.gui.session import TITLE, Session, Update
 from retro_music_master.gui.settings import load_settings, save_settings
 from retro_music_master.gui.song_tabs import SongTabs
 from retro_music_master.gui.state import Difference, State, compare
-from retro_music_master.gui.theme import apply_theme, is_dark, notice_style, unsaved_style
+from retro_music_master.gui.theme import (
+    apply_theme,
+    is_dark,
+    keep_accent,
+    notice_style,
+    unsaved_style,
+)
 from retro_music_master.gui.tips import (
     ACTIONS,
     SNAP,
@@ -249,12 +257,13 @@ class MainWindow(QMainWindow):
         self.undo_action.setIconText("↶ 元に戻す")
         self.redo_action.setIconText("↷ やり直し")
         menu.addSeparator()
-        add(menu, "切り取り", actions.cut, "Ctrl+X")
-        add(menu, "コピー", actions.copy, "Ctrl+C")
-        add(menu, "再生位置へ貼り付け", actions.paste, "Ctrl+V")
-        add(menu, "直後へ複製", actions.duplicate, "Ctrl+D")
+        add(menu, "切り取り", lambda: self._target.cut(), "Ctrl+X")
+        add(menu, "コピー", lambda: self._target.copy(), "Ctrl+C")
+        # メニューを押すときはマウスが離れているため、Ctrl+V とは分ける
+        add(menu, "再生位置へ貼り付け", self._paste_at_playhead)
+        add(menu, "直後へ複製", lambda: self._target.duplicate(), "Ctrl+D")
         add(menu, "削除", self._delete, "Delete")
-        add(menu, "すべての音符を選択", actions.select_all, "Ctrl+A")
+        add(menu, "すべての音符を選択", self._select_all, "Ctrl+A")
         menu.addSeparator()
         add(menu, "トラックをコピー", self._tracks.copy, "Ctrl+Shift+C")
         add(menu, "トラックを貼り付け", self._tracks.paste, "Ctrl+Shift+V")
@@ -349,6 +358,10 @@ class MainWindow(QMainWindow):
         escape.setShortcut(QKeySequence("Esc"))
         escape.triggered.connect(self._cancel)
         self.addAction(escape)
+        paste = QAction(self)
+        paste.setShortcut(QKeySequence("Ctrl+V"))
+        paste.triggered.connect(self._paste)
+        self.addAction(paste)
 
     def _set_tips(self, on: bool) -> None:
         """メニューとチェックボックスのどちらから切り替えても、両方を揃える。"""
@@ -433,6 +446,7 @@ class MainWindow(QMainWindow):
         hints = QApplication.styleHints()
         hints.colorSchemeChanged.connect(self._show_theme)
         # 部品の色が変わり終えてから行う
+        hints.colorSchemeChanged.connect(keep_accent, Qt.ConnectionType.QueuedConnection)
         hints.colorSchemeChanged.connect(self._refresh_tables, Qt.ConnectionType.QueuedConnection)
         self._roll.ruler.seek_requested.connect(self.seek)
         self._roll.keys.pressed.connect(self._press_key)
@@ -650,8 +664,39 @@ class MainWindow(QMainWindow):
         if value != self._state.song["volume"]:
             self.edit([{"op": "set", "path": "volume", "value": value}])
 
+    @property
+    def _target(self) -> NoteActions | BarActions:
+        """コピーや削除の対象。小節を選んでいる間は小節、それ以外は音符とする。"""
+        return self._roll.bars if self._state.bars else self._actions
+
+    def _paste(self) -> None:
+        """マウスの位置から貼り付ける。タイムラインの外を指していれば、再生位置を使う。"""
+        place = self._roll.pointed(QCursor.pos())
+        if place is None:
+            self._paste_at_playhead()
+        elif self._state.bars:
+            self._paste_bars(place[0])
+        else:
+            self._actions.paste_at(*place)
+
+    def _paste_at_playhead(self) -> None:
+        if self._state.bars:
+            self._paste_bars(self._state.tick)
+        else:
+            self._actions.paste()
+
+    def _paste_bars(self, tick: float) -> None:
+        self._roll.bars.paste(self._state.meters.locate(int(tick))[0])
+
+    def _select_all(self) -> None:
+        # 小節を選んでいる間は、音符を編集しない
+        if not self._state.bars:
+            self._actions.select_all()
+
     def _delete(self) -> None:
-        if self._state.point is not None:
+        if self._state.bars:
+            self._roll.bars.delete()
+        elif self._state.point is not None:
             self._roll.changes.delete_point()
         else:
             self._actions.delete()
@@ -1057,7 +1102,7 @@ class MainWindow(QMainWindow):
     # ---- 窓の操作 ----
 
     def _cancel(self) -> None:
-        """ドラッグや入力の取りやめ、停止、範囲の解除の順に、当てはまるものを行う。"""
+        """ドラッグや入力の取りやめ、選択の解除、停止、範囲の解除の順に、当てはまるものを行う。"""
         self._state.clear_highlight()
         focused = QApplication.focusWidget()
         if self._roll.cancel() or self._tracks.cancel():
@@ -1065,6 +1110,10 @@ class MainWindow(QMainWindow):
         if isinstance(focused, QLineEdit | QAbstractSpinBox):
             self._values.show_values()
             self._roll.notes.setFocus()
+        elif self._state.bars:
+            self._state.set_bars(None)
+        elif self._state.selected or self._state.point is not None:
+            self._state.select(())
         elif self._engine.status().playing:
             self._engine.stop()
         elif self._state.span:

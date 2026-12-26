@@ -15,6 +15,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QMenu
 
+from retro_music_master.gui.bar_mode import BarMode
 from retro_music_master.gui.lanes import LANES, neutral, usable
 from retro_music_master.gui.linked import Linked, draw_grid
 from retro_music_master.gui.note_actions import NoteActions
@@ -47,12 +48,16 @@ class _Drag:
 class ChangeView(Linked):
     """選択中のトラックの、音符の強さか変化曲線。"""
 
-    def __init__(self, state: State, view: Viewport, actions: NoteActions) -> None:
-        super().__init__(state, view)
+    def __init__(
+        self, state: State, view: Viewport, actions: NoteActions, bar_mode: BarMode
+    ) -> None:
+        super().__init__(state, view, bar_mode)
         self._actions = actions
         self._kind = "velocity"
         self._drag: _Drag | None = None
         self.setMinimumHeight(50)
+        # 小節の範囲の端で、マウスの形を変える
+        self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
 
     @property
@@ -212,6 +217,8 @@ class ChangeView(Linked):
     # ---- マウス ----
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
+        if self._bar_mode.press(event):
+            return
         if event.button() != Qt.MouseButton.LeftButton:
             return
         position = event.position()
@@ -232,6 +239,8 @@ class ChangeView(Linked):
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         drag = self._drag
         if drag is None:
+            if not self._bar_mode.move(self, event):
+                self.unsetCursor()
             return
         position = event.position()
         if not drag.moved:
@@ -248,6 +257,8 @@ class ChangeView(Linked):
         self.update()
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        if self._drag is None and self._bar_mode.release(event):
+            return
         if event.button() != Qt.MouseButton.LeftButton or self._drag is None:
             return
         drag, self._drag = self._drag, None
@@ -261,6 +272,8 @@ class ChangeView(Linked):
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
         """曲線に点を加える。"""
+        if self._bar_mode.press(event):
+            return
         track = self._state.track
         if (
             event.button() != Qt.MouseButton.LeftButton
@@ -277,6 +290,9 @@ class ChangeView(Linked):
         self.set_points(points, points.index(added))
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        if self._bar_mode.active:
+            self._bar_mode.menu(self, event.pos().x()).popup(event.globalPos())
+            return
         if self._kind == "velocity" or self._state.track is None:
             return
         index = self._point_at(QPointF(event.pos()))

@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from retro_music_master.gui.bar_mode import BarMode
 from retro_music_master.gui.dialogs import ask_meter, ask_tempo
 from retro_music_master.gui.linked import WHEEL_STEP, Linked, grid_lines
 from retro_music_master.gui.painting import accent_color, text_color
@@ -36,6 +37,8 @@ _TEMPO_HEIGHT = 21
 # テンポを変える手を止めてから、曲に反映するまでの時間（ミリ秒）
 _TEMPO_DELAY = 250
 _LABEL_GAP = 44
+# 小節の選択を始める長押しの時間（ミリ秒）
+_HOLD_TIME = 750
 _DRAG_DISTANCE = 5
 # 範囲の端に付けるつまみの幅と、その外側でもつかめる幅
 _HANDLE_WIDTH = 10
@@ -56,12 +59,13 @@ class Ruler(Linked):
 
     seek_requested = Signal(float)
 
-    def __init__(self, state: State, view: Viewport) -> None:
-        super().__init__(state, view)
+    def __init__(self, state: State, view: Viewport, bar_mode: BarMode) -> None:
+        super().__init__(state, view, bar_mode)
         self.setFixedHeight(RULER_HEIGHT)
         self.setToolTip(
             "クリックで再生位置を移動、ドラッグで繰り返す範囲を選びます\n"
             "範囲の両端のつまみをドラッグすると、開始位置と終了位置を変えられます\n"
+            "長押しで、小節を選びます。選んだ小節は、移動、複製、コピー、削除ができます\n"
             "ホイールで、目盛りの幅を変えられます\n"
             "最後の音符より後の小節をダブルクリックすると、その小節までを再生します\n"
             "右クリックで、テンポ、拍子、ループ開始点、曲末を編集します"
@@ -79,6 +83,10 @@ class Ruler(Linked):
         self._before: tuple[int, int] | None = None
         # 押す前の再生位置。ダブルクリックの 1 回目で動いた分を戻す
         self._tick = 0.0
+        self._hold = QTimer(self, singleShot=True, interval=_HOLD_TIME)
+        self._hold.timeout.connect(self._select_bar)
+        # 選んだ小節の番号を、つまみに隠れない位置へ動かす
+        state.bars_changed.connect(self.refresh)
         self.setMouseTracking(True)
 
     # ---- 描画 ----
@@ -98,7 +106,9 @@ class Ruler(Linked):
                 if x - labeled >= _LABEL_GAP:
                     painter.setPen(text_color(self))
                     # 範囲の開始のつまみに隠れないようにする
-                    hidden = state.span is not None and abs(view.x(state.span[0]) - x) < 4
+                    starts = [state.span[0]] if state.span else []
+                    starts += [state.bar_range(*state.bars)[0]] if state.bars else []
+                    hidden = any(abs(view.x(start) - x) < 4 for start in starts)
                     self._text(painter, x + (_HANDLE_WIDTH + 3 if hidden else 4), 0, str(bar))
                     labeled = x
             elif kind == "beat":
@@ -193,7 +203,7 @@ class Ruler(Linked):
     # ---- マウス ----
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if event.button() != Qt.MouseButton.LeftButton:
+        if self._bar_mode.press(event) or event.button() != Qt.MouseButton.LeftButton:
             return
         self._start_x, self._dragged = event.position().x(), False
         self._tick = self._state.tick
@@ -206,14 +216,24 @@ class Ruler(Linked):
         if edge is not None and self._state.span:
             self._edge, self._before = edge, self._state.span
             self._offset = self._view.x(self._before[edge]) - self._start_x
+        elif self._mark is None:
+            self._hold.start()
+
+    def _select_bar(self) -> None:
+        """長押しした小節を選ぶ。再生位置の移動と、繰り返す範囲の選択は取りやめる。"""
+        self._origin = None
+        self._bar_mode.begin(self._bar_mode.bar_at(self._start_x), self._start_x)
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if self._bar_mode.move(self, event):
+            return
         if self._origin is None and self._mark is None:
             over = not self._mark_at(event.position()) and self._edge_at(event.position()) is not None
             self.setCursor(Qt.CursorShape.SizeHorCursor if over else Qt.CursorShape.ArrowCursor)
             return
         if abs(event.position().x() - self._start_x) >= _DRAG_DISTANCE:
             self._dragged = True
+            self._hold.stop()
         if not self._dragged:
             return
         if self._mark:
@@ -229,8 +249,9 @@ class Ruler(Linked):
             self._state.set_span((start, end))
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
-        if event.button() != Qt.MouseButton.LeftButton:
+        if self._bar_mode.release(event) or event.button() != Qt.MouseButton.LeftButton:
             return
+        self._hold.stop()
         mark, self._mark = self._mark, None
         if mark:
             self.update()
@@ -253,6 +274,8 @@ class Ruler(Linked):
         self.seek_requested.emit(float(position))
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        if self._bar_mode.press(event):
+            return
         mark = self._mark_at(event.position())
         if mark and mark.kind == "tempos":
             self.edit_tempo(mark.tick)
@@ -271,6 +294,9 @@ class Ruler(Linked):
         event.accept()
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        if self._bar_mode.active:
+            self._bar_mode.menu(self, event.pos().x()).popup(event.globalPos())
+            return
         state = self._state
         mark = self._mark_at(QPointF(event.pos()))
         tick = mark.tick if mark else state.snapped(self._view.tick_at(event.pos().x()))
@@ -293,9 +319,14 @@ class Ruler(Linked):
         )
         if state.song["length"] is not None:
             menu.addAction("曲末を自動にする", lambda: self._set("length", None))
+        menu.addSeparator()
+        # スナップで隣の小節に移らないよう、押した場所から求める
+        pointed = self._bar_mode.bar_at(event.pos().x())
+        menu.addAction("この小節を選択", lambda: self._bar_mode.select(pointed))
         menu.exec(event.globalPos())
 
     def cancel(self) -> bool:
+        self._hold.stop()
         active = self._mark is not None or self._origin is not None
         if self._edge is not None and self._dragged:
             self._state.set_span(self._before)
