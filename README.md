@@ -2,7 +2,7 @@
 
 PSG、SSG、FM、PCM 風の音で、8～16 ビット風のゲーム音楽を作るツールです。AI がコマンドで曲を作り、人間が画面で聴きながら直します。できた曲は WAV、Ogg、MIDI に書き出せます。
 
-音色は [RetroSoundMaster](#音色を用意する) で作ったものを使います。すぐに試せるよう、例の曲を `Samples` に、音色を `preset_tones` に入れてあります。例の曲は、`field`（草原の道）、`field2`（風わたる丘）、`battle`（剣戟）、`jingle`（宝箱）、`requiem`（レクイエム）、`ruins`（水底の遺跡）、`tavern`（冒険者の酒場）、`timegate`（時の扉）の 8 曲で、すべて AI が作りました。`ruins` は、[演奏の表現](#演奏の表現を付ける) をすべて使っています。`timegate` は、PCM の音色だけで鳴らします。
+音色は [RetroSoundMaster](#音色を用意する) で作ったものを使います。すぐに試せるよう、例の曲を `Samples` に、音色を `preset_tones` に入れてあります。例の曲は、`field`（草原の道）、`field2`（風わたる丘）、`battle`（剣戟）、`jingle`（宝箱）、`requiem`（レクイエム）、`ruins`（水底の遺跡）、`tavern`（冒険者の酒場）、`timegate`（時の扉）、`crisis_01`（闇に迫る足音）、`crisis_02`（息をひそめて）の 10 曲で、すべて AI が作りました。`ruins` は、[演奏の表現](#演奏の表現を付ける) をすべて使っています。`timegate`、`crisis_01`、`crisis_02` は、PCM の音色だけで鳴らします。
 
 図と試聴のある[マニュアル](https://ds-public.github.io/RetroMusicMaster/Manual/)と[更新履歴](https://ds-public.github.io/RetroMusicMaster/ReleaseNote/)は、ブラウザで読めます。導入した後は、画面の「ヘルプ」からも開けます。手元のファイルは `Manual/index.html` と `ReleaseNote/index.html` です。
 
