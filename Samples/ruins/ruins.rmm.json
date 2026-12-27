@@ -1,13 +1,14 @@
 {
 	"format": "retro_music_master",
 	"version": 2,
-	"revision": 1,
+	"revision": 2,
 	"engine_version": "0.3.0",
 	"next_note": 1654,
 	"name": "水底の遺跡",
-	"memo": "",
+	"memo": "水底に沈んだ遺跡の曲。遅いテンポで、さざ波のような分散和音と水鐘が響く。滑り、レガート、エコーなどの演奏の表現をすべて使った見本。5 小節目に戻るループ",
 	"volume": 0.74,
 	"length": 69120,
+	"maximum_minutes": 20,
 	"loop_start": 7680,
 	"tempos": [
 		{"start": 0, "bpm": 88}
