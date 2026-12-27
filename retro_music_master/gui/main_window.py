@@ -460,11 +460,12 @@ class MainWindow(QMainWindow):
         self._tones.imported.connect(lambda name, path: self._session.set_tone(name, path))
         self._roll.notes.hovered.connect(self._show_hover)
         self._roll.notes.left.connect(self._show_position)
-        state.mix_changed.connect(lambda: self._engine.set_mask(state.muted, state.soloed))
+        state.mix_changed.connect(lambda: self._engine.set_mask(*state.mask))
         state.mix_changed.connect(self._roll.notes.refresh)
         state.span_changed.connect(lambda: self._engine.set_span(state.span))
         state.track_picked.connect(self._roll.view.show_track)
         self._tracks.mode_changed.connect(self._set_dual)
+        self._tracks.play_requested.connect(self.play_alone)
         state.tick_changed.connect(self._show_position)
         state.sounded.connect(self._sound)
         state.refused.connect(self.notify)
@@ -604,7 +605,7 @@ class MainWindow(QMainWindow):
             # 変えていない場合は、用意した音をそのまま使う
             if self._previewing:
                 self._load_engine()
-                self._engine.set_mask(self._state.muted, self._state.soloed)
+                self._engine.set_mask(*self._state.mask)
                 self._engine.set_span(self._state.span)
             self._preview_span = None
             self._previewing = False
@@ -619,9 +620,11 @@ class MainWindow(QMainWindow):
         self._previewing = True
         self._engine.load(song, available)
         if solo:
+            # 試聴の途中で解除されて、ほかのトラックが鳴らないようにする
+            self._state.set_alone(None)
             self._engine.set_mask((), {solo})
         else:
-            self._engine.set_mask(self._state.muted, self._state.soloed)
+            self._engine.set_mask(*self._state.mask)
         self._preview_span = span
         self._engine.set_span(span or self._state.span)
         return ""
@@ -878,7 +881,23 @@ class MainWindow(QMainWindow):
         stopping = self._engine.status().playing
         if stopping:
             self._engine.stop()
-        elif self._open_device():
+        else:
+            self._state.set_alone(None)
+            self._start()
+        self._refresh_playback()
+        # 止めた直後は、音が消えるまで再生中のままになる
+        return not stopping and self._engine.status().playing
+
+    def play_alone(self, track: str) -> None:
+        """1 つのトラックだけを、止めるまで鳴らす。再生中なら、止めずに切り替える。"""
+        self._state.set_alone(track)
+        if not self._engine.status().playing:
+            self._start()
+        self._refresh_playback()
+
+    def _start(self) -> None:
+        """今の位置から再生する。範囲の外か曲末にあれば、始めに戻す。"""
+        if self._open_device():
             span = self._preview_span or self._state.span
             if span and not span[0] <= self._state.tick < span[1]:
                 self._engine.seek(span[0])
@@ -886,9 +905,6 @@ class MainWindow(QMainWindow):
                 self._engine.seek(0)
             self._following = True
             self._engine.play()
-        self._refresh_playback()
-        # 止めた直後は、音が消えるまで再生中のままになる
-        return not stopping and self._engine.status().playing
 
     def seek(self, tick: float) -> None:
         self._engine.seek(tick)
@@ -992,7 +1008,7 @@ class MainWindow(QMainWindow):
         self._device = Device(self._engine)
         self._load_engine(reset=True)
         self._engine.set_loop(self.loop_action.isChecked())
-        self._engine.set_mask(self._state.muted, self._state.soloed)
+        self._engine.set_mask(*self._state.mask)
         self._engine.set_span(self._state.span)
         self._engine.seek(tick)
 
@@ -1011,6 +1027,8 @@ class MainWindow(QMainWindow):
         status = self._engine.status()
         self._timer.setInterval(_PLAY_INTERVAL if status.playing else _IDLE_INTERVAL)
         self.play_action.setText("■ 停止" if status.playing else "▶ 再生")
+        if not status.playing:
+            self._state.set_alone(None)
         self._waiting.setText("　音を用意しています…" if status.waiting else "")
         before = self._state.tick
         self._state.set_tick(status.tick)

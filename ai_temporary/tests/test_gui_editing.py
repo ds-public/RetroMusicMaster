@@ -654,6 +654,60 @@ def test_track_menu_moves(window):
     assert order(window) == names
 
 
+def test_play_a_track_alone(window):
+    """右クリックの「単独で再生」は、一覧の消音と単独を変えずに、止めるまでそのトラックだけを鳴らす。"""
+    state, engine, panel = window._state, window._engine, window._tracks
+    first, second, third = order(window)[:3]
+
+    def play(name):
+        state.select_track(name)
+        action = panel._menu().actions()[-1]
+        assert action.text() == "単独で再生" and panel._menu().actions()[-2].isSeparator()
+        action.trigger()
+
+    def stop():
+        QTest.keyClick(window, Qt.Key.Key_Space)
+        engine.fill(4410)
+        window._refresh_playback()
+        assert not engine.status().playing
+
+    def struck(name):
+        return panel._table.item(order(window).index(name), 0).font().strikeOut()
+
+    state.set_muted(second, True)
+    state.set_soloed(first, True)
+    window.seek(960)
+    # 消音にしたトラックも鳴らし、今の位置から始める
+    play(second)
+    assert engine.status().playing and engine.status().tick == 960
+    assert engine._mask == (frozenset(), {second}) and struck(first) and not struck(second)
+    assert (state.muted, state.soloed) == ({second}, {first})
+    # 再生中なら、止めずに切り替える
+    play(third)
+    assert engine.status().playing and engine._mask[1] == {third}
+    stop()
+    assert engine._mask == ({second}, {first}) and not struck(first) and struck(second)
+    # 次の再生は、一覧の設定に従う
+    QTest.keyClick(window, Qt.Key.Key_Space)
+    assert engine.status().playing and engine._mask == ({second}, {first})
+    # 再生中に一覧で切り替えると、一覧の設定に戻る
+    play(third)
+    panel._table.cellWidget(order(window).index(first), 2).click()
+    assert engine.status().playing and engine._mask == ({second}, frozenset())
+    stop()
+
+
+def test_play_alone_ends_with_the_track(window):
+    """単独で再生しているトラックを消すと、残りのトラックを鳴らす。"""
+    state, engine = window._state, window._engine
+    name = order(window)[0]
+    window.play_alone(name)
+    state.select_track(name)
+    window._tracks.remove()
+    assert name not in order(window)
+    assert state.alone is None and engine._mask == (frozenset(), frozenset())
+
+
 def test_edit_track_values_in_the_table(window):
     """一覧の中の欄で、すべての項目を変えられる。"""
     state, table = window._state, window._tracks._table

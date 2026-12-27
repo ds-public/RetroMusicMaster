@@ -175,6 +175,8 @@ class State(QObject):
         self.is_playing: Callable[[], bool] = lambda: False
         self.muted: frozenset[str] = frozenset()
         self.soloed: frozenset[str] = frozenset()
+        # 右クリックの「単独で再生」で、止めるまで 1 つだけ鳴らすトラック
+        self.alone: str | None = None
         self.tick = 0.0
         # 繰り返す範囲（tick）
         self.span: tuple[int, int] | None = None
@@ -265,6 +267,7 @@ class State(QObject):
         """前に表示していた曲へ戻る。その間に外部の更新を読み直していれば、合わない選択を外す。"""
         self.track_id, self.tone_id, self.drum_id = shown.track_id, shown.tone_id, shown.drum_id
         self.selected, self.muted, self.soloed = shown.selected, shown.muted, shown.soloed
+        self.alone = None
         self.tick, self.span, self.bars = shown.tick, shown.span, None
         self.owner = shown.owner
         self.update(content, shown.highlighted, switched=True)
@@ -279,6 +282,7 @@ class State(QObject):
         self._settle()
         self.selected, self.point = frozenset(), None
         self.muted = self.soloed = self.highlighted = frozenset()
+        self.alone = None
         self.tick, self.span, self.bars = 0.0, None, None
         self.owner = object()
         self._update()
@@ -305,6 +309,8 @@ class State(QObject):
         self.point = None
         self.muted &= frozenset(names)
         self.soloed &= frozenset(names)
+        if self.alone not in names:
+            self.alone = None
         self.highlighted = highlighted
         self._update()
         if self.span and self.span[1] > self.end:
@@ -350,12 +356,23 @@ class State(QObject):
             self.note_changed.emit()
 
     def set_muted(self, identifier: str, muted: bool) -> None:
-        self.muted = _with(self.muted, identifier, muted)
+        self.muted, self.alone = _with(self.muted, identifier, muted), None
         self.mix_changed.emit()
 
     def set_soloed(self, identifier: str, soloed: bool) -> None:
-        self.soloed = _with(self.soloed, identifier, soloed)
+        self.soloed, self.alone = _with(self.soloed, identifier, soloed), None
         self.mix_changed.emit()
+
+    def set_alone(self, identifier: str | None) -> None:
+        """一覧の消音と単独は変えずに、1 つのトラックだけを鳴らす。None で、一覧の設定に戻す。"""
+        if identifier != self.alone:
+            self.alone = identifier
+            self.mix_changed.emit()
+
+    @property
+    def mask(self) -> tuple[frozenset[str], frozenset[str]]:
+        """試聴に使う、消音と単独のトラックを返す。"""
+        return (frozenset(), frozenset({self.alone})) if self.alone else (self.muted, self.soloed)
 
     def set_tick(self, tick: float) -> None:
         if tick != self.tick:
@@ -412,9 +429,8 @@ class State(QObject):
         return min(max(0, round(tick / unit) * unit), self.end)
 
     def audible(self, identifier: str) -> bool:
-        if self.soloed:
-            return identifier in self.soloed
-        return identifier not in self.muted
+        muted, soloed = self.mask
+        return identifier in soloed if soloed else identifier not in muted
 
     def _settle(self) -> None:
         """なくなったトラックを選択から外し、選択中のものを種類ごとに覚える。"""

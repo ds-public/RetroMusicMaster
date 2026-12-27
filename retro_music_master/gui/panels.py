@@ -44,7 +44,7 @@ from retro_music_master.song.presets import Preset, load_presets
 from retro_music_master.song.samples import DRUM_KEYS, load_samples
 from retro_music_master.song.tone import TONE_EXTENSION, tone_name
 
-_TRACK_COLUMNS = ("名前", "消音", "単独", "音色", "発音", "音量", "定位", "MIDI")
+_TRACK_COLUMNS = ("名前", "消音", "単独", "音色", "発音数", "音量", "定位", "MIDI")
 # 列ごとの、トラックの項目名
 _TRACK_FIELDS = {0: "name", 3: "tone", 4: "mode", 5: "volume", 6: "pan", 7: "midi_program"}
 _MODES = {"poly": "和音", "mono": "単音"}
@@ -242,6 +242,8 @@ class TrackPanel(QWidget):
     """トラックの選択、消音、単独再生と、設定の編集。"""
 
     mode_changed = Signal(bool)
+    # 単独で再生するトラック
+    play_requested = Signal(str)
     # 音色一覧で選んでいる音色を返す。音色のトラックを加えるときに使う
     chosen_tone: Callable[[], str | None] = staticmethod(lambda: None)
 
@@ -526,6 +528,9 @@ class TrackPanel(QWidget):
         self._add_paste(menu)
         menu.addAction("複製", self.duplicate)
         menu.addAction("切り取り", self.cut)
+        menu.addSeparator()
+        track = self.state.track["id"]
+        menu.addAction("単独で再生", lambda: self.play_requested.emit(track))
         return menu
 
     # ---- 表示 ----
