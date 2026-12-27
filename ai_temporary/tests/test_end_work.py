@@ -29,7 +29,7 @@ def hooks(name):
     return found
 
 
-CLAUDE, CODEX = hooks(".claude/settings.json"), hooks(".codex/hooks.json")
+CLAUDE = hooks(".claude/settings.json")
 
 
 def git_bash():
@@ -38,15 +38,6 @@ def git_bash():
         if (folder / "bin" / "bash.exe").is_file():
             return str(folder / "bin" / "bash.exe")
     pytest.skip("Git Bash がない")
-
-
-def shell(name, command):
-    """AI のアプリと同じ渡し方で、コマンドを実行する形にする。"""
-    if name == "cmd":
-        return f'cmd.exe /C "{command}"'
-    if name == "powershell":
-        return ["powershell.exe", "-NoProfile", "-Command", command]
-    return [git_bash(), "-c", command]
 
 
 @pytest.fixture
@@ -72,23 +63,10 @@ def log(folder):
 
 def check(result, folder, caller):
     assert result.returncode == 0, result.stderr
-    # Codex は、標準出力の文章を誤りとして扱う
+    # AI のアプリが、結果として読むことがある
     assert result.stdout == b""
     assert work.read().state is State.IDLE
     assert f" {caller} RetroMusicMaster OK" in log(folder)[0]
-
-
-@WINDOWS
-@pytest.mark.parametrize("name", ["cmd", "powershell", "bash"])
-@pytest.mark.parametrize("event", CODEX)
-def test_codex_hooks(folder, name, event):
-    """シェルの種類と、作業フォルダの深さによらず戻す。制限時間にも収まる。"""
-    command, timeout = CODEX[event]
-    work.begin("作曲中")
-    result = subprocess.run(
-        shell(name, command), cwd=ROOT / "documents", input=b"{}", capture_output=True, timeout=timeout
-    )
-    check(result, folder, f"codex {event}")
 
 
 @WINDOWS
@@ -99,16 +77,14 @@ def test_claude_hooks(folder, monkeypatch, tmp_path, event):
     command, timeout = CLAUDE[event]
     work.begin("作曲中")
     result = subprocess.run(
-        shell("bash", command), cwd=tmp_path, input=b"{}", capture_output=True, timeout=timeout
+        [git_bash(), "-c", command], cwd=tmp_path, input=b"{}", capture_output=True, timeout=timeout
     )
     check(result, folder, f"claude {event}")
 
 
 def test_events():
-    """応答の終了、中断、セッションの終了を扱う。Codex では、一部の制限時間が 3 秒までに限られる。"""
+    """応答の終了、API のエラーによる中断、セッションの終了を扱う。"""
     assert set(CLAUDE) == {"Stop", "StopFailure", "SessionEnd"}
-    assert set(CODEX) == {"Stop", "Interrupt", "SessionEnd"}
-    assert CODEX["Interrupt"][1] <= 3 and CODEX["SessionEnd"][1] <= 3
 
 
 def test_failure_is_recorded(script, folder, monkeypatch, capsys):
@@ -118,8 +94,8 @@ def test_failure_is_recorded(script, folder, monkeypatch, capsys):
         raise FileError([Issue("write_failed", "作業の状態を記録できません")])
 
     monkeypatch.setattr(work, "end", fail)
-    assert script.main(["codex", "Stop"]) == 1
-    assert "codex Stop RetroMusicMaster" in log(folder)[-1] and "記録できません" in log(folder)[-1]
+    assert script.main(["claude", "Stop"]) == 1
+    assert "claude Stop RetroMusicMaster" in log(folder)[-1] and "記録できません" in log(folder)[-1]
     captured = capsys.readouterr()
     assert captured.out == "" and "記録できません" in captured.err
 
@@ -139,6 +115,6 @@ def test_sound_failure_does_not_stop_the_music(script, folder, monkeypatch):
 
 def test_log_keeps_the_newest(script, folder):
     for number in range(script.MAXIMUM_LINES + 5):
-        script.main(["codex", str(number)])
+        script.main(["claude", str(number)])
     lines = log(folder)
-    assert len(lines) == script.MAXIMUM_LINES and f"codex {number} " in lines[-1]
+    assert len(lines) == script.MAXIMUM_LINES and f"claude {number} " in lines[-1]
