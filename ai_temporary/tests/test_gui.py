@@ -411,13 +411,16 @@ def test_play_and_stop_with_keys(window):
     assert not window._engine.status().playing
     QTest.keyClick(window, Qt.Key.Key_Home)
     assert window._state.tick == 0
+    # メニューには、押しやすい Ctrl+Space を示す
+    home = next(a for a in window.findChildren(QAction) if a.text() == "|◀ 先頭へ")
+    assert home.shortcut().toString() == "Ctrl+Space" and "Home" in home.toolTip()
     # 右手でマウスを使ったまま、左手でも戻せる。再生と停止は切り替えない
     window.seek(480)
-    QTest.keyClick(window, Qt.Key.Key_Space, Qt.KeyboardModifier.ShiftModifier)
+    QTest.keyClick(window, Qt.Key.Key_Space, Qt.KeyboardModifier.ControlModifier)
     assert window._state.tick == 0 and not window._engine.status().playing
     QTest.keyClick(window, Qt.Key.Key_Space)
     window.seek(480)
-    QTest.keyClick(window, Qt.Key.Key_Space, Qt.KeyboardModifier.ShiftModifier)
+    QTest.keyClick(window, Qt.Key.Key_Space, Qt.KeyboardModifier.ControlModifier)
     assert window._state.tick < 480 and window._engine.status().playing
     QTest.keyClick(window, Qt.Key.Key_Space)
     assert window._engine._request.loop
