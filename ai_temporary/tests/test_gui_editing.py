@@ -389,6 +389,9 @@ def test_keys_in_a_field_do_not_edit_notes(window):
     assert state.note["pitch"] == note["pitch"] and state.note["velocity"] == value + 1
     QTest.keyClick(window._values.pitch, Qt.Key.Key_Space)
     assert not window._engine.status().playing
+    window.seek(480)
+    QTest.keyClick(window._values.pitch, Qt.Key.Key_Space, Qt.KeyboardModifier.ShiftModifier)
+    assert state.tick == 480
     window._values.pitch.setFocus()
     window._values.pitch.setText("C6")
     QTest.keyClick(window._values.pitch, Qt.Key.Key_Return)

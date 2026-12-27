@@ -207,11 +207,11 @@ class MainWindow(QMainWindow):
         tabs, actions = self._tabs, self._actions
 
         def explain(action: QAction, key: str) -> QAction:
-            """キーを割り当て、説明とキーをツールチップにする。"""
+            """キーを割り当て、説明とキーをツールチップにする。複数のキーは「、」で区切る。"""
             entry = ACTIONS[action.text()]
             text, reason = entry if isinstance(entry, tuple) else (entry, "")
             if key:
-                action.setShortcut(QKeySequence(key))
+                action.setShortcuts([QKeySequence(one) for one in key.split("、")])
             for name, arrow in (("Left", "←"), ("Right", "→"), ("Up", "↑"), ("Down", "↓")):
                 key = key.replace(name, arrow)
             action.setToolTip(f"{text}（{key}）" if key else text)
@@ -284,7 +284,7 @@ class MainWindow(QMainWindow):
 
         menu = menus.addMenu("再生")
         self.play_action = add(menu, "▶ 再生", self.toggle_play, "Space")
-        home = add(menu, "|◀ 先頭へ", self._go_home, "Home")
+        home = add(menu, "|◀ 先頭へ", self._go_home, "Home、Shift+Space")
         self.loop_action = toggle(menu, "ループ", lambda _: self._set_loop(), "L")
         self.compare_action = toggle(menu, "編集前の曲", self._compare, "C")
         menu.addSeparator()
