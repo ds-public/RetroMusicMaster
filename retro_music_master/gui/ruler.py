@@ -5,7 +5,6 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import (
-    QContextMenuEvent,
     QMouseEvent,
     QPainter,
     QPaintEvent,
@@ -55,7 +54,10 @@ class _Mark:
 
 
 class Ruler(Linked):
-    """クリックで再生位置を移動し、ドラッグで範囲を選ぶ。範囲の両端と下の段の印は、動かして値を変えられる。"""
+    """クリックで再生位置を移動し、ドラッグで範囲を選ぶ。範囲の両端と下の段の印は、動かして値を変えられる。
+
+    右ボタンは、クリックでメニューを出し、ドラッグで表示を左右に動かす。長押しは、どちらのボタンでも小節を選ぶ。
+    """
 
     seek_requested = Signal(float)
 
@@ -65,13 +67,18 @@ class Ruler(Linked):
         self.setToolTip(
             "クリックで再生位置を移動、ドラッグで繰り返す範囲を選びます\n"
             "範囲の両端のつまみをドラッグすると、開始位置と終了位置を変えられます\n"
-            "長押しで、小節を選びます。選んだ小節は、移動、複製、コピー、削除ができます\n"
+            "左右どちらかのボタンの長押しで、小節を選びます。選んだ小節は、移動、複製、コピー、削除ができます\n"
             "ホイールで、目盛りの幅を変えられます\n"
             "最後の音符より後の小節をダブルクリックすると、その小節までを再生します\n"
-            "右クリックで、テンポ、拍子、ループ開始点、曲末を編集します"
+            "右クリックで、テンポ、拍子、ループ開始点、曲末を編集します\n"
+            "右ボタンのドラッグで、表示する位置を左右に動かします"
         )
+        # 右ボタンは、離すまでメニュー、長押し、表示の移動のどれになるかが決まらない
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.PreventContextMenu)
         self._origin: int | None = None
         self._start_x = 0.0
+        # 右ボタンを押した位置と、そこにあった tick
+        self._grab: tuple[QPointF, float] | None = None
         self._dragged = False
         self._marks: list[_Mark] = []
         # 動かしている印と、その移動先
@@ -203,6 +210,12 @@ class Ruler(Linked):
     # ---- マウス ----
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.buttons() != event.button():
+            # もう一方のボタンを押している間は、始めない
+            return
+        if event.button() == Qt.MouseButton.RightButton:
+            self._press_right(event.position())
+            return
         if self._bar_mode.press(event) or event.button() != Qt.MouseButton.LeftButton:
             return
         self._start_x, self._dragged = event.position().x(), False
@@ -221,10 +234,34 @@ class Ruler(Linked):
 
     def _select_bar(self) -> None:
         """長押しした小節を選ぶ。再生位置の移動と、繰り返す範囲の選択は取りやめる。"""
-        self._origin = None
-        self._bar_mode.begin(self._bar_mode.bar_at(self._start_x), self._start_x)
+        button = Qt.MouseButton.RightButton if self._grab else Qt.MouseButton.LeftButton
+        self._origin, self._grab = None, None
+        self._bar_mode.begin(self._bar_mode.bar_at(self._start_x), self._start_x, button)
+
+    def _press_right(self, position: QPointF) -> None:
+        self._start_x, self._dragged = position.x(), False
+        self._grab = position, self._view.tick_at(position.x())
+        # 長押しできる場所は、左ボタンと同じにする
+        over = self._mark_at(position) is not None or self._edge_at(position) is not None
+        if not self._bar_mode.active and not over:
+            self._hold.start()
+
+    def _scroll(self, position: QPointF) -> None:
+        """右ボタンでつかんだ場所がマウスに付いてくるように、表示を左右に動かす。"""
+        assert self._grab
+        start, tick = self._grab
+        if not self._dragged:
+            if (position - start).manhattanLength() < _DRAG_DISTANCE:
+                return
+            self._dragged = True
+            self._hold.stop()
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+        self._view.move(tick=tick - position.x() / self._view.scale)
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if self._grab:
+            self._scroll(event.position())
+            return
         if self._bar_mode.move(self, event):
             return
         if self._origin is None and self._mark is None:
@@ -249,6 +286,15 @@ class Ruler(Linked):
             self._state.set_span((start, end))
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        if self._grab:
+            if event.button() == Qt.MouseButton.RightButton:
+                self._hold.stop()
+                (start, _), self._grab = self._grab, None
+                if self._dragged:
+                    self.unsetCursor()
+                else:
+                    self._menu(start).popup(event.globalPosition().toPoint())
+            return
         if self._bar_mode.release(event) or event.button() != Qt.MouseButton.LeftButton:
             return
         self._hold.stop()
@@ -274,6 +320,9 @@ class Ruler(Linked):
         self.seek_requested.emit(float(position))
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        if self._grab or event.button() == Qt.MouseButton.RightButton:
+            self.mousePressEvent(event)
+            return
         if self._bar_mode.press(event):
             return
         mark = self._mark_at(event.position())
@@ -293,15 +342,16 @@ class Ruler(Linked):
         self._view.zoom_bars(1.25**steps, event.position().x())
         event.accept()
 
-    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+    def _menu(self, position: QPointF) -> QMenu:
+        """右クリックのメニューを作る。"""
         if self._bar_mode.active:
-            self._bar_mode.menu(self, event.pos().x()).popup(event.globalPos())
-            return
+            return self._bar_mode.menu(self, position.x())
         state = self._state
-        mark = self._mark_at(QPointF(event.pos()))
-        tick = mark.tick if mark else state.snapped(self._view.tick_at(event.pos().x()))
+        mark = self._mark_at(position)
+        tick = mark.tick if mark else state.snapped(self._view.tick_at(position.x()))
         bar = state.meters.bar_start(state.meters.locate(tick)[0])
         menu = QMenu(self)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         place = state.meters.text(tick)
         menu.addAction(f"テンポを設定（{place}）…", lambda: self.edit_tempo(tick))
         menu.addAction(f"拍子を設定（{state.meters.text(bar)}）…", lambda: self.edit_meter(bar))
@@ -321,16 +371,18 @@ class Ruler(Linked):
             menu.addAction("曲末を自動にする", lambda: self._set("length", None))
         menu.addSeparator()
         # スナップで隣の小節に移らないよう、押した場所から求める
-        pointed = self._bar_mode.bar_at(event.pos().x())
+        pointed = self._bar_mode.bar_at(position.x())
         menu.addAction("この小節を選択", lambda: self._bar_mode.select(pointed))
-        menu.exec(event.globalPos())
+        return menu
 
     def cancel(self) -> bool:
         self._hold.stop()
-        active = self._mark is not None or self._origin is not None
+        active = any(item is not None for item in (self._mark, self._origin, self._grab))
+        if self._grab and self._dragged:
+            self.unsetCursor()
         if self._edge is not None and self._dragged:
             self._state.set_span(self._before)
-        self._mark, self._origin, self._edge = None, None, None
+        self._mark, self._origin, self._edge, self._grab = None, None, None, None
         self.update()
         return active
 

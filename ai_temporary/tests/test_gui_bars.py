@@ -180,19 +180,76 @@ def test_sliders_change_the_range(bars, part):
     assert not bars.grab().isNull()
 
 
-def test_ruler_menu_selects_the_pointed_bar(bars, monkeypatch):
-    state, texts = bars._state, []
+def test_ruler_menu_selects_the_pointed_bar(bars):
+    state = bars._state
+    menu, _ = menu_of(bars._roll.ruler, at(bars, 3, 0.97))
+    actions = menu.actions()
+    assert [item.text() for item in actions[-2:]] == ["", "この小節を選択"]
+    actions[-1].trigger()
+    close(menu)
+    assert state.bars == (3, 3)
 
-    class Menu(QMenu):
-        def exec(self, *_):
-            texts.extend(item.text() for item in self.actions())
-            self.actions()[-1].trigger()
 
-    monkeypatch.setattr(ruler, "QMenu", Menu)
-    place = at(bars, 3, 0.97)
-    event = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, place, place)
-    bars._roll.ruler.contextMenuEvent(event)
-    assert texts[-2:] == ["", "この小節を選択"] and state.bars == (3, 3)
+def test_right_long_press_selects_bars(bars):
+    state, target = bars._state, bars._roll.ruler
+    target._hold.setInterval(20)
+    tick, before = state.tick, bars._roll.view.tick
+    QTest.mousePress(target, RIGHT, NONE, at(bars, 3))
+    wait(lambda: state.bars)
+    assert state.bars == (3, 3)
+    # 押したまま動かすと広がり、表示は動かない。離してもメニューは出さない
+    QTest.mouseMove(target, at(bars, 5))
+    QTest.mouseRelease(target, RIGHT, NONE, at(bars, 5))
+    assert state.bars == (3, 5) and (state.tick, bars._roll.view.tick) == (tick, before)
+    assert not target.findChildren(QMenu)
+    # 離した後は、マウスを動かしても範囲は変わらない
+    QTest.mouseMove(target, at(bars, 7))
+    assert state.bars == (3, 5)
+
+
+@pytest.mark.parametrize("selected", [None, (2, 3)])
+def test_right_drag_scrolls_the_ruler(bars, selected):
+    state, view, target = bars._state, bars._roll.view, bars._roll.ruler
+    view.zoom_bars(3, 0)
+    view.move(tick=BAR * 2)
+    state.set_bars(selected)
+    song, tick, start = state.song, state.tick, QPoint(200, 8)
+    grabbed = view.tick_at(200)
+    QTest.mousePress(target, RIGHT, NONE, start)
+    assert target._hold.isActive() == (selected is None)
+    QTest.mouseMove(target, start - QPoint(60, 0))
+    assert target.cursor().shape() == Qt.CursorShape.ClosedHandCursor
+    assert abs(view.tick_at(140) - grabbed) < 1 and view.tick > BAR * 2
+    assert not target._hold.isActive()
+    # 端では止まり、元の位置に戻して離しても、メニューは出ない
+    QTest.mouseMove(target, start + QPoint(5000, 0))
+    assert view.tick == 0
+    QTest.mouseMove(target, start)
+    assert abs(view.tick - BAR * 2) < 1
+    # もう一方のボタンは受け付けない
+    QTest.mousePress(target, LEFT, NONE, start)
+    QTest.mouseRelease(target, LEFT, NONE, start)
+    assert target._grab
+    QTest.mouseRelease(target, RIGHT, NONE, start)
+    assert target.cursor().shape() == Qt.CursorShape.ArrowCursor
+    assert not target.findChildren(QMenu)
+    assert (state.bars, state.span, state.tick) == (selected, None, tick) and state.song is song
+
+
+def test_right_drag_without_room_and_cancel(bars):
+    view, target = bars._roll.view, bars._roll.ruler
+    # 曲がすべて収まり、左右に動かせない幅まで縮める
+    view.restore((0, view.scale / 8, *view.place[2:]))
+    assert view.maximum_tick == 0
+    for escape in (False, True):
+        QTest.mousePress(target, RIGHT, NONE, QPoint(200, 8))
+        QTest.mouseMove(target, QPoint(100, 8))
+        assert view.tick == 0 and not target._hold.isActive()
+        if escape:
+            assert target.cancel()
+            assert target.cursor().shape() == Qt.CursorShape.ArrowCursor
+        QTest.mouseRelease(target, RIGHT, NONE, QPoint(100, 8))
+        assert not target.findChildren(QMenu) and bars._state.bars is None
 
 
 def test_notes_cannot_be_edited_while_bars_are_selected(bars):

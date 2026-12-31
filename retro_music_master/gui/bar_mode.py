@@ -31,6 +31,7 @@ class _Drag:
     target: int
     valid: bool = True
     moved: bool = False
+    button: Qt.MouseButton = Qt.MouseButton.LeftButton
 
 
 class BarMode(QObject):
@@ -54,10 +55,10 @@ class BarMode(QObject):
     def select(self, bar: int) -> None:
         self._state.set_bars((bar, bar))
 
-    def begin(self, bar: int, x: float) -> None:
-        """長押しで選ぶ。押したまま動かすと、範囲を広げられるようにする。"""
+    def begin(self, bar: int, x: float, button: Qt.MouseButton) -> None:
+        """長押しで選ぶ。button を押したまま動かすと、範囲を広げられるようにする。"""
         self.select(bar)
-        self._drag = _Drag("extend", x, bar, (bar, bar), bar)
+        self._drag = _Drag("extend", x, bar, (bar, bar), bar, button=button)
 
     # ---- 描画 ----
 
@@ -150,7 +151,7 @@ class BarMode(QObject):
 
     def release(self, event: QMouseEvent) -> bool:
         drag = self._drag
-        if drag is None or event.button() != Qt.MouseButton.LeftButton:
+        if drag is None or event.button() != drag.button:
             return self.active
         self._drag = None
         if drag.moved and drag.kind == "move":
